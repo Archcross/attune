@@ -282,3 +282,9 @@
 "Unavailable: The on-device model is not ready yet." = "Unavailable: The on-device model is not ready yet.";
 "Unavailable: The on-device model is currently unavailable." = "Unavailable: The on-device model is currently unavailable.";
 "AI Corrected" = "AI Corrected";
+
+/* 分級 AI 文字校正。 */
+"AI Text Correction:" = "AI Text Correction:";
+"Correct typos on punctuation or a brief pause" = "Correct typos on punctuation or a brief pause";
+"Uses Apple’s on-device model to correct typos and suggest wording or spelling changes. All text stays on your Mac." = "Uses Apple’s on-device model to correct typos and suggest wording or spelling changes. All text stays on your Mac.";
+"AI suggestion: %@ (⌥ Return)" = "AI suggestion: %@ (⌥ Return to accept)";

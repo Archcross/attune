@@ -53,7 +53,7 @@ extern InputMode InputModePlainBopomofo;
 @property (assign, nonatomic) BOOL autoTriggered;
 @end
 
-/// 組字區單一注音位置的目前狀態快照（供 AI 同音字校正檢視用）。
+/// 組字區單一注音位置的目前狀態快照（供 AI 文字校正檢視用）。
 @interface KeyHandlerGridPositionSnapshot : NSObject
 @property (assign, nonatomic, readonly) NSInteger gridIndex;
 @property (copy, nonatomic, readonly) NSString *reading;
@@ -65,16 +65,6 @@ extern InputMode InputModePlainBopomofo;
 @property (copy, nonatomic, readonly) NSString *nodeReading;
 @property (copy, nonatomic, readonly) NSString *nodeValue;
 @property (assign, nonatomic, readonly) BOOL isSingleCodePointPerReading;
-@end
-
-/// 經安全驗證後欲套用到指定組字位置的候選字覆寫項目。
-@interface KeyHandlerCandidateOverride : NSObject
-@property (assign, nonatomic, readonly) NSInteger gridIndex;
-@property (copy, nonatomic, readonly) NSString *reading;
-@property (copy, nonatomic, readonly) NSString *value;
-- (instancetype)initWithGridIndex:(NSInteger)gridIndex
-                          reading:(NSString *)reading
-                            value:(NSString *)value;
 @end
 
 /// 一段依原始格線位置描述的替換。每組新讀音與文字對應一個詞庫節點。
@@ -136,10 +126,6 @@ extern InputMode InputModePlainBopomofo;
 
 /// 查詢指定注音在詞庫中的所有合法候選字（已去除重複項目）。
 - (NSArray<NSString *> *)validCandidateValuesForReading:(NSString *)reading;
-
-/// 透過既有選字節點覆寫機制套用已驗證的 AI 候選字校正，維持原游標且不寫入使用者學習紀錄。
-- (BOOL)applyAICandidateOverrides:(NSArray<KeyHandlerCandidateOverride *> *)overrides
-          expectedComposingValues:(NSArray<NSString *> *)expectedValues;
 
 /// 查詢並正向驗證指定文字的候選讀音，優先採用原始讀音。
 - (NSArray<NSArray<NSString *> *> *)aiCandidateReadingsForValue:(NSString *)value

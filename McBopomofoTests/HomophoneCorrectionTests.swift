@@ -23,6 +23,8 @@
 
 import Foundation
 import Testing
+import Carbon
+import Cocoa
 
 @testable import McBopomofo
 
@@ -50,10 +52,10 @@ private final class MockHomophoneModel: HomophoneCorrectionModel, @unchecked Sen
     }
 
     func correct(_ request: HomophoneCorrectionRequest) async throws -> String {
-        lock.lock()
-        recordedRequests.append(request)
-        let currentHandler = handler
-        lock.unlock()
+        let currentHandler = lock.withLock {
+            recordedRequests.append(request)
+            return handler
+        }
         return try await currentHandler(request)
     }
 
@@ -71,7 +73,7 @@ private final class MockHomophoneEngine: HomophoneCorrectionEngine {
     var currentCursorIndex: Int = 0
     var snapshots: [HomophonePositionSnapshot] = []
     var dictionary: [String: Set<String>] = [:]
-    var appliedOverridesHistory: [[HomophoneValidatedOverride]] = []
+    var appliedReplacements: [[HomophoneReplacement]] = []
     var shouldFailApply: Bool = false
 
     func gridPositionSnapshots() -> [HomophonePositionSnapshot] {
@@ -82,26 +84,34 @@ private final class MockHomophoneEngine: HomophoneCorrectionEngine {
         dictionary[reading] ?? []
     }
 
-    func applyAICandidateOverrides(
-        _ overrides: [HomophoneValidatedOverride],
-        expectedValues: [String]
-    ) -> Bool {
-        if shouldFailApply || snapshots.count != expectedValues.count {
-            return false
+    func candidateReadings(for value: String, originalReadings: [String]) -> [[String]] {
+        let original = originalReadings.joined(separator: "-")
+        return dictionary.keys.sorted { lhs, rhs in
+            if lhs == original { return rhs != original }
+            if rhs == original { return false }
+            return lhs < rhs
+        }.filter { dictionary[$0]?.contains(value) == true }
+            .map { $0.components(separatedBy: "-") }
+    }
+
+    func standardKeys(for reading: String) -> String? { nil }
+
+    func applyAIReplacements(_ replacements: [HomophoneReplacement], previewOnly: Bool) -> Bool {
+        guard !shouldFailApply else { return false }
+        if previewOnly { return true }
+        appliedReplacements.append(replacements)
+        var entries = snapshots.map { ($0.reading, $0.currentValue, $0.isOverridden) }
+        for edit in replacements.reversed() {
+            entries.replaceSubrange(edit.startIndex..<edit.endIndex, with: zip(
+                edit.nodes.flatMap(\.readings), edit.nodes.flatMap { $0.value.map(String.init) }
+            ).map { ($0, $1, true) })
+            if currentCursorIndex >= edit.endIndex { currentCursorIndex += edit.delta }
         }
-        appliedOverridesHistory.append(overrides)
-        for item in overrides {
-            let old = snapshots[item.gridIndex]
-            snapshots[item.gridIndex] = HomophonePositionSnapshot(
-                gridIndex: old.gridIndex,
-                reading: old.reading,
-                currentValue: item.value,
-                isOverridden: true,
-                nodeStartIndex: old.gridIndex,
-                nodeSpanningLength: 1,
-                nodeReading: old.reading,
-                nodeValue: item.value,
-                isSingleCodePointPerReading: true)
+        snapshots = entries.enumerated().map { index, entry in
+            HomophonePositionSnapshot(
+                gridIndex: index, reading: entry.0, currentValue: entry.1, isOverridden: entry.2,
+                nodeStartIndex: index, nodeSpanningLength: 1, nodeReading: entry.0,
+                nodeValue: entry.1, isSingleCodePointPerReading: true)
         }
         return true
     }
@@ -145,92 +155,118 @@ final class HomophoneCorrectionTests {
 
     // MARK: - 驗證器測試
 
-    @Test("驗證器應丟棄字數不符的輸出")
-    func testValidatorRejectsLengthMismatch() {
-        let positions = makePositions([("ㄗㄞˋ", "在", false), ("ㄐㄧㄢˋ", "見", false)])
-        let segment = HomophoneSegment(positions: positions, punctuationGridIndex: 2)
-        let dictionary: [String: Set<String>] = [
-            "ㄗㄞˋ": ["在", "再"],
-            "ㄐㄧㄢˋ": ["見", "件"],
-        ]
-
-        #expect(
-            HomophoneCorrectionValidator.validate(
-                segment: segment,
-                correctedText: "再",
-                candidateLookup: { dictionary[$0] ?? [] }) == nil)
-        #expect(
-            HomophoneCorrectionValidator.validate(
-                segment: segment,
-                correctedText: "再見了",
-                candidateLookup: { dictionary[$0] ?? [] }) == nil)
-        #expect(
-            HomophoneCorrectionValidator.validate(
-                segment: segment,
-                correctedText: "",
-                candidateLookup: { dictionary[$0] ?? [] }) == nil)
+    @MainActor
+    private func makePlan(
+        _ positions: [HomophonePosition], corrected: String, dictionary: [String: Set<String>],
+        standardKeys: (String) -> String? = { _ in nil }
+    ) -> HomophoneCorrectionPlan? {
+        let engine = MockHomophoneEngine()
+        engine.dictionary = dictionary
+        return HomophoneCorrectionValidator.plan(
+            segment: HomophoneSegment(positions: positions), correctedText: corrected,
+            candidateReadings: engine.candidateReadings,
+            candidateValues: engine.validCandidateValues, standardKeys: standardKeys)
     }
 
-    @Test("驗證器應丟棄包含非同音字的整段結果")
-    func testValidatorRejectsNonHomophoneReplacement() {
-        let positions = makePositions([
-            ("ㄨㄛˇ", "我", false),
-            ("ㄗㄞˋ", "在", false),
-            ("ㄐㄧㄚ", "家", false),
+    @Test("聲調、單一模糊音與標準大千相鄰鍵須有詞彙支持才自動校正")
+    @MainActor
+    func testNearReadingsWithLexicalSupport() {
+        let tone = makePositions([("ㄊㄧㄢ", "天", false), ("ㄑㄧˇ", "起", false)])
+        let tonePlan = makePlan(tone, corrected: "天氣",
+                                dictionary: ["ㄑㄧˋ": ["氣"], "ㄊㄧㄢ-ㄑㄧˋ": ["天氣"]])
+        #expect(tonePlan?.tier == .automatic)
+        #expect(tonePlan?.replacements.first?.nodes.first?.readings == ["ㄑㄧˋ"])
+
+        let fuzzy = makePositions([("ㄗㄨㄟˋ", "罪", false), ("ㄌㄨㄛˋ", "落", false)])
+        #expect(makePlan(fuzzy, corrected: "墜落",
+                         dictionary: ["ㄓㄨㄟˋ": ["墜"], "ㄓㄨㄟˋ-ㄌㄨㄛˋ": ["墜落"]])?.tier == .automatic)
+        #expect(makePlan(fuzzy, corrected: "墜落", dictionary: ["ㄓㄨㄟˋ": ["墜"]])?.tier == .suggestion)
+
+        let neighbor = makePositions([("ㄑㄧㄥˊ", "情", false), ("ㄉㄨㄥˋ", "動", false)])
+        let dictionary: [String: Set<String>] = ["ㄒㄧㄥˊ": ["行"], "ㄒㄧㄥˊ-ㄉㄨㄥˋ": ["行動"]]
+        let keys = ["ㄑㄧㄥˊ": "fu/6", "ㄒㄧㄥˊ": "vu/6"]
+        #expect(makePlan(neighbor, corrected: "行動", dictionary: dictionary,
+                         standardKeys: { keys[$0] })?.tier == .automatic)
+        #expect(makePlan(neighbor, corrected: "行動", dictionary: dictionary)?.tier == .suggestion)
+        #expect(!HomophoneCorrectionValidator.areNearReadings("ㄣˊ", "ㄥˋ", standardKeys: { _ in nil }))
+    }
+
+    @Test("多字詞可保留周邊字的讀音並直接採用完整詞庫候選")
+    @MainActor
+    func testPlanUsesWholePhraseBeforeSplitting() {
+        var input = makePositions([("ㄧ", "一", false), ("ㄑㄧˇ", "起", false)])
+        input[0].nodeRange = 0..<2
+        input[1].nodeRange = 0..<2
+        let plan = makePlan(input, corrected: "一期", dictionary: ["ㄧ-ㄑㄧ": ["一期"]])
+        #expect(plan?.tier == .automatic)
+        #expect(plan?.replacements.first?.originalValues == ["一", "起"])
+        #expect(plan?.replacements.first?.nodes == [.init(readings: ["ㄧ", "ㄑㄧ"], value: "一期")])
+    }
+
+    @Test("跨讀音、增刪字有詞庫方案時須採納，無詞庫方案或無法定位時放棄")
+    @MainActor
+    func testSemanticChangesAndAmbiguousAlignment() {
+        let input = makePositions([("ㄎㄞ", "開", false), ("ㄇㄣˊ", "門", false)])
+        let dictionary: [String: Set<String>] = [
+            "ㄉㄚˇ": ["打"], "ㄎㄞ": ["開"], "ㄕㄨ": ["書"], "ㄉㄚˇ-ㄎㄞ": ["打開"],
+        ]
+        #expect(makePlan(input, corrected: "開書", dictionary: dictionary)?.tier == .suggestion)
+        let insertion = makePlan(input, corrected: "打開門", dictionary: dictionary)
+        #expect(insertion?.tier == .suggestion)
+        #expect(insertion?.replacements.first?.originalReadings.isEmpty == true)
+        #expect(insertion?.remap(1) == 2)
+        #expect(makePlan(input, corrected: "開", dictionary: dictionary)?.replacements.first?.delta == -1)
+        #expect(makePlan(input, corrected: "開齉", dictionary: dictionary) == nil)
+        let repeated = makePositions([("ㄎㄞ", "開", false), ("ㄎㄞ", "開", false)])
+        #expect(makePlan(repeated, corrected: "開", dictionary: dictionary) == nil)
+        #expect(makePlan(input, corrected: "開門。", dictionary: dictionary) == nil)
+    }
+
+    @Test("中英相鄰修正共用上下文，英文轉置與增刪保留大小寫及字寬")
+    @MainActor
+    func testMixedLanguageSpellingAndStyle() {
+        let input = makePositions([
+            ("ㄨㄣˊ", "文", false), ("ㄐㄧㄢˋ", "見", false),
+            ("_letter_T", "Ｔ", false), ("_letter_E", "Ｅ", false), ("_letter_H", "Ｈ", false),
         ])
-        let segment = HomophoneSegment(positions: positions, punctuationGridIndex: 3)
-        let dictionary: [String: Set<String>] = [
-            "ㄨㄛˇ": ["我"],
-            "ㄗㄞˋ": ["在", "再"],
-            "ㄐㄧㄚ": ["家", "加"],
-        ]
+        let dictionary: [String: Set<String>] = ["ㄐㄧㄢˋ": ["件"], "ㄨㄣˊ-ㄐㄧㄢˋ": ["文件"]]
+        let plan = makePlan(input, corrected: "文件the", dictionary: dictionary)
+        #expect(plan?.tier == .suggestion)
+        #expect(plan?.correctedText == "文件ＴＨＥ")
+        #expect(plan?.replacements.last?.nodes.map(\.readings) == [["_letter_T"], ["_letter_H"], ["_letter_E"]])
 
-        // 「您」不是 ㄨㄛˇ 的候選字，必須整段丟棄（不可只套用後面的「再」）。
-        let result = HomophoneCorrectionValidator.validate(
-            segment: segment,
-            correctedText: "您再家",
-            candidateLookup: { dictionary[$0] ?? [] })
-        #expect(result == nil)
+        let spelled = makePositions([("_letter_P", "P", false), ("_letter_L", "l", false), ("_letter_Y", "y", false)])
+        let insertion = makePlan(spelled, corrected: "play", dictionary: [:])
+        #expect(insertion?.correctedText == "Play")
+        #expect(insertion?.replacements.first?.delta == 1)
+        let deletion = makePlan(spelled, corrected: "py", dictionary: [:])
+        #expect(deletion?.correctedText == "Py")
+        #expect(deletion?.replacements.first?.delta == -1)
+        #expect(HomophoneCorrectionValidator.extractTrailingSegment(
+            positions: spelled, alreadyCorrectedUpTo: 0)?.text == "Ply")
     }
 
-    @Test("驗證器應拒絕改動非注音或標點位置")
-    func testValidatorRejectsNonBopomofoPositionModification() {
-        let positions = [
-            HomophonePosition(
-                gridIndex: 0, reading: "ㄨㄛˇ", currentValue: "我", isOverridden: false,
-                isUserSelected: false, isSingleCodePointPerReading: true),
-            HomophonePosition(
-                gridIndex: 1, reading: "_letter_A", currentValue: "a", isOverridden: false,
-                isUserSelected: false, isSingleCodePointPerReading: true),
-        ]
-        let segment = HomophoneSegment(positions: positions, punctuationGridIndex: 2)
-        let result = HomophoneCorrectionValidator.validate(
-            segment: segment,
-            correctedText: "我b",
-            candidateLookup: { _ in ["b"] })
-        #expect(result == nil)
-    }
+    @Test("保護使用者詞、網址、代碼、日文與符號")
+    @MainActor
+    func testProtectedTextAndUserPhrases() {
+        var input = makePositions([("ㄨㄣˊ", "文", false), ("ㄐㄧㄢˋ", "見", false)])
+        input[1].isUserPhrase = true
+        #expect(makePlan(input, corrected: "文件", dictionary: ["ㄐㄧㄢˋ": ["件"]]) == nil)
+        input[1].isUserPhrase = false
+        let japanese = makePositions([("ㄨㄣˊ", "文", false), ("ㄐㄧㄢˋ", "見", false),
+                                      ("_other", "の", false)])
+        #expect(makePlan(japanese, corrected: "文件の", dictionary: ["ㄐㄧㄢˋ": ["件"]]) == nil)
 
-    @Test("驗證器應保留使用者手動選字位置同時允許修正其他同音字")
-    func testValidatorRespectsUserSelectedPositions() {
-        let positions = makePositions([
-            ("ㄗㄞˋ", "在", true),
-            ("ㄐㄧㄢˋ", "件", false),
-        ])
-        let segment = HomophoneSegment(positions: positions, punctuationGridIndex: 2)
-        let dictionary: [String: Set<String>] = [
-            "ㄗㄞˋ": ["在", "再"],
-            "ㄐㄧㄢˋ": ["見", "件"],
-        ]
-
-        let result = HomophoneCorrectionValidator.validate(
-            segment: segment,
-            correctedText: "再見",
-            candidateLookup: { dictionary[$0] ?? [] })
-        #expect(
-            result == [
-                HomophoneValidatedOverride(gridIndex: 1, reading: "ㄐㄧㄢˋ", value: "見")
-            ])
+        for (original, revised) in [
+            ("www.teh.com", "www.the.com"), ("`teh`", "`the`"), ("foo_teh", "foo_the"),
+            ("teh@a.com", "the@a.com"), ("teh123", "the123"),
+        ] {
+            let positions = makePositions(original.map { char in
+                let reading = char.isLetter ? "_letter_" + char.uppercased() : "_literal"
+                return (reading, String(char), false)
+            })
+            #expect(makePlan(positions, corrected: revised, dictionary: [:]) == nil)
+        }
     }
 
     @Test("擷取句讀標點片段時應正確切段並排除長度不足與已校正區域")
@@ -316,6 +352,7 @@ final class HomophoneCorrectionTests {
         engine.dictionary = [
             "ㄗㄞˋ": ["在", "再"],
             "ㄐㄧㄢˋ": ["見", "件"],
+            "ㄗㄞˋ-ㄐㄧㄢˋ": ["再見", "在見"],
             "ㄋㄧˇ": ["你", "擬"],
         ]
 
@@ -362,6 +399,7 @@ final class HomophoneCorrectionTests {
         engine.dictionary = [
             "ㄗㄞˋ": ["在", "再"],
             "ㄐㄧㄢˋ": ["見", "件"],
+            "ㄗㄞˋ-ㄐㄧㄢˋ": ["再見", "在見"],
             "ㄋㄧˇ": ["你", "擬"],
         ]
 
@@ -413,11 +451,15 @@ final class HomophoneCorrectionTests {
         engine.dictionary = [
             "ㄗㄞˋ": ["在", "再"],
             "ㄐㄧㄢˋ": ["見", "件"],
+            "ㄗㄞˋ-ㄐㄧㄢˋ": ["再見", "在見"],
         ]
 
         let model = MockHomophoneModel { _ in
-            try? await Task.sleep(nanoseconds: 250_000_000)
-            return "再見"
+            await withCheckedContinuation { continuation in
+                DispatchQueue.global().asyncAfter(deadline: .now() + .milliseconds(250)) {
+                    continuation.resume(returning: "再見")
+                }
+            }
         }
 
         let coordinator = HomophoneCorrectionCoordinator(
@@ -440,7 +482,7 @@ final class HomophoneCorrectionTests {
         try? await Task.sleep(nanoseconds: 320_000_000)
 
         #expect(appliedCount == 0)
-        #expect(engine.appliedOverridesHistory.isEmpty)
+        #expect(engine.appliedReplacements.isEmpty)
         #expect(engine.snapshots.map(\.currentValue).joined() == "在件，")
     }
 
@@ -451,6 +493,7 @@ final class HomophoneCorrectionTests {
         engine.dictionary = [
             "ㄗㄞˋ": ["在", "再"],
             "ㄐㄧㄢˋ": ["見", "件"],
+            "ㄗㄞˋ-ㄐㄧㄢˋ": ["再見", "在見"],
         ]
 
         let model = MockHomophoneModel { _ in
@@ -480,7 +523,7 @@ final class HomophoneCorrectionTests {
         try? await Task.sleep(nanoseconds: 140_000_000)
 
         #expect(appliedCount == 0)
-        #expect(engine.appliedOverridesHistory.isEmpty)
+        #expect(engine.appliedReplacements.isEmpty)
     }
 
     @Test("等待模型回覆期間若原區間注音被改動應丟棄過期結果")
@@ -490,6 +533,7 @@ final class HomophoneCorrectionTests {
         engine.dictionary = [
             "ㄗㄞˋ": ["在", "再"],
             "ㄐㄧㄢˋ": ["見", "件"],
+            "ㄗㄞˋ-ㄐㄧㄢˋ": ["再見", "在見"],
             "ㄇㄚ˙": ["嗎", "媽"],
         ]
 
@@ -531,7 +575,7 @@ final class HomophoneCorrectionTests {
         try? await Task.sleep(nanoseconds: 120_000_000)
 
         #expect(appliedCount == 0)
-        #expect(engine.appliedOverridesHistory.isEmpty)
+        #expect(engine.appliedReplacements.isEmpty)
     }
 
     @Test("使用者手動選過的字不得被後續 AI 校正覆蓋")
@@ -541,6 +585,7 @@ final class HomophoneCorrectionTests {
         engine.dictionary = [
             "ㄗㄞˋ": ["在", "再"],
             "ㄐㄧㄢˋ": ["見", "件"],
+            "ㄗㄞˋ-ㄐㄧㄢˋ": ["再見", "在見"],
         ]
 
         let model = MockHomophoneModel { _ in
@@ -571,10 +616,8 @@ final class HomophoneCorrectionTests {
 
         #expect(appliedStates.count == 1)
         #expect(appliedStates.first?.composingBuffer == "在見，")
-        #expect(
-            engine.appliedOverridesHistory == [
-                [HomophoneValidatedOverride(gridIndex: 1, reading: "ㄐㄧㄢˋ", value: "見")]
-            ])
+        #expect(engine.appliedReplacements.first?.map(\.startIndex) == [1])
+        #expect(engine.appliedReplacements.first?.flatMap(\.nodes).map(\.value) == ["見"])
     }
 
     @Test("開關關閉、模型不可用或純注音模式下不觸發校正")
@@ -584,6 +627,7 @@ final class HomophoneCorrectionTests {
         engine.dictionary = [
             "ㄗㄞˋ": ["在", "再"],
             "ㄐㄧㄢˋ": ["見", "件"],
+            "ㄗㄞˋ-ㄐㄧㄢˋ": ["再見", "在見"],
         ]
         engine.append(reading: "ㄗㄞˋ", value: "在")
         engine.append(reading: "ㄐㄧㄢˋ", value: "件")
@@ -628,6 +672,7 @@ final class HomophoneCorrectionTests {
             "ㄒㄧㄤˇ": ["想"],
             "ㄗㄞˋ": ["在", "再"],
             "ㄗㄨㄛˋ": ["做", "作"],
+            "ㄗㄞˋ-ㄗㄨㄛˋ": ["再做"],
         ]
 
         let model = MockHomophoneModel { request in
@@ -764,6 +809,7 @@ final class HomophoneCorrectionTests {
             "ㄒㄧㄤˇ": ["想"],
             "ㄗㄞˋ": ["在", "再"],
             "ㄗㄨㄛˋ": ["做"],
+            "ㄗㄞˋ-ㄗㄨㄛˋ": ["再做"],
         ]
 
         let model = MockHomophoneModel { _ in "我想再做" }
@@ -795,6 +841,116 @@ final class HomophoneCorrectionTests {
         #expect(model.requestCount == 1)
     }
 
+    @Test("第二級建議可採納、首次 Esc 關閉，普通 Return、Tab 與 Shift Return 交還既有流程")
+    @MainActor
+    func testSuggestionKeyRules() async {
+        let keys: [(Int, NSEvent.ModifierFlags, Bool, Bool)] = [
+            (kVK_Return, .option, true, true),
+            (kVK_Escape, [], true, false),
+            (kVK_Return, [], false, false),
+            (kVK_Return, .shift, false, false),
+            (kVK_Tab, [], false, false),
+            (kVK_Tab, .shift, false, false),
+            (kVK_Return, [.option, .control], false, false),
+        ]
+        for (key, modifiers, handled, accepted) in keys {
+            let engine = MockHomophoneEngine()
+            engine.dictionary = ["ㄕㄨ": ["書"]]
+            let model = MockHomophoneModel { _ in "開書" }
+            var displayed: String?
+            var dismissals = 0
+            var applied: String?
+            let coordinator = HomophoneCorrectionCoordinator(
+                model: model, engine: engine, isEnabledProvider: { true },
+                onSuggestionDismissed: { dismissals += 1 })
+            engine.append(reading: "ㄎㄞ", value: "開")
+            engine.append(reading: "ㄇㄣˊ", value: "門")
+            coordinator.handleCompositionUpdated(isInputtingState: true) { _ in }
+            engine.append(reading: "_punctuation", value: "，")
+            coordinator.handleCompositionUpdated(
+                isInputtingState: true, onSuggestion: { displayed = $0; return true }
+            ) { applied = $0.composingBuffer }
+            try? await Task.sleep(nanoseconds: 40_000_000)
+            #expect(displayed == "開書")
+            #expect(engine.snapshots.map(\.currentValue).joined() == "開門，")
+            #expect(coordinator.handleSuggestionKey(
+                AICorrectionSuggestionKeyAction(keyCode: UInt16(key), modifierFlags: modifiers)) == handled)
+            #expect(applied == (accepted ? "開書，" : nil))
+            #expect(dismissals == 1)
+            #expect(!coordinator.handleSuggestionKey(
+                AICorrectionSuggestionKeyAction(keyCode: UInt16(kVK_Escape), modifierFlags: [])))
+        }
+    }
+
+    @Test("第二級晚到結果在開始拼音、版本改變或切欄位後失效")
+    @MainActor
+    func testLateSuggestionIsInvalidated() async {
+        for change in 0..<3 {
+            let engine = MockHomophoneEngine()
+            engine.dictionary = ["ㄕㄨ": ["書"]]
+            let model = MockHomophoneModel { _ in
+                try await Task.sleep(nanoseconds: 35_000_000)
+                return "開書"
+            }
+            let coordinator = HomophoneCorrectionCoordinator(
+                model: model, engine: engine, isEnabledProvider: { true })
+            var activeField = true
+            var suggestions = 0
+            engine.append(reading: "ㄎㄞ", value: "開")
+            engine.append(reading: "ㄇㄣˊ", value: "門")
+            coordinator.handleCompositionUpdated(isInputtingState: true) { _ in }
+            engine.append(reading: "_punctuation", value: "，")
+            coordinator.handleCompositionUpdated(
+                isInputtingState: true, canApply: { activeField },
+                onSuggestion: { _ in suggestions += 1; return true }
+            ) { _ in Issue.record("晚到結果不應套用") }
+
+            switch change {
+            case 0:
+                engine.isReadingBufferEmpty = false
+                coordinator.handleCompositionUpdated(isInputtingState: true) { _ in }
+            case 1:
+                coordinator.beginInput()
+            default:
+                activeField = false
+            }
+            try? await Task.sleep(nanoseconds: 80_000_000)
+            #expect(suggestions == 0)
+            #expect(engine.appliedReplacements.isEmpty)
+        }
+    }
+
+    @Test("關閉設定或預覽驗證失敗時保留組字")
+    @MainActor
+    func testSuggestionPreferenceAndPreviewGuards() async {
+        for shouldFailPreview in [false, true] {
+            let engine = MockHomophoneEngine()
+            engine.dictionary = ["ㄕㄨ": ["書"]]
+            engine.shouldFailApply = shouldFailPreview
+            let model = MockHomophoneModel { _ in "開書" }
+            var enabled = true
+            var displayed = false
+            var dismissals = 0
+            let coordinator = HomophoneCorrectionCoordinator(
+                model: model, engine: engine, isEnabledProvider: { enabled },
+                onSuggestionDismissed: { dismissals += 1 })
+            engine.append(reading: "ㄎㄞ", value: "開")
+            engine.append(reading: "ㄇㄣˊ", value: "門")
+            coordinator.handleCompositionUpdated(isInputtingState: true) { _ in }
+            engine.append(reading: "_punctuation", value: "，")
+            coordinator.handleCompositionUpdated(
+                isInputtingState: true, onSuggestion: { _ in displayed = true; return true }
+            ) { _ in Issue.record("不應套用") }
+            try? await Task.sleep(nanoseconds: 45_000_000)
+            #expect(displayed != shouldFailPreview)
+            enabled = false
+            #expect(!coordinator.handleSuggestionKey(
+                AICorrectionSuggestionKeyAction(keyCode: UInt16(kVK_Return), modifierFlags: .option)))
+            #expect(dismissals == (shouldFailPreview ? 0 : 1))
+            #expect(engine.appliedReplacements.isEmpty)
+        }
+    }
+
     // MARK: - 真實 KeyHandler 詞庫與橋接整合測試
 
     private func typeKeys(
@@ -818,75 +974,6 @@ final class HomophoneCorrectionTests {
             }
         }
         return state
-    }
-
-    @Test("真實 KeyHandler 多字詞拆字保護：只改多字詞中一字時同詞其餘字元不漂移且保留游標")
-    @MainActor
-    func testRealKeyHandlerMultiCharacterNodeProtectionAndCursorPreservation() throws {
-        let savedLayout = Preferences.keyboardLayout
-        let savedConversion = Preferences.chineseConversionEnabled
-        let savedAssociated = Preferences.associatedPhrasesEnabled
-        let savedAnnotation = Preferences.bopomofoFontAnnotationSupportEnabled
-        defer {
-            Preferences.keyboardLayout = savedLayout
-            Preferences.chineseConversionEnabled = savedConversion
-            Preferences.associatedPhrasesEnabled = savedAssociated
-            Preferences.bopomofoFontAnnotationSupportEnabled = savedAnnotation
-        }
-
-        Preferences.keyboardLayout = .standard
-        Preferences.chineseConversionEnabled = false
-        Preferences.associatedPhrasesEnabled = false
-        Preferences.bopomofoFontAnnotationSupportEnabled = false
-        LanguageModelManager.loadDataModels()
-
-        let handler = KeyHandler()
-        handler.inputMode = .bopomofo
-
-        // 「ㄧ」+「ㄑㄧˇ」-> 通常組成多字詞節點「一起」
-        var state = typeKeys("u fu3", into: handler)
-        // 再加上全形逗號與下一個字「ㄋㄧˇ」
-        state = typeKeys("<su3", into: handler, initialState: state)
-        // 把游標移動到中間（索引 2，逗號前），確認後續套用應保持該游標位置
-        let leftInput = KeyHandlerInput(
-            inputText: "", keyCode: KeyCode.left.rawValue, charCode: 0, flags: [],
-            isVerticalMode: false)
-        _ = handler.handle(input: leftInput, state: state) { state = $0 } errorCallback: {}
-        _ = handler.handle(input: leftInput, state: state) { state = $0 } errorCallback: {}
-
-        let snapshots = handler.gridPositionSnapshots()
-        #expect(snapshots.count == 4)
-        let savedCursorBeforeApply = handler.cursorIndex
-
-        // 從真實詞庫查出索引 1（ㄑㄧˇ）的其他合法候選字（排除原字）
-        let targetPos = snapshots[1]
-        let validCandidates = handler.validCandidateValues(forReading: targetPos.reading)
-        let replacement = try #require(validCandidates.first { $0 != targetPos.currentValue })
-
-        var expectedValues = snapshots.map(\.currentValue)
-        expectedValues[1] = replacement
-
-        let applied = handler.applyAICandidateOverrides(
-            [
-                KeyHandlerCandidateOverride(
-                    gridIndex: 1, reading: targetPos.reading, value: replacement)
-            ],
-            expectedComposingValues: expectedValues)
-        #expect(applied == true)
-        #expect(handler.cursorIndex == savedCursorBeforeApply)
-
-        let updatedSnapshots = handler.gridPositionSnapshots()
-        // 確認同詞的索引 0（未修改字元）以及後面的字完全沒有漂移！
-        #expect(updatedSnapshots.map(\.currentValue) == expectedValues)
-
-        // 若傳入不在詞庫的非法目標字，應失敗並完整回滾維持現況
-        var invalidExpected = updatedSnapshots.map(\.currentValue)
-        invalidExpected[0] = "齉"
-        let rejected = handler.applyAICandidateOverrides(
-            [KeyHandlerCandidateOverride(gridIndex: 0, reading: updatedSnapshots[0].reading, value: "齉")],
-            expectedComposingValues: invalidExpected)
-        #expect(rejected == false)
-        #expect(handler.gridPositionSnapshots().map(\.currentValue) == expectedValues)
     }
 
     @Test("真實格線可跨讀音增減字元，保留手選詞與游標，失敗時維持原格線")
@@ -975,7 +1062,7 @@ final class HomophoneCorrectionTests {
         #expect(handler.cursorIndex == 4)
     }
 
-    @Test("真實 KeyHandler 搭配協調器輸入標點後完成同音字背景校正")
+    @Test("真實 KeyHandler 搭配協調器採納無詞彙支持的同音字建議")
     @MainActor
     func testRealKeyHandlerCoordinatorEndToEndOnPunctuation() async throws {
         let savedLayout = Preferences.keyboardLayout
@@ -1027,14 +1114,19 @@ final class HomophoneCorrectionTests {
         // 輸入全形逗號「，」
         state = typeKeys("<", into: handler, initialState: state)
         var callbackState: InputState.Inputting?
-        coordinator.handleCompositionUpdated(isInputtingState: state is InputState.Inputting) {
-            updated in
-            callbackState = updated
-        }
+        var suggestion: String?
+        coordinator.handleCompositionUpdated(
+            isInputtingState: state is InputState.Inputting,
+            onSuggestion: { suggestion = $0; return true }
+        ) { callbackState = $0 }
 
-        try? await Task.sleep(nanoseconds: 80_000_000)
+        try? await Task.sleep(nanoseconds: 150_000_000)
 
         #expect(model.requestCount == 1)
+        #expect(suggestion == expectedCorrectedSegment)
+        #expect(callbackState == nil)
+        #expect(coordinator.handleSuggestionKey(
+            AICorrectionSuggestionKeyAction(keyCode: UInt16(kVK_Return), modifierFlags: .option)))
         #expect(callbackState?.composingBuffer == expectedCorrectedSegment + "，")
         #expect(handler.gridPositionSnapshots().map(\.currentValue).joined() == expectedCorrectedSegment + "，")
     }

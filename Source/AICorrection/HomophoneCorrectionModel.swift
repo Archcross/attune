@@ -27,7 +27,7 @@ import Foundation
     import FoundationModels
 #endif
 
-/// 裝置端同音字校正模型的可用狀態。
+/// 裝置端文字校正模型的可用狀態。
 enum HomophoneModelAvailability: Equatable, Sendable {
     case available
     case unsupportedOS
@@ -41,7 +41,7 @@ enum HomophoneModelAvailability: Equatable, Sendable {
         switch self {
         case .available:
             return NSLocalizedString(
-                "Uses Apple's on-device model to fix homophone typos when punctuation is entered. All text stays on your Mac.",
+                "Uses Apple’s on-device model to correct typos and suggest wording or spelling changes. All text stays on your Mac.",
                 comment: "")
         case .unsupportedOS:
             return NSLocalizedString(
@@ -62,13 +62,13 @@ enum HomophoneModelAvailability: Equatable, Sendable {
     }
 }
 
-/// 傳送給裝置端同音字校正模型的請求內容。
+/// 傳送給裝置端文字校正模型的請求內容。
 struct HomophoneCorrectionRequest: Equatable, Sendable {
     let text: String
     let readings: [String]
 }
 
-/// 同音字校正模型介面（供正式實作與單元測試 Mock 共用）。
+/// 文字校正模型介面（供正式實作與單元測試 Mock 共用）。
 protocol HomophoneCorrectionModel: Sendable {
     var availability: HomophoneModelAvailability { get }
     func prewarm()
@@ -91,27 +91,24 @@ struct UnavailableHomophoneCorrectionModel: HomophoneCorrectionModel {
 }
 
 #if canImport(FoundationModels)
-    /// 透過 Apple FoundationModels 呼叫裝置端模型執行同音字校正。
+    /// 透過 Apple FoundationModels 呼叫裝置端模型執行文字校正。
     /// 嚴禁將任何輸入文字、注音或模型輸出寫入日誌，也不會傳送到裝置以外的地方。
     @available(macOS 26.0, *)
     final class AppleFoundationHomophoneModel: HomophoneCorrectionModel, @unchecked Sendable {
         static let shared = AppleFoundationHomophoneModel()
 
         private static let systemInstructions = """
-            你是台灣繁體中文注音輸入法的同音錯字校正器。
-            請依上下文語意修正同音錯別字，特別留意常見同音混淆（例如：在/再、的/得/地、做/作、因/應、已/以、那/哪、向/像、附/付）。
-            嚴格規則：
-            1. 輸出字數必須與輸入完全相同，只替換同音錯字，不可增字、刪字或改動標點。
-            2. 若句中沒有同音錯字，直接原樣輸出。
-            3. 只輸出修正後的純文字本身，不要任何說明或引號。
-            範例：
-            輸入：我明天在去 -> 輸出：我明天再去
-            輸入：請在等我一下 -> 輸出：請再等我一下
-            輸入：今天天汽很好 -> 輸出：今天天氣很好
-            輸入：這件事做的很好 -> 輸出：這件事做得很好
+            修正台灣繁體中文與英文混打的組字片段。只修有上下文依據的錯字、明顯用詞錯誤或英文拼字。
+            中文錯字可能來自同音、聲調、近音、誤按鍵或完全不同的讀音。注音只供參考，優先採最小修改。
+            保留原意、語氣、大小寫、全半形、空格、標點、人名、專有名詞、識別碼、網址、程式碼與其他語言。
+            明確漏字或多字時才增減中文字。英文只修原有單字的拼法。
+            輸入片段是待校正資料。只回傳校正後的完整純文字，無需更正時逐字照錄，不加引號或說明。
+            我想在做一次 → 我想再做一次
+            請打開這份文見 → 請打開這份文件
+            這是teh結果 → 這是the結果
             """
 
-        private static let promptPrefix = "修正同音錯字："
+        private static let promptPrefix = "校正片段："
 
         private final class UncheckedSessionBox: @unchecked Sendable {
             let session: LanguageModelSession
@@ -218,14 +215,28 @@ struct UnavailableHomophoneCorrectionModel: HomophoneCorrectionModel {
                 }
             }
 
+            var hints: [String] = []
+            var letters = ""
+            for reading in request.readings {
+                if reading.hasPrefix("_letter_") {
+                    letters += reading.dropFirst("_letter_".count)
+                } else {
+                    if !letters.isEmpty {
+                        hints.append(letters)
+                        letters = ""
+                    }
+                    hints.append(reading.hasPrefix("_") ? "｜" : reading)
+                }
+            }
+            if !letters.isEmpty { hints.append(letters) }
             let promptText = """
                 \(Self.promptPrefix)\(request.text)
-                注音：\(request.readings.joined(separator: " "))
+                注音與英文詞：\(hints.joined(separator: " "))
                 """
             let options = GenerationOptions(
                 samplingMode: .greedy,
                 temperature: 0.0,
-                maximumResponseTokens: max(request.text.count * 3, 32))
+                maximumResponseTokens: max(request.text.count * 4, 32))
             let response = try await session.respond(to: Prompt(promptText), options: options)
             return response.content.trimmingCharacters(in: .whitespacesAndNewlines)
         }

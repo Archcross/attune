@@ -686,9 +686,9 @@ private struct AdvancedPreferencesView: View {
                     isOn: $preferences.showBopomofoFontAnnotationSupportItemInInputMenu)
             }
 
-            PreferenceRow(localized("AI Homophone Correction:")) {
+            PreferenceRow(localized("AI Text Correction:")) {
                 Toggle(
-                    localized("Auto-correct homophone typos on punctuation"),
+                    localized("Correct typos on punctuation or a brief pause"),
                     isOn: $preferences.aiHomophoneCorrectionEnabled
                 )
                 .disabled(!preferences.isAIHomophoneCorrectionAvailable)

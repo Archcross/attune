@@ -38,6 +38,32 @@ extension Bool {
     }
 }
 
+enum AICorrectionSuggestionKeyAction {
+    case accept, ignore, passThrough
+
+    init(keyCode: UInt16, modifierFlags: NSEvent.ModifierFlags) {
+        let modifiers = modifierFlags.intersection([.option, .command, .shift, .control, .function])
+        switch (Int(keyCode), modifiers) {
+        case (kVK_Return, .option), (kVK_ANSI_KeypadEnter, .option):
+            self = .accept
+        case (kVK_Escape, []):
+            self = .ignore
+        default:
+            self = .passThrough
+        }
+    }
+}
+
+private struct AICorrectionFieldAnchor: Equatable {
+    let markedRange: NSRange
+    let selectedRange: NSRange
+
+    init(client: IMKTextInput) {
+        markedRange = client.markedRange()
+        selectedRange = client.selectedRange()
+    }
+}
+
 private struct CandidateTextAnchorContext {
     let lineHeightRect: NSRect
     let usesVerticalText: Bool
@@ -69,9 +95,13 @@ class McBopomofoInputMethodController: IMKInputController {
     var keyHandler: KeyHandler = KeyHandler()
     var state: InputState = InputState.Empty()
     private var shiftToggleDetector = ShiftModeToggleDetector()
+    private var aiDefaultsObserver: NSObjectProtocol?
+    private let aiSuggestionTooltipController = TooltipController()
+    private var aiSuggestionAnchor: AICorrectionFieldAnchor?
     private(set) lazy var homophoneCorrectionCoordinator = HomophoneCorrectionCoordinator(
         model: HomophoneCorrectionModelFactory.makeDefaultModel(),
-        engine: KeyHandlerHomophoneEngine(keyHandler: keyHandler)
+        engine: KeyHandlerHomophoneEngine(keyHandler: keyHandler),
+        onSuggestionDismissed: { [weak self] in self?.hideAISuggestion() }
     )
 
     // Share the stored issues, so a set of issues is shown as notification only once.
@@ -82,6 +112,23 @@ class McBopomofoInputMethodController: IMKInputController {
     override init!(server: IMKServer!, delegate: Any!, client inputClient: Any!) {
         super.init(server: server, delegate: delegate, client: inputClient)
         keyHandler.delegate = self
+        aiSuggestionTooltipController.window?.ignoresMouseEvents = true
+        let cancelIfDisabled: @MainActor @Sendable () -> Void = { [weak self] in
+            if let self, self.currentClient != nil, !Preferences.aiHomophoneCorrectionEnabled {
+                self.homophoneCorrectionCoordinator.cancelPendingCorrection()
+            }
+        }
+        aiDefaultsObserver = NotificationCenter.default.addObserver(
+            forName: UserDefaults.didChangeNotification, object: UserDefaults.standard, queue: .main
+        ) { _ in
+            Task { @MainActor in cancelIfDisabled() }
+        }
+    }
+
+    deinit {
+        if let aiDefaultsObserver {
+            NotificationCenter.default.removeObserver(aiDefaultsObserver)
+        }
     }
 
     override func menu() -> NSMenu! {
@@ -251,7 +298,9 @@ class McBopomofoInputMethodController: IMKInputController {
     }
 
     override func recognizedEvents(_ sender: Any!) -> Int {
-        let events: NSEvent.EventTypeMask = [.keyDown, .keyUp, .flagsChanged]
+        let events: NSEvent.EventTypeMask = [
+            .keyDown, .keyUp, .flagsChanged, .leftMouseDown, .rightMouseDown, .otherMouseDown,
+        ]
         return Int(events.rawValue)
     }
 
@@ -261,7 +310,14 @@ class McBopomofoInputMethodController: IMKInputController {
             commitComposition(client)
             return false
         }
+        if [.leftMouseDown, .rightMouseDown, .otherMouseDown].contains(event.type) {
+            homophoneCorrectionCoordinator.cancelPendingCorrection()
+            return false
+        }
         if let client {
+            if let previous = currentClient, (previous as AnyObject) !== (client as AnyObject) {
+                homophoneCorrectionCoordinator.reset()
+            }
             currentClient = client
         }
 
@@ -303,9 +359,20 @@ class McBopomofoInputMethodController: IMKInputController {
 
         if event.type == .keyDown {
             shiftToggleDetector.cancel()
+            let correction = homophoneCorrectionCoordinator
             if InputModeStateManager.shared.effectiveEnglishMode {
+                correction.cancelPendingCorrection()
                 return false
             }
+            if aiSuggestionTooltipController.window?.isVisible == true,
+                let textInput = client as? IMKTextInput,
+                aiSuggestionAnchor == AICorrectionFieldAnchor(client: textInput),
+                correction.handleSuggestionKey(
+                    AICorrectionSuggestionKeyAction(keyCode: event.keyCode, modifierFlags: event.modifierFlags))
+            {
+                return true
+            }
+            correction.beginInput()
             if let textToCommit = ShiftEnterNewlineHandler.composingTextToCommit(
                 event: event,
                 state: state,
@@ -370,17 +437,18 @@ class McBopomofoInputMethodController: IMKInputController {
                 homophoneCorrectionCoordinator.markUserSelected(
                     atActualCursorIndex: keyHandler.actualCandidateCursorIndex)
             }
-            homophoneCorrectionCoordinator.handleCompositionUpdated(
-                isInputtingState: state is InputState.Inputting
-            ) { [weak self] updatedState in
-                guard let self,
-                    let activeClient = self.currentClient,
-                    self.state is InputState.Inputting
-                else {
-                    return
+            if let originClient = client as? IMKTextInput {
+                homophoneCorrectionCoordinator.handleCompositionUpdated(
+                    isInputtingState: state is InputState.Inputting,
+                    canApply: { [weak self] in self?.isActiveAIClient(originClient) == true },
+                    onSuggestion: { [weak self] text in
+                        self?.showAISuggestion(text, client: originClient) == true
+                    }
+                ) { [weak self] updatedState in
+                    guard let self, self.isActiveAIClient(originClient) else { return }
+                    self.handle(state: updatedState, client: originClient)
+                    self.showAICorrectionIndicator(client: originClient)
                 }
-                self.handle(state: updatedState, client: activeClient)
-                self.showAICorrectionIndicator(client: activeClient)
             }
         }
         return result
@@ -393,6 +461,7 @@ class McBopomofoInputMethodController: IMKInputController {
     }
 
     private func toggleEnglishModeAndNotify(client: Any?) {
+        homophoneCorrectionCoordinator.reset()
         if !(state is InputState.Empty) {
             commitComposition(client)
             keyHandler.clear()
@@ -423,10 +492,52 @@ class McBopomofoInputMethodController: IMKInputController {
         }
     }
 
-    private func showAICorrectionIndicator(client: Any?) {
-        guard let origin = cursorOrigin(for: client) else {
-            return
+    private func isActiveAIClient(_ client: IMKTextInput) -> Bool {
+        guard let activeClient = currentClient as? IMKTextInput,
+            (activeClient as AnyObject) === (client as AnyObject),
+            let inputting = state as? InputState.Inputting, !inputting.composingBuffer.isEmpty,
+            !InputModeStateManager.shared.effectiveEnglishMode
+        else { return false }
+        return true
+    }
+
+    private func showAISuggestion(_ text: String, client: IMKTextInput) -> Bool {
+        guard isActiveAIClient(client), let inputting = state as? InputState.Inputting else { return false }
+        let anchor = AICorrectionFieldAnchor(client: client)
+        if anchor.markedRange.location != NSNotFound,
+            anchor.markedRange.length != inputting.composingBuffer.utf16.count
+        {
+            return false
         }
+        guard let point = aiCursorOrigin(for: client, inputting: inputting) else { return false }
+        Self.aiCorrectionTooltipController.hide()
+        aiSuggestionTooltipController.show(
+            tooltip: String(format: NSLocalizedString("AI suggestion: %@ (⌥ Return)", comment: ""), text),
+            at: point)
+        aiSuggestionAnchor = anchor
+        return aiSuggestionTooltipController.window?.isVisible == true
+    }
+
+    private func hideAISuggestion() {
+        aiSuggestionAnchor = nil
+        aiSuggestionTooltipController.hide()
+    }
+
+    private func aiCursorOrigin(for client: IMKTextInput, inputting: InputState.Inputting) -> NSPoint? {
+        let end = inputting.composingBuffer.utf16.count
+        let cursor = min(Int(inputting.cursorIndex), end)
+        for index in [cursor, max(0, cursor - 1), 0] {
+            if let rect = candidateTextFrame(at: index, client: client), rect.origin != .zero {
+                return NSPoint(x: index < cursor ? rect.maxX : rect.minX, y: rect.minY)
+            }
+        }
+        return nil
+    }
+
+    private func showAICorrectionIndicator(client: Any?) {
+        guard let client = client as? IMKTextInput, let inputting = state as? InputState.Inputting,
+            let origin = aiCursorOrigin(for: client, inputting: inputting)
+        else { return }
         McBopomofoInputMethodController.aiCorrectionTooltipController.show(
             tooltip: NSLocalizedString("AI Corrected", comment: ""),
             at: origin,
@@ -552,6 +663,9 @@ extension McBopomofoInputMethodController {
     func handle(state newState: InputState, client: Any?) {
         let previous = state
         state = newState
+        if !(newState is InputState.Inputting) {
+            homophoneCorrectionCoordinator.cancelPendingCorrection()
+        }
 
         switch newState {
         case let newState as InputState.Deactivated:
