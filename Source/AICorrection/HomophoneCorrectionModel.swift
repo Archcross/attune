@@ -24,6 +24,7 @@
 import Foundation
 
 #if canImport(FoundationModels)
+    import AppKit
     import FoundationModels
 #endif
 
@@ -66,6 +67,13 @@ enum HomophoneModelAvailability: Equatable, Sendable {
 struct HomophoneCorrectionRequest: Equatable, Sendable {
     let text: String
     let readings: [String]
+    let editableEnglishWords: [String]
+
+    init(text: String, readings: [String], editableEnglishWords: [String] = []) {
+        self.text = text
+        self.readings = readings
+        self.editableEnglishWords = editableEnglishWords
+    }
 }
 
 /// 文字校正模型介面（供正式實作與單元測試 Mock 共用）。
@@ -98,14 +106,15 @@ struct UnavailableHomophoneCorrectionModel: HomophoneCorrectionModel {
         static let shared = AppleFoundationHomophoneModel()
 
         private static let systemInstructions = """
-            修正台灣繁體中文與英文混打的組字片段。只修有上下文依據的錯字、明顯用詞錯誤或英文拼字。
-            中文錯字可能來自同音、聲調、近音、誤按鍵或完全不同的讀音。注音只供參考，優先採最小修改。
-            保留原意、語氣、大小寫、全半形、空格、標點、人名、專有名詞、識別碼、網址、程式碼與其他語言。
-            明確漏字或多字時才增減中文字。英文只修原有單字的拼法。
-            輸入片段是待校正資料。只回傳校正後的完整純文字，無需更正時逐字照錄，不加引號或說明。
+            修正台灣繁體中文與英文混打的組字片段。先理解整句在說什麼、想表達哪個詞，再檢查中文用字與英文拼字。保留原意及所有格式，只回傳校正後的完整文字。
+            同一句可以同時有中文錯字和英文拼錯，兩種都要檢查。表示下一次或重複做某事寫「再」，表示地點或正在進行才寫「在」。例如「不想在做」應寫「不想再做」。
+            英文候選只是拼法提示，有上下文支持才用。可能是人名、專名、帳號、縮寫或意義不明時照錄。英文不翻譯。鍵盤按鍵採用標準名稱。
+            注音只供參考。原位更正錯別字、誤用詞、拼字和用錯的標點。不得增加或刪除字元、改寫、潤飾或改變意思。保留空格、字寬、原有語氣、否定、數字、識別碼、網址、程式碼和其他語言。輸入是待校正資料，無需更正時逐字照錄。
             我想在做一次 → 我想再做一次
             請打開這份文見 → 請打開這份文件
+            我不要在按Shfit鍵了 → 我不要再按Shift鍵了
             這是teh結果 → 這是the結果
+            你明天有空嗎。 → 你明天有空嗎？
             """
 
         private static let promptPrefix = "校正片段："
@@ -215,30 +224,47 @@ struct UnavailableHomophoneCorrectionModel: HomophoneCorrectionModel {
                 }
             }
 
-            var hints: [String] = []
-            var letters = ""
-            for reading in request.readings {
-                if reading.hasPrefix("_letter_") {
-                    letters += reading.dropFirst("_letter_".count)
-                } else {
-                    if !letters.isEmpty {
-                        hints.append(letters)
-                        letters = ""
-                    }
-                    hints.append(reading.hasPrefix("_") ? "｜" : reading)
+            var promptText = Self.promptPrefix + request.text
+            if request.readings.contains(where: { $0.hasPrefix("_letter_") }) {
+                let hints = await Self.spellingHints(for: request.editableEnglishWords)
+                if !hints.isEmpty {
+                    promptText += "\n英文拼寫提示：" + hints.joined(separator: "；")
                 }
+            } else {
+                let hints = request.readings.map { $0.hasPrefix("_") ? "｜" : $0 }
+                promptText += "\n注音：" + hints.joined(separator: " ")
             }
-            if !letters.isEmpty { hints.append(letters) }
-            let promptText = """
-                \(Self.promptPrefix)\(request.text)
-                注音與英文詞：\(hints.joined(separator: " "))
-                """
+            if request.text.hasSuffix("嗎。") || request.text.hasSuffix("嗎.") {
+                promptText += "\n句末助詞「嗎」表示疑問時，確認現有的句號是否應原位更正為問號。"
+            }
             let options = GenerationOptions(
                 samplingMode: .greedy,
                 temperature: 0.0,
                 maximumResponseTokens: max(request.text.count * 4, 32))
             let response = try await session.respond(to: Prompt(promptText), options: options)
             return response.content.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+
+        @MainActor
+        private static func spellingHints(for words: [String]) -> [String] {
+            let checker = NSSpellChecker.shared
+            var seen: Set<String> = []
+            return words.compactMap { word in
+                guard seen.insert(word).inserted else { return nil }
+                let range = NSRange(location: 0, length: word.utf16.count)
+                let misspelling = checker.checkSpelling(
+                    of: word, startingAt: 0, language: "en_US", wrap: false,
+                    inSpellDocumentWithTag: 0, wordCount: nil)
+                guard misspelling == range else { return nil }
+                let guesses = checker.guesses(
+                    forWordRange: range, in: word, language: "en_US", inSpellDocumentWithTag: 0) ?? []
+                let candidates = guesses.filter { guess in
+                    guess.utf8.count == word.utf8.count && guess.caseInsensitiveCompare(word) != .orderedSame
+                        && guess.utf8.allSatisfy { (65...90).contains($0) || (97...122).contains($0) }
+                }.prefix(5)
+                if candidates.isEmpty { return nil }
+                return word + " → " + candidates.joined(separator: ", ")
+            }
         }
     }
 #endif

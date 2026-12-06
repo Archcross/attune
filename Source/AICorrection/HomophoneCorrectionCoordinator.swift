@@ -123,13 +123,6 @@ final class HomophoneCorrectionCoordinator {
 
     private static let logger = Logger(
         subsystem: "com.archcross.inputmethod.Attune", category: "AICorrection")
-    // 首次需要拼字後備時，在背景讀取系統隨附的本機英文詞表。
-    private static let englishWords = Task.detached(priority: .utility) {
-        guard let text = try? String(contentsOfFile: "/usr/share/dict/words", encoding: .utf8)
-        else { return Set<Substring>() }
-        return Set(text.split(separator: "\n"))
-    }
-
     private struct Signature: Equatable {
         let start: Int
         let readings: [String]
@@ -295,13 +288,15 @@ final class HomophoneCorrectionCoordinator {
 
         if inserted, snapshots.indices.contains(engine.currentCursorIndex - 1) {
             let index = engine.currentCursorIndex - 1
-            if HomophoneCorrectionValidator.triggerPunctuations.contains(snapshots[index].currentValue) {
+            let positions = makePositions(from: snapshots)
+            if HomophoneCorrectionValidator.isCorrectionBoundary(positions, at: index) {
                 let segment = HomophoneCorrectionValidator.extractSegmentBeforePunctuation(
-                    positions: makePositions(from: snapshots), punctuationGridIndex: index,
+                    positions: positions, punctuationGridIndex: index,
                     alreadyCorrectedUpTo: correctedUpToIndex)
                 correctedUpToIndex = max(correctedUpToIndex, index + 1)
                 if let segment, Signature(segment.positions) != lastIdleSignature {
-                    startRequest(segment, fromIdle: false, canApply: canApply,
+                    let sentence = HomophoneSegment(positions: segment.positions + [positions[index]])
+                    startRequest(sentence, fromIdle: false, canApply: canApply,
                                  onSuggestion: onSuggestion, onApply: onApply)
                 }
                 return
@@ -355,7 +350,9 @@ final class HomophoneCorrectionCoordinator {
             segment: segment, revision: revision, cursor: engine.currentCursorIndex, fromIdle: fromIdle,
             deadline: started.advanced(by: .nanoseconds(Int64(clamping: timeout))),
             canApply: canApply, onApply: onApply, onSuggestion: onSuggestion)
-        let input = HomophoneCorrectionRequest(text: segment.text, readings: segment.readings)
+        let input = HomophoneCorrectionRequest(
+            text: segment.text, readings: segment.readings,
+            editableEnglishWords: HomophoneCorrectionValidator.editableEnglishWords(in: segment))
         Self.logger.info("correction started idle=\(fromIdle, privacy: .public)")
         timeoutTask = Task { @MainActor [weak self] in
             try? await Task.sleep(nanoseconds: timeout)
@@ -376,34 +373,20 @@ final class HomophoneCorrectionCoordinator {
             let elapsed = started.duration(to: ended).components
             let milliseconds = elapsed.seconds * 1000 + elapsed.attoseconds / 1_000_000_000_000_000
             Self.logger.info("correction responded elapsedMs=\(milliseconds, privacy: .public)")
-            await self.receive(response, for: request)
+            self.receive(response, for: request)
         }
     }
 
-    private func receive(_ text: String, for request: Request) async {
+    private func receive(_ text: String, for request: Request) {
         guard isEnabledProvider(), engine.isBopomofoMode, request.canApply(),
             segmentMatches(request.segment)
         else { return }
-        let modelPlan = HomophoneCorrectionValidator.plan(
+        guard let plan = HomophoneCorrectionValidator.plan(
             segment: request.segment, correctedText: text,
             candidateReadings: engine.candidateReadings,
             candidateValues: engine.validCandidateValues,
             standardKeys: engine.standardKeys)
-        let plan: HomophoneCorrectionPlan
-        if let modelPlan {
-            plan = modelPlan
-        } else {
-            guard engine.isReadingBufferEmpty, isUnchanged(request),
-                request.segment.positions.contains(where: HomophoneCorrectionValidator.isEnglishPosition)
-            else { return }
-            let words = await Self.englishWords.value
-            guard !Task.isCancelled, ContinuousClock.now < request.deadline,
-                isEnabledProvider(), engine.isBopomofoMode, request.canApply(),
-                let fallback = HomophoneCorrectionValidator.spellingPlan(
-                    segment: request.segment, containsWord: { words.contains($0[...]) })
-            else { return }
-            plan = fallback
-        }
+        else { return }
         let result = Result(request: request, plan: plan)
         switch plan.tier {
         case .automatic:
@@ -449,12 +432,10 @@ final class HomophoneCorrectionCoordinator {
             return false
         }
         revision &+= 1
-        userSelectedIndices = Set(userSelectedIndices.map(plan.remap))
-        correctedUpToIndex = plan.remap(correctedUpToIndex)
         lastSnapshots = engine.gridPositionSnapshots()
         lastKnownReadings = lastSnapshots.map(\.reading)
         if request.fromIdle, let first = request.segment.positions.first?.gridIndex {
-            let end = plan.remap(first + request.segment.positions.count)
+            let end = first + request.segment.positions.count
             if first < end, end <= lastSnapshots.count {
                 lastIdleSignature = Signature(makePositions(from: Array(lastSnapshots[first..<end])))
             }
