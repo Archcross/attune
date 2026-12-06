@@ -263,3 +263,8 @@
 
 /* Candidate window appearance preferences. */
 "Expandable" = "Expandable";
+
+/* Shift key Chinese/English mode toggle. */
+"Shift Key:" = "Shift Key:";
+"Press Shift to toggle Chinese/English mode" = "Press Shift to toggle Chinese/English mode";
+"English Mode" = "English Mode";

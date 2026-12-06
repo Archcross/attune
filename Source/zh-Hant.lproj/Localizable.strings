@@ -261,3 +261,8 @@
 
 /* Candidate window appearance preferences. */
 "Expandable" = "允許展開選字窗";
+
+/* Shift key Chinese/English mode toggle. */
+"Shift Key:" = "Shift 鍵：";
+"Press Shift to toggle Chinese/English mode" = "單按 Shift 鍵切換中英文模式";
+"English Mode" = "英文模式";

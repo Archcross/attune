@@ -57,6 +57,7 @@ private let kControlEnterOutputKey = "ControlEnterOutput"
 private let kSwitchInputSourceUponCommandKeyPressEnabledKey = "SwitchInputSourceUponCommandKeyPressEnabled"
 private let kSwitchInputSourceUponCommandKeyPressInputSourceIDKey = "SwitchInputSourceUponCommandKeyPressInputSourceID"
 private let kShiftEnterEnabledKey = "ShiftEnterEnabled"
+private let kShiftKeyToggleChineseEnglishEnabledKey = "ShiftKeyToggleChineseEnglishEnabled"
 private let kRepeatedPunctuationToSelectCandidateEnabledKey =
     "RepeatedPunctuationToSelectCandidateEnabled"
 private let kUseCustomUserPhraseLocation = "UseCustomUserPhraseLocation"
@@ -243,6 +244,7 @@ class Preferences: NSObject {
             kSwitchInputSourceUponCommandKeyPressEnabledKey,
             kSwitchInputSourceUponCommandKeyPressInputSourceIDKey,
             kShiftEnterEnabledKey,
+            kShiftKeyToggleChineseEnglishEnabledKey,
             kRepeatedPunctuationToSelectCandidateEnabledKey,
             kUseCustomUserPhraseLocation,
             kCustomUserPhraseLocation,
@@ -274,6 +276,8 @@ class Preferences: NSObject {
         Preferences.switchInputSourceUponCommandKeyPressEnabled = Preferences.switchInputSourceUponCommandKeyPressEnabled
         Preferences.switchInputSourceUponCommandKeyPressInputSourceID = Preferences.switchInputSourceUponCommandKeyPressInputSourceID
         Preferences.shiftEnterEnabled = Preferences.shiftEnterEnabled
+        Preferences.shiftKeyToggleChineseEnglishEnabled =
+            Preferences.shiftKeyToggleChineseEnglishEnabled
         Preferences.repeatedPunctuationToSelectCandidateEnabled =
             Preferences.repeatedPunctuationToSelectCandidateEnabled
         Preferences.addPhraseHookEnabled = Preferences.addPhraseHookEnabled
@@ -470,6 +474,9 @@ extension Preferences {
 
     @UserDefault(key: kShiftEnterEnabledKey, defaultValue: true)
     @objc static var shiftEnterEnabled: Bool
+
+    @UserDefault(key: kShiftKeyToggleChineseEnglishEnabledKey, defaultValue: true)
+    @objc static var shiftKeyToggleChineseEnglishEnabled: Bool
 
     @UserDefault(key: kRepeatedPunctuationToSelectCandidateEnabledKey, defaultValue: false)
     @objc static var repeatedPunctuationToSelectCandidateEnabled: Bool
@@ -688,6 +695,9 @@ extension Preferences {
         lines.append("  - Ctrl + Enter Key: \(Preferences.controlEnterOutput.name)")
         lines.append(
             "  - Shift + Enter Key For Associated Phrases: \(Preferences.shiftEnterEnabled ? "Enabled" : "Disabled")"
+        )
+        lines.append(
+            "  - Shift Key Toggle Chinese/English: \(Preferences.shiftKeyToggleChineseEnglishEnabled ? "Enabled" : "Disabled")"
         )
         lines.append(
             "  - Repeated Keys For Next Candidate: \(Preferences.repeatedPunctuationToSelectCandidateEnabled ? "Enabled" : "Disabled")"

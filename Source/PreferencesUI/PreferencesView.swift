@@ -498,6 +498,12 @@ private struct BasicPreferencesView: View {
             Divider()
                 .padding(.vertical, 5)
 
+            PreferenceRow(localized("Shift Key:")) {
+                Toggle(
+                    localized("Press Shift to toggle Chinese/English mode"),
+                    isOn: $preferences.shiftKeyToggleChineseEnglishEnabled)
+            }
+
             PreferenceRow(localized("Shift + Letter Keys:")) {
                 Picker("", selection: $preferences.letterBehavior) {
                     Text(localized("Input uppercase letters directly")).tag(0)

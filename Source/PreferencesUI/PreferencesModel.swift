@@ -162,6 +162,14 @@ final class PreferencesViewModel: NSObject, ObservableObject {
         }
     }
 
+    var shiftKeyToggleChineseEnglishEnabled: Bool {
+        get { Preferences.shiftKeyToggleChineseEnglishEnabled }
+        set {
+            objectWillChange.send()
+            Preferences.shiftKeyToggleChineseEnglishEnabled = newValue
+        }
+    }
+
     var escToCleanInputBuffer: Bool {
         get { Preferences.escToCleanInputBuffer }
         set {
