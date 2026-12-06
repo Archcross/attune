@@ -286,3 +286,4 @@
 "Correct typos on punctuation or a brief pause" = "輸入標點或停頓時校正錯字";
 "Uses Apple’s on-device model to correct typos and suggest wording or spelling changes. All text stays on your Mac." = "使用 Apple 裝置端模型修正錯字，並提供選字、用詞與英文拼字建議。所有文字皆在本機處理。";
 "AI suggestion: %@ (⌥ Return)" = "建議：%@（⌥ Return 採納）";
+"AI suggestion: %@ (tap ⌥)" = "建議：%@（單按 ⌥ 採納）";

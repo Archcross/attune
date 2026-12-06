@@ -37,8 +37,9 @@ final class ShiftModeToggleTests {
     private func makeDetector(
         maxTapDuration: TimeInterval = 0.5,
         pointerAge: TimeInterval? = 10.0
-    ) -> ShiftModeToggleDetector {
-        ShiftModeToggleDetector(
+    ) -> ModifierTapDetector {
+        ModifierTapDetector(
+            modifier: .shift,
             maxTapDuration: maxTapDuration,
             secondsSinceLastPointerEvent: { pointerAge }
         )
@@ -156,7 +157,8 @@ final class ShiftModeToggleTests {
     @Test("按住 Shift 期間發生滑鼠點擊或滾輪時取消切換，先前點擊不誤擋")
     func testPointerEventDuringShiftHoldCancelsToggle() {
         var currentPointerAge: TimeInterval? = 0.8
-        let detector = ShiftModeToggleDetector(
+        let detector = ModifierTapDetector(
+            modifier: .shift,
             secondsSinceLastPointerEvent: { currentPointerAge }
         )
 
@@ -199,7 +201,8 @@ final class ShiftModeToggleTests {
     @Test("timestamp 為 0 時仍正常判斷切換與滑鼠防誤觸")
     func testZeroTimestampShiftTapAndPointerCancellation() {
         var currentPointerAge: TimeInterval? = 5.0
-        let detector = ShiftModeToggleDetector(
+        let detector = ModifierTapDetector(
+            modifier: .shift,
             secondsSinceLastPointerEvent: { currentPointerAge }
         )
 
@@ -299,5 +302,89 @@ final class ShiftModeToggleTests {
 
         try await Task.sleep(nanoseconds: 150_000_000)
         #expect(controller.window?.isVisible == false)
+    }
+}
+
+@Suite("Option 單擊採納")
+struct OptionTapTests {
+    private let left = UInt16(kVK_Option)
+    private let right = UInt16(kVK_RightOption)
+
+    @Test("左右 Option 均在同一顆鍵放開時觸發", arguments: [kVK_Option, kVK_RightOption])
+    func testOptionTap(keyCode: Int) {
+        let detector = ModifierTapDetector(modifier: .option, secondsSinceLastPointerEvent: { 10 })
+        let key = UInt16(keyCode)
+
+        #expect(!detector.handleFlagsChanged(keyCode: key, modifierFlags: [], timestamp: 1))
+        #expect(!detector.handleFlagsChanged(keyCode: key, modifierFlags: .option, timestamp: 2))
+        #expect(!detector.handleFlagsChanged(keyCode: key, modifierFlags: .option, timestamp: 2.1))
+        #expect(detector.handleFlagsChanged(keyCode: key, modifierFlags: [], timestamp: 2.2))
+        #expect(!detector.handleFlagsChanged(keyCode: key, modifierFlags: [], timestamp: 2.3))
+    }
+
+    @Test("長按、換手放開或同時按左右 Option 均不觸發")
+    func testLongHoldAndOtherOptionKey() {
+        let detector = ModifierTapDetector(modifier: .option, secondsSinceLastPointerEvent: { 10 })
+
+        _ = detector.handleFlagsChanged(keyCode: left, modifierFlags: .option, timestamp: 1)
+        #expect(!detector.handleFlagsChanged(keyCode: left, modifierFlags: [], timestamp: 1.51))
+
+        _ = detector.handleFlagsChanged(keyCode: left, modifierFlags: .option, timestamp: 2)
+        #expect(!detector.handleFlagsChanged(keyCode: right, modifierFlags: [], timestamp: 2.1))
+
+        _ = detector.handleFlagsChanged(keyCode: left, modifierFlags: .option, timestamp: 3)
+        _ = detector.handleFlagsChanged(keyCode: right, modifierFlags: .option, timestamp: 3.1)
+        _ = detector.handleFlagsChanged(keyCode: left, modifierFlags: .option, timestamp: 3.2)
+        #expect(!detector.handleFlagsChanged(keyCode: right, modifierFlags: [], timestamp: 3.3))
+    }
+
+    @Test("其他按鍵、修飾鍵及滑鼠操作都會取消 Option 單擊")
+    func testChordAndPointerCancellation() {
+        var pointerAge: TimeInterval = 10
+        let detector = ModifierTapDetector(
+            modifier: .option, secondsSinceLastPointerEvent: { pointerAge })
+
+        _ = detector.handleFlagsChanged(keyCode: left, modifierFlags: .option, timestamp: 1)
+        detector.cancel()
+        #expect(!detector.handleFlagsChanged(keyCode: left, modifierFlags: [], timestamp: 1.2))
+
+        _ = detector.handleFlagsChanged(keyCode: left, modifierFlags: .option, timestamp: 2)
+        _ = detector.handleFlagsChanged(
+            keyCode: UInt16(kVK_Shift), modifierFlags: [.option, .shift], timestamp: 2.1)
+        _ = detector.handleFlagsChanged(
+            keyCode: UInt16(kVK_Shift), modifierFlags: .option, timestamp: 2.2)
+        #expect(!detector.handleFlagsChanged(keyCode: left, modifierFlags: [], timestamp: 2.3))
+
+        _ = detector.handleFlagsChanged(keyCode: left, modifierFlags: .option, timestamp: 3)
+        pointerAge = 0.05
+        #expect(!detector.handleFlagsChanged(keyCode: left, modifierFlags: [], timestamp: 3.2))
+    }
+
+    @Test("按下時尚無建議，或按住期間建議更換，都須再次短按")
+    func testSuggestionAppearanceAndReplacement() {
+        let detector = ModifierTapDetector(modifier: .option, secondsSinceLastPointerEvent: { 10 })
+
+        _ = detector.handleFlagsChanged(
+            keyCode: left, modifierFlags: .option, timestamp: 1, canBeginTap: false)
+        _ = detector.handleFlagsChanged(keyCode: left, modifierFlags: .option, timestamp: 1.1)
+        #expect(!detector.handleFlagsChanged(keyCode: left, modifierFlags: [], timestamp: 1.2))
+
+        _ = detector.handleFlagsChanged(keyCode: left, modifierFlags: .option, timestamp: 2)
+        detector.cancel()
+        _ = detector.handleFlagsChanged(keyCode: left, modifierFlags: .option, timestamp: 2.1)
+        #expect(!detector.handleFlagsChanged(keyCode: left, modifierFlags: [], timestamp: 2.2))
+
+        _ = detector.handleFlagsChanged(keyCode: left, modifierFlags: .option, timestamp: 3)
+        #expect(detector.handleFlagsChanged(keyCode: left, modifierFlags: [], timestamp: 3.2))
+    }
+
+    @Test("切換欄位時已按住 Option 不會在新欄位觸發")
+    func testActivationWithOptionAlreadyHeld() {
+        let detector = ModifierTapDetector(modifier: .option, secondsSinceLastPointerEvent: { 10 })
+
+        _ = detector.handleFlagsChanged(keyCode: left, modifierFlags: .option, timestamp: 1)
+        detector.reset(modifierIsDown: true)
+        _ = detector.handleFlagsChanged(keyCode: left, modifierFlags: .option, timestamp: 1.1)
+        #expect(!detector.handleFlagsChanged(keyCode: left, modifierFlags: [], timestamp: 1.2))
     }
 }

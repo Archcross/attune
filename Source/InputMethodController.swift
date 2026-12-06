@@ -94,7 +94,8 @@ class McBopomofoInputMethodController: IMKInputController {
     var currentClient: Any?
     var keyHandler: KeyHandler = KeyHandler()
     var state: InputState = InputState.Empty()
-    private var shiftToggleDetector = ShiftModeToggleDetector()
+    private let shiftToggleDetector = ModifierTapDetector(modifier: .shift)
+    private let aiSuggestionTapDetector = ModifierTapDetector(modifier: .option)
     private var aiDefaultsObserver: NSObjectProtocol?
     private let aiSuggestionTooltipController = TooltipController()
     private var aiSuggestionAnchor: AICorrectionFieldAnchor?
@@ -248,6 +249,7 @@ class McBopomofoInputMethodController: IMKInputController {
         // reset the state
         currentClient = client
         shiftToggleDetector.reset()
+        aiSuggestionTapDetector.reset(modifierIsDown: NSEvent.modifierFlags.contains(.option))
         _ = InputModeStateManager.shared
 
         keyHandler.clear()
@@ -260,6 +262,7 @@ class McBopomofoInputMethodController: IMKInputController {
     override func deactivateServer(_ client: Any!) {
         currentClient = nil
         shiftToggleDetector.reset()
+        aiSuggestionTapDetector.cancel()
         McBopomofoInputMethodController.modeTooltipController.hide()
         McBopomofoInputMethodController.aiCorrectionTooltipController.hide()
         homophoneCorrectionCoordinator.reset()
@@ -311,17 +314,29 @@ class McBopomofoInputMethodController: IMKInputController {
             return false
         }
         if [.leftMouseDown, .rightMouseDown, .otherMouseDown].contains(event.type) {
+            aiSuggestionTapDetector.cancel()
             homophoneCorrectionCoordinator.cancelPendingCorrection()
             return false
         }
         if let client {
             if let previous = currentClient, (previous as AnyObject) !== (client as AnyObject) {
+                aiSuggestionTapDetector.cancel()
                 homophoneCorrectionCoordinator.reset()
             }
             currentClient = client
         }
 
         if event.type == .flagsChanged {
+            if aiSuggestionTapDetector.handleFlagsChanged(
+                keyCode: event.keyCode, modifierFlags: event.modifierFlags,
+                timestamp: event.timestamp,
+                canBeginTap: canHandleAISuggestion(client: client)
+            ), canHandleAISuggestion(client: client),
+                homophoneCorrectionCoordinator.handleSuggestionKey(.accept)
+            {
+                return true
+            }
+
             if Preferences.shiftKeyToggleChineseEnglishEnabled {
                 let toggled = shiftToggleDetector.handleFlagsChanged(
                     keyCode: event.keyCode,
@@ -359,14 +374,13 @@ class McBopomofoInputMethodController: IMKInputController {
 
         if event.type == .keyDown {
             shiftToggleDetector.cancel()
+            aiSuggestionTapDetector.cancel()
             let correction = homophoneCorrectionCoordinator
             if InputModeStateManager.shared.effectiveEnglishMode {
                 correction.cancelPendingCorrection()
                 return false
             }
-            if aiSuggestionTooltipController.window?.isVisible == true,
-                let textInput = client as? IMKTextInput,
-                aiSuggestionAnchor == AICorrectionFieldAnchor(client: textInput),
+            if canHandleAISuggestion(client: client),
                 correction.handleSuggestionKey(
                     AICorrectionSuggestionKeyAction(keyCode: event.keyCode, modifierFlags: event.modifierFlags))
             {
@@ -388,6 +402,7 @@ class McBopomofoInputMethodController: IMKInputController {
         }
 
         if event.type == .keyUp {
+            aiSuggestionTapDetector.cancel()
             if InputModeStateManager.shared.effectiveEnglishMode {
                 return false
             }
@@ -501,6 +516,15 @@ class McBopomofoInputMethodController: IMKInputController {
         return true
     }
 
+    private func canHandleAISuggestion(client: Any?) -> Bool {
+        guard aiSuggestionTooltipController.window?.isVisible == true,
+            Preferences.aiHomophoneCorrectionEnabled, keyHandler.inputMode == .bopomofo,
+            keyHandler.isReadingBufferEmpty, let textInput = client as? IMKTextInput,
+            isActiveAIClient(textInput)
+        else { return false }
+        return aiSuggestionAnchor == AICorrectionFieldAnchor(client: textInput)
+    }
+
     private func showAISuggestion(_ text: String, client: IMKTextInput) -> Bool {
         guard isActiveAIClient(client), let inputting = state as? InputState.Inputting else { return false }
         let anchor = AICorrectionFieldAnchor(client: client)
@@ -510,15 +534,16 @@ class McBopomofoInputMethodController: IMKInputController {
             return false
         }
         guard let point = aiCursorOrigin(for: client, inputting: inputting) else { return false }
+        aiSuggestionTapDetector.cancel()
         Self.aiCorrectionTooltipController.hide()
-        aiSuggestionTooltipController.show(
-            tooltip: String(format: NSLocalizedString("AI suggestion: %@ (⌥ Return)", comment: ""), text),
-            at: point)
+        let format = NSLocalizedString("AI suggestion: %@ (tap ⌥)", comment: "")
+        aiSuggestionTooltipController.show(tooltip: String(format: format, text), at: point)
         aiSuggestionAnchor = anchor
         return aiSuggestionTooltipController.window?.isVisible == true
     }
 
     private func hideAISuggestion() {
+        aiSuggestionTapDetector.cancel()
         aiSuggestionAnchor = nil
         aiSuggestionTooltipController.hide()
     }

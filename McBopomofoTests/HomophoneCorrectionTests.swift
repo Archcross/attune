@@ -908,6 +908,45 @@ final class HomophoneCorrectionTests {
         }
     }
 
+    @Test("單按 Option 採納時仍須通過原欄位與組字狀態檢查", arguments: [false, true])
+    @MainActor
+    func testOptionTapSuggestionGuards(switchField: Bool) async {
+        let engine = MockHomophoneEngine()
+        engine.dictionary = ["ㄕㄨ": ["書"]]
+        let model = MockHomophoneModel { _ in "開書" }
+        let detector = ModifierTapDetector(modifier: .option, secondsSinceLastPointerEvent: { 10 })
+        let coordinator = HomophoneCorrectionCoordinator(
+            model: model, engine: engine, isEnabledProvider: { true },
+            onSuggestionDismissed: { detector.cancel() })
+        var activeField = true
+        var displayed = false
+        var applied: String?
+        engine.append(reading: "ㄎㄞ", value: "開")
+        engine.append(reading: "ㄇㄣˊ", value: "門")
+        coordinator.handleCompositionUpdated(isInputtingState: true) { _ in }
+        engine.append(reading: "_punctuation", value: "，")
+        coordinator.handleCompositionUpdated(
+            isInputtingState: true, canApply: { activeField },
+            onSuggestion: { _ in
+                displayed = true
+                return true
+            },
+            onApply: { applied = $0.composingBuffer })
+        try? await Task.sleep(for: .milliseconds(40))
+        #expect(displayed)
+
+        let keyCode = UInt16(kVK_Option)
+        let down = detector.handleFlagsChanged(
+            keyCode: keyCode, modifierFlags: .option, timestamp: 1, canBeginTap: displayed)
+        #expect(!down)
+        activeField = !switchField
+        let tapped = detector.handleFlagsChanged(
+            keyCode: keyCode, modifierFlags: [], timestamp: 1.2)
+        #expect(tapped && coordinator.handleSuggestionKey(.accept) == !switchField)
+        #expect(applied == (switchField ? nil : "開書，"))
+        #expect(engine.snapshots.map(\.currentValue).joined() == (switchField ? "開門，" : "開書，"))
+    }
+
     @Test("第二級晚到結果在開始拼音、版本改變或切欄位後失效")
     @MainActor
     func testLateSuggestionIsInvalidated() async {

@@ -83,7 +83,7 @@
 		A10000022F00000100000005 /* ShiftModeToggleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000022F00000100000006 /* ShiftModeToggleTests.swift */; };
 		A10000032F00000100000003 /* ShiftEnterNewlineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000032F00000100000004 /* ShiftEnterNewlineTests.swift */; };
 		A10000042F0000010000000A /* HomophoneCorrectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000042F0000010000000B /* HomophoneCorrectionTests.swift */; };
-		A10000022F00000100000001 /* ShiftModeToggleDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000022F00000100000002 /* ShiftModeToggleDetector.swift */; };
+		A10000022F00000100000001 /* ModifierTapDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000022F00000100000002 /* ModifierTapDetector.swift */; };
 		A10000022F00000100000003 /* InputModeStateManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000022F00000100000004 /* InputModeStateManager.swift */; };
 		A10000032F00000100000001 /* ShiftEnterNewlineHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000032F00000100000002 /* ShiftEnterNewlineHandler.swift */; };
 		A10000042F00000100000001 /* HomophoneCorrectionModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000042F00000100000002 /* HomophoneCorrectionModel.swift */; };
@@ -245,7 +245,7 @@
 		A10000022F00000100000006 /* ShiftModeToggleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShiftModeToggleTests.swift; sourceTree = "<group>"; };
 		A10000032F00000100000004 /* ShiftEnterNewlineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShiftEnterNewlineTests.swift; sourceTree = "<group>"; };
 		A10000042F0000010000000B /* HomophoneCorrectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomophoneCorrectionTests.swift; sourceTree = "<group>"; };
-		A10000022F00000100000002 /* ShiftModeToggleDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShiftModeToggleDetector.swift; sourceTree = "<group>"; };
+		A10000022F00000100000002 /* ModifierTapDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModifierTapDetector.swift; sourceTree = "<group>"; };
 		A10000022F00000100000004 /* InputModeStateManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InputModeStateManager.swift; sourceTree = "<group>"; };
 		A10000032F00000100000002 /* ShiftEnterNewlineHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShiftEnterNewlineHandler.swift; sourceTree = "<group>"; };
 		A10000042F00000100000002 /* HomophoneCorrectionModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomophoneCorrectionModel.swift; sourceTree = "<group>"; };
@@ -354,7 +354,7 @@
 				6ACA41E715FC1D9000935EF6 /* Installer */,
 				6A0D4F4715FC0EB900ABF4B3 /* Resources */,
 				D4A13D5927A59D5C003BE359 /* InputMethodController.swift */,
-				A10000022F00000100000002 /* ShiftModeToggleDetector.swift */,
+				A10000022F00000100000002 /* ModifierTapDetector.swift */,
 				A10000022F00000100000004 /* InputModeStateManager.swift */,
 				A10000032F00000100000002 /* ShiftEnterNewlineHandler.swift */,
 				D43737C82DF9C35100D9707C /* InputMethodController+KeyHandlerDelegate.swift */,
@@ -785,7 +785,7 @@
 				D47B92C027972AD100458394 /* main.swift in Sources */,
 				D44FB74D2792189A003C80A6 /* PhraseReplacementMap.cpp in Sources */,
 				D4A13D5A27A59F0B003BE359 /* InputMethodController.swift in Sources */,
-				A10000022F00000100000001 /* ShiftModeToggleDetector.swift in Sources */,
+				A10000022F00000100000001 /* ModifierTapDetector.swift in Sources */,
 				A10000022F00000100000003 /* InputModeStateManager.swift in Sources */,
 				A10000032F00000100000001 /* ShiftEnterNewlineHandler.swift in Sources */,
 				A10000042F00000100000001 /* HomophoneCorrectionModel.swift in Sources */,

@@ -286,3 +286,4 @@
 "Correct typos on punctuation or a brief pause" = "Correct typos on punctuation or a brief pause";
 "Uses Apple’s on-device model to correct typos and suggest wording or spelling changes. All text stays on your Mac." = "Uses Apple’s on-device model to correct typos and suggest wording or spelling changes. All text stays on your Mac.";
 "AI suggestion: %@ (⌥ Return)" = "AI suggestion: %@ (⌥ Return to accept)";
+"AI suggestion: %@ (tap ⌥)" = "AI suggestion: %@ (tap ⌥ to accept)";
