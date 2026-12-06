@@ -1,4 +1,6 @@
-小麥注音使用下列開源程式庫：
+本專案（知音 / ArchCross Attune）衍生自 OpenVanilla 的[小麥注音輸入法（McBopomofo）](https://github.com/openvanilla/McBopomofo)，原專案採 MIT License 釋出。
+
+知音（ArchCross Attune）承襲並使用下列開源程式庫與資料：
 
 - [SwiftyOpenCC](https://github.com/ddddxxx/SwiftyOpenCC) by DengXiang under
   the MIT License.
