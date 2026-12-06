@@ -98,15 +98,20 @@ struct UnavailableHomophoneCorrectionModel: HomophoneCorrectionModel {
         static let shared = AppleFoundationHomophoneModel()
 
         private static let systemInstructions = """
-            你是繁體中文輸入法的同音字校正器。
-            規則：
-            1. 僅修正同音錯別字，保持語意自然通順。
-            2. 輸出字數必須與輸入完全相同，不可增字、刪字或改動標點符號。
-            3. 若沒有同音錯字，直接原樣輸出。
-            4. 只輸出修正後的句子本身，不要加上引號、解釋或任何額外文字。
+            你是台灣繁體中文注音輸入法的同音錯字校正器。
+            請依上下文語意修正同音錯別字，特別留意常見同音混淆（例如：在/再、的/得/地、做/作、因/應、已/以、那/哪、向/像、附/付）。
+            嚴格規則：
+            1. 輸出字數必須與輸入完全相同，只替換同音錯字，不可增字、刪字或改動標點。
+            2. 若句中沒有同音錯字，直接原樣輸出。
+            3. 只輸出修正後的純文字本身，不要任何說明或引號。
+            範例：
+            輸入：我明天在去 -> 輸出：我明天再去
+            輸入：請在等我一下 -> 輸出：請再等我一下
+            輸入：今天天汽很好 -> 輸出：今天天氣很好
+            輸入：這件事做的很好 -> 輸出：這件事做得很好
             """
 
-        private static let promptPrefix = "請修正以下繁體中文片段中的同音錯字（僅輸出修正後文字，字數必須相同）："
+        private static let promptPrefix = "修正同音錯字："
 
         private final class UncheckedSessionBox: @unchecked Sendable {
             let session: LanguageModelSession
@@ -117,10 +122,15 @@ struct UnavailableHomophoneCorrectionModel: HomophoneCorrectionModel {
         }
 
         private actor SessionManager {
+            private let systemModel: SystemLanguageModel
             private var warmSession: LanguageModelSession?
 
+            init(systemModel: SystemLanguageModel) {
+                self.systemModel = systemModel
+            }
+
             func prewarmIfNeeded() {
-                guard SystemLanguageModel.default.availability == .available else {
+                guard systemModel.availability == .available else {
                     warmSession = nil
                     return
                 }
@@ -138,7 +148,7 @@ struct UnavailableHomophoneCorrectionModel: HomophoneCorrectionModel {
             }
 
             func replenishIfAvailable() {
-                guard SystemLanguageModel.default.availability == .available,
+                guard systemModel.availability == .available,
                     warmSession == nil
                 else {
                     return
@@ -148,7 +158,7 @@ struct UnavailableHomophoneCorrectionModel: HomophoneCorrectionModel {
 
             private func makeFreshSession() -> LanguageModelSession {
                 LanguageModelSession(
-                    model: SystemLanguageModel.default,
+                    model: systemModel,
                     instructions: Instructions(AppleFoundationHomophoneModel.systemInstructions))
             }
 
@@ -160,10 +170,19 @@ struct UnavailableHomophoneCorrectionModel: HomophoneCorrectionModel {
             }
         }
 
-        private let sessionManager = SessionManager()
+        private let systemModel: SystemLanguageModel
+        private let sessionManager: SessionManager
+
+        private init() {
+            let model = SystemLanguageModel(
+                useCase: .general,
+                guardrails: .permissiveContentTransformations)
+            self.systemModel = model
+            self.sessionManager = SessionManager(systemModel: model)
+        }
 
         var availability: HomophoneModelAvailability {
-            switch SystemLanguageModel.default.availability {
+            switch systemModel.availability {
             case .available:
                 return .available
             case .unavailable(.deviceNotEligible):
@@ -200,8 +219,7 @@ struct UnavailableHomophoneCorrectionModel: HomophoneCorrectionModel {
             }
 
             let promptText = """
-                \(Self.promptPrefix)
-                文字：\(request.text)
+                \(Self.promptPrefix)\(request.text)
                 注音：\(request.readings.joined(separator: " "))
                 """
             let options = GenerationOptions(

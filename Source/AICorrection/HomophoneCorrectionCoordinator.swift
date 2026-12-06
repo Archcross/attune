@@ -22,6 +22,7 @@
 // OTHER DEALINGS IN THE SOFTWARE.
 
 import Foundation
+import os
 
 /// 從組字引擎取得的單一位置狀態快照。
 struct HomophonePositionSnapshot: Equatable, Sendable {
@@ -115,6 +116,17 @@ final class KeyHandlerHomophoneEngine: HomophoneCorrectionEngine {
 final class HomophoneCorrectionCoordinator {
     static let defaultTimeoutNanoseconds: UInt64 = 1_000_000_000
 
+    private static let logger = Logger(
+        subsystem: "com.archcross.inputmethod.Attune", category: "AICorrection")
+
+    private struct PendingCorrection {
+        let generation: UInt64
+        let correctedText: String
+        let segmentStartIndex: Int
+        let segmentReadings: [String]
+        let segmentOriginalValues: [String]
+    }
+
     private let model: any HomophoneCorrectionModel
     private let engine: any HomophoneCorrectionEngine
     private let timeoutNanoseconds: UInt64
@@ -122,6 +134,7 @@ final class HomophoneCorrectionCoordinator {
 
     private var generation: UInt64 = 0
     private var activeTask: Task<Void, Never>?
+    private var pendingCorrection: PendingCorrection?
     private var userSelectedIndices: Set<Int> = []
     private var correctedUpToIndex: Int = 0
     private var lastKnownReadings: [String] = []
@@ -154,6 +167,7 @@ final class HomophoneCorrectionCoordinator {
     func cancelPendingCorrection() {
         activeTask?.cancel()
         activeTask = nil
+        pendingCorrection = nil
         generation &+= 1
     }
 
@@ -187,13 +201,30 @@ final class HomophoneCorrectionCoordinator {
             return
         }
 
-        let snapshots = engine.gridPositionSnapshots()
+        var snapshots = engine.gridPositionSnapshots()
         let previousReadings = lastKnownReadings
         let currentReadings = snapshots.map(\.reading)
+        let wasSingleInsertion = (currentReadings.count == previousReadings.count + 1)
         syncTracking(with: currentReadings)
 
+        // 若先前的背景校正因正在拼下一個注音而暫存，待組字區就緒後立即補套用。
+        if let pending = pendingCorrection {
+            pendingCorrection = nil
+            if pending.generation == generation,
+                applyCorrectionResult(
+                    pending.correctedText,
+                    generation: pending.generation,
+                    segmentStartIndex: pending.segmentStartIndex,
+                    segmentReadings: pending.segmentReadings,
+                    segmentOriginalValues: pending.segmentOriginalValues,
+                    onApply: onApply)
+            {
+                snapshots = engine.gridPositionSnapshots()
+            }
+        }
+
         // 只在剛新增 1 個組字位置（例如剛敲出句讀標點）時判斷是否觸發，避免移動游標或連按換符號誤觸。
-        guard currentReadings.count == previousReadings.count + 1 else {
+        guard wasSingleInsertion else {
             return
         }
 
@@ -238,25 +269,39 @@ final class HomophoneCorrectionCoordinator {
         let request = HomophoneCorrectionRequest(text: segment.text, readings: segmentReadings)
         let timeoutNs = timeoutNanoseconds
         let correctionModel = model
+        Self.logger.info(
+            "correction started gen=\(requestGeneration, privacy: .public) length=\(segmentReadings.count, privacy: .public)"
+        )
 
         activeTask = Task { @MainActor [weak self] in
+            let startedAt = ContinuousClock.now
             let correctedText = await Self.runModelWithTimeout(
                 model: correctionModel,
                 request: request,
                 timeoutNanoseconds: timeoutNs)
+            let elapsedMs = Int(startedAt.duration(to: .now).components.attoseconds / 1_000_000_000_000_000)
 
             guard let self,
                 !Task.isCancelled,
-                self.generation == requestGeneration,
-                let correctedText,
-                !correctedText.isEmpty
+                self.generation == requestGeneration
             else {
                 return
             }
 
             self.activeTask = nil
-            self.applyCorrectionResult(
+            guard let correctedText, !correctedText.isEmpty else {
+                Self.logger.info(
+                    "correction timed out or empty gen=\(requestGeneration, privacy: .public) elapsedMs=\(elapsedMs, privacy: .public)"
+                )
+                return
+            }
+
+            Self.logger.info(
+                "correction responded gen=\(requestGeneration, privacy: .public) elapsedMs=\(elapsedMs, privacy: .public)"
+            )
+            _ = self.applyCorrectionResult(
                 correctedText,
+                generation: requestGeneration,
                 segmentStartIndex: segmentStartIndex,
                 segmentReadings: segmentReadings,
                 segmentOriginalValues: segmentOriginalValues,
@@ -264,26 +309,42 @@ final class HomophoneCorrectionCoordinator {
         }
     }
 
+    @discardableResult
     private func applyCorrectionResult(
         _ correctedText: String,
+        generation requestGeneration: UInt64,
         segmentStartIndex: Int,
         segmentReadings: [String],
         segmentOriginalValues: [String],
         onApply: @escaping @MainActor (InputState.Inputting) -> Void
-    ) {
-        guard engine.isBopomofoMode, engine.isReadingBufferEmpty else {
-            return
+    ) -> Bool {
+        guard engine.isBopomofoMode else {
+            return false
+        }
+
+        // 若使用者正在輸入下一個字的注音尚未按聲調，先暫存結果待該字組字完成後再套用。
+        guard engine.isReadingBufferEmpty else {
+            pendingCorrection = PendingCorrection(
+                generation: requestGeneration,
+                correctedText: correctedText,
+                segmentStartIndex: segmentStartIndex,
+                segmentReadings: segmentReadings,
+                segmentOriginalValues: segmentOriginalValues)
+            Self.logger.info("correction deferred until reading buffer empty")
+            return false
         }
 
         let latestSnapshots = engine.gridPositionSnapshots()
         let segmentEndIndex = segmentStartIndex + segmentReadings.count
         guard segmentStartIndex >= 0, segmentEndIndex <= latestSnapshots.count else {
-            return
+            Self.logger.info("correction dropped: segment out of bounds")
+            return false
         }
 
         let sliceSnapshots = Array(latestSnapshots[segmentStartIndex..<segmentEndIndex])
         guard sliceSnapshots.map(\.reading) == segmentReadings else {
-            return
+            Self.logger.info("correction dropped: readings changed")
+            return false
         }
 
         // 若等待期間使用者刪改或重組了待校正片段內未鎖定的字，捨棄過期結果。
@@ -291,7 +352,8 @@ final class HomophoneCorrectionCoordinator {
             if !userSelectedIndices.contains(snapshot.gridIndex),
                 snapshot.currentValue != originalValue
             {
-                return
+                Self.logger.info("correction dropped: segment text modified")
+                return false
             }
         }
 
@@ -305,16 +367,21 @@ final class HomophoneCorrectionCoordinator {
                 correctedText: correctedText,
                 candidateLookup: { [engine] reading in
                     engine.validCandidateValues(forReading: reading)
-                }),
-            !overrides.isEmpty
+                })
         else {
-            return
+            Self.logger.info("correction dropped: failed validation")
+            return false
+        }
+
+        guard !overrides.isEmpty else {
+            Self.logger.info("correction skipped: no changes")
+            return false
         }
 
         var expectedValues = latestSnapshots.map(\.currentValue)
         for item in overrides {
             guard item.gridIndex >= 0, item.gridIndex < expectedValues.count else {
-                return
+                return false
             }
             expectedValues[item.gridIndex] = item.value
         }
@@ -322,11 +389,14 @@ final class HomophoneCorrectionCoordinator {
         guard engine.applyAICandidateOverrides(overrides, expectedValues: expectedValues),
             let updatedState = engine.buildInputtingState()
         else {
-            return
+            Self.logger.info("correction dropped: engine apply rejected")
+            return false
         }
 
+        Self.logger.info("correction applied count=\(overrides.count, privacy: .public)")
         lastKnownReadings = engine.gridPositionSnapshots().map(\.reading)
         onApply(updatedState)
+        return true
     }
 
     private func makePositions(from snapshots: [HomophonePositionSnapshot]) -> [HomophonePosition] {

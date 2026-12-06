@@ -316,6 +316,57 @@ final class HomophoneCorrectionTests {
         #expect(appliedStates.first?.cursorIndex == 4)
     }
 
+    @Test("模型回傳時若使用者正拼下一個注音，應暫存結果並於該字組字完成後立即套用")
+    @MainActor
+    func testCoordinatorDefersResultWhileReadingBufferNonEmptyAndAppliesAfterNextSyllable() async {
+        let engine = MockHomophoneEngine()
+        engine.dictionary = [
+            "ㄗㄞˋ": ["在", "再"],
+            "ㄐㄧㄢˋ": ["見", "件"],
+            "ㄋㄧˇ": ["你", "擬"],
+        ]
+
+        let model = MockHomophoneModel { _ in
+            try? await Task.sleep(nanoseconds: 30_000_000)
+            return "再見"
+        }
+
+        let coordinator = HomophoneCorrectionCoordinator(
+            model: model,
+            engine: engine,
+            timeoutNanoseconds: 500_000_000,
+            isEnabledProvider: { true })
+
+        engine.append(reading: "ㄗㄞˋ", value: "在")
+        coordinator.handleCompositionUpdated(isInputtingState: true) { _ in }
+        engine.append(reading: "ㄐㄧㄢˋ", value: "件")
+        coordinator.handleCompositionUpdated(isInputtingState: true) { _ in }
+        engine.append(reading: "_punctuation_Standard_<", value: "，")
+
+        var appliedStates: [InputState.Inputting] = []
+        coordinator.handleCompositionUpdated(isInputtingState: true) { newState in
+            appliedStates.append(newState)
+        }
+
+        // 模擬使用者在標點後立即開始輸入下一個字的注音（尚未按聲調，reading buffer 非空）。
+        engine.isReadingBufferEmpty = false
+        try? await Task.sleep(nanoseconds: 80_000_000)
+
+        // 拼字途中不可打斷或立刻覆寫。
+        #expect(appliedStates.isEmpty)
+
+        // 模擬該字按完聲調進入組字區，應立刻補套用暫存的校正結果。
+        engine.isReadingBufferEmpty = true
+        engine.append(reading: "ㄋㄧˇ", value: "你")
+        coordinator.handleCompositionUpdated(isInputtingState: true) { newState in
+            appliedStates.append(newState)
+        }
+
+        #expect(appliedStates.count == 1)
+        #expect(appliedStates.first?.composingBuffer == "再見，你")
+        #expect(appliedStates.first?.cursorIndex == 4)
+    }
+
     @Test("模型逾時時應放棄套用且不阻塞")
     @MainActor
     func testCoordinatorDropsResultOnTimeout() async {

@@ -59,6 +59,7 @@ class McBopomofoInputMethodController: IMKInputController {
 
     private static let tooltipController = TooltipController()
     private static let modeTooltipController = TooltipController()
+    private static let aiCorrectionTooltipController = TooltipController()
     private static let shiftToggleLogger = Logger(
         subsystem: "com.archcross.inputmethod.Attune", category: "ShiftToggle")
 
@@ -213,6 +214,7 @@ class McBopomofoInputMethodController: IMKInputController {
         currentClient = nil
         shiftToggleDetector.reset()
         McBopomofoInputMethodController.modeTooltipController.hide()
+        McBopomofoInputMethodController.aiCorrectionTooltipController.hide()
         homophoneCorrectionCoordinator.reset()
         keyHandler.clear()
         self.handle(state: .Deactivated(), client: client)
@@ -258,6 +260,9 @@ class McBopomofoInputMethodController: IMKInputController {
         guard let event = maybeEvent else {
             commitComposition(client)
             return false
+        }
+        if let client {
+            currentClient = client
         }
 
         if event.type == .flagsChanged {
@@ -365,17 +370,17 @@ class McBopomofoInputMethodController: IMKInputController {
                 homophoneCorrectionCoordinator.markUserSelected(
                     atActualCursorIndex: keyHandler.actualCandidateCursorIndex)
             }
-            weak var weakClient = client as AnyObject?
             homophoneCorrectionCoordinator.handleCompositionUpdated(
                 isInputtingState: state is InputState.Inputting
             ) { [weak self] updatedState in
                 guard let self,
-                    self.currentClient as AnyObject? === weakClient,
+                    let activeClient = self.currentClient,
                     self.state is InputState.Inputting
                 else {
                     return
                 }
-                self.handle(state: updatedState, client: weakClient)
+                self.handle(state: updatedState, client: activeClient)
+                self.showAICorrectionIndicator(client: activeClient)
             }
         }
         return result
@@ -397,18 +402,35 @@ class McBopomofoInputMethodController: IMKInputController {
         showModeIndicator(isEnglishMode: isEnglish, client: client)
     }
 
-    private func showModeIndicator(isEnglishMode: Bool, client: Any?) {
-        let label = isEnglishMode ? "英" : "中"
+    private func cursorOrigin(for client: Any?) -> NSPoint? {
         var lineHeightRect = NSRect.zero
         if let textInput = client as? IMKTextInput {
             _ = textInput.attributes(forCharacterIndex: 0, lineHeightRectangle: &lineHeightRect)
         }
-        if lineHeightRect != .zero && lineHeightRect.origin != .zero {
+        guard lineHeightRect != .zero && lineHeightRect.origin != .zero else {
+            return nil
+        }
+        return lineHeightRect.origin
+    }
+
+    private func showModeIndicator(isEnglishMode: Bool, client: Any?) {
+        let label = isEnglishMode ? "英" : "中"
+        if let origin = cursorOrigin(for: client) {
             McBopomofoInputMethodController.modeTooltipController.show(
-                tooltip: label, at: lineHeightRect.origin, autoHideAfter: 0.8)
+                tooltip: label, at: origin, autoHideAfter: 0.8)
         } else {
             NotifierController.notify(message: label)
         }
+    }
+
+    private func showAICorrectionIndicator(client: Any?) {
+        guard let origin = cursorOrigin(for: client) else {
+            return
+        }
+        McBopomofoInputMethodController.aiCorrectionTooltipController.show(
+            tooltip: NSLocalizedString("AI Corrected", comment: ""),
+            at: origin,
+            autoHideAfter: 0.8)
     }
 
     @objc override func showPreferences(_ sender: Any?) {
