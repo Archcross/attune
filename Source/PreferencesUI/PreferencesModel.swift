@@ -285,6 +285,18 @@ final class PreferencesViewModel: NSObject, ObservableObject {
         }
     }
 
+    var aiHomophoneCorrectionEnabled: Bool {
+        get { Preferences.aiHomophoneCorrectionEnabled }
+        set {
+            objectWillChange.send()
+            Preferences.aiHomophoneCorrectionEnabled = newValue
+        }
+    }
+
+    @Published private(set) var isAIHomophoneCorrectionAvailable: Bool = false
+    @Published private(set) var aiHomophoneCorrectionStatusMessage: String = NSLocalizedString(
+        "Unavailable: The on-device model is currently unavailable.", comment: "")
+
     @Published private(set) var latestSystemReport = ""
 
     var effectiveUserPhraseLocation: String {
@@ -305,6 +317,7 @@ final class PreferencesViewModel: NSObject, ObservableObject {
         super.init()
         Preferences.populateDefaults()
         loadBasisKeyboardLayoutOptions()
+        refreshAIHomophoneCorrectionAvailability()
         defaultsObserver = NotificationCenter.default.addObserver(
             forName: UserDefaults.didChangeNotification,
             object: UserDefaults.standard,
@@ -320,6 +333,12 @@ final class PreferencesViewModel: NSObject, ObservableObject {
         if let defaultsObserver {
             NotificationCenter.default.removeObserver(defaultsObserver)
         }
+    }
+
+    func refreshAIHomophoneCorrectionAvailability() {
+        isAIHomophoneCorrectionAvailable = false
+        aiHomophoneCorrectionStatusMessage = NSLocalizedString(
+            "Unavailable: The on-device model is currently unavailable.", comment: "")
     }
 
     func chooseUserPhraseFolder() {

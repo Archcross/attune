@@ -686,6 +686,22 @@ private struct AdvancedPreferencesView: View {
                     isOn: $preferences.showBopomofoFontAnnotationSupportItemInInputMenu)
             }
 
+            PreferenceRow(localized("AI Homophone Correction:")) {
+                Toggle(
+                    localized("Auto-correct homophone typos on punctuation"),
+                    isOn: $preferences.aiHomophoneCorrectionEnabled
+                )
+                .disabled(!preferences.isAIHomophoneCorrectionAvailable)
+            }
+
+            PreferenceRow {
+                Text(preferences.aiHomophoneCorrectionStatusMessage)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .frame(width: 232, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
             Divider()
                 .padding(.vertical, 5)
 
@@ -705,6 +721,9 @@ private struct AdvancedPreferencesView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 }
             }
+        }
+        .onAppear {
+            preferences.refreshAIHomophoneCorrectionAvailability()
         }
     }
 }

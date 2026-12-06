@@ -59,6 +59,7 @@ private let kSwitchInputSourceUponCommandKeyPressInputSourceIDKey = "SwitchInput
 private let kShiftEnterEnabledKey = "ShiftEnterEnabled"
 private let kShiftEnterCommitAndNewlineEnabledKey = "ShiftEnterCommitAndNewlineEnabled"
 private let kShiftKeyToggleChineseEnglishEnabledKey = "ShiftKeyToggleChineseEnglishEnabled"
+private let kAIHomophoneCorrectionEnabledKey = "AIHomophoneCorrectionEnabled"
 private let kRepeatedPunctuationToSelectCandidateEnabledKey =
     "RepeatedPunctuationToSelectCandidateEnabled"
 private let kUseCustomUserPhraseLocation = "UseCustomUserPhraseLocation"
@@ -247,6 +248,7 @@ class Preferences: NSObject {
             kShiftEnterEnabledKey,
             kShiftEnterCommitAndNewlineEnabledKey,
             kShiftKeyToggleChineseEnglishEnabledKey,
+            kAIHomophoneCorrectionEnabledKey,
             kRepeatedPunctuationToSelectCandidateEnabledKey,
             kUseCustomUserPhraseLocation,
             kCustomUserPhraseLocation,
@@ -282,6 +284,7 @@ class Preferences: NSObject {
             Preferences.shiftEnterCommitAndNewlineEnabled
         Preferences.shiftKeyToggleChineseEnglishEnabled =
             Preferences.shiftKeyToggleChineseEnglishEnabled
+        Preferences.aiHomophoneCorrectionEnabled = Preferences.aiHomophoneCorrectionEnabled
         Preferences.repeatedPunctuationToSelectCandidateEnabled =
             Preferences.repeatedPunctuationToSelectCandidateEnabled
         Preferences.addPhraseHookEnabled = Preferences.addPhraseHookEnabled
@@ -487,6 +490,9 @@ extension Preferences {
 
     @UserDefault(key: kRepeatedPunctuationToSelectCandidateEnabledKey, defaultValue: false)
     @objc static var repeatedPunctuationToSelectCandidateEnabled: Bool
+
+    @UserDefault(key: kAIHomophoneCorrectionEnabledKey, defaultValue: false)
+    @objc static var aiHomophoneCorrectionEnabled: Bool
 }
 
 @objc enum ControlEnterOutput: Int {
@@ -719,6 +725,9 @@ extension Preferences {
             "  - Beep Upon Errors: \(Preferences.beepUponInputError ? "Enabled" : "Disabled")")
         lines.append(
             "  - Moving Cursor When Choosing Candidates: \(Preferences.allowMovingCursorWhenChoosingCandidates)"
+        )
+        lines.append(
+            "  - AI Homophone Correction: \(Preferences.aiHomophoneCorrectionEnabled ? "Enabled" : "Disabled")"
         )
         return lines.joined(separator: "\n")
     }

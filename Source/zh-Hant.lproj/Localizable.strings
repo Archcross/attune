@@ -269,3 +269,13 @@
 
 /* 組字中 Shift + Enter 送出文字並換行。 */
 "Commit composing text and insert newline" = "組字中送出文字並換行";
+
+/* AI 同音字校正偏好設定。 */
+"AI Homophone Correction:" = "AI 同音字校正：";
+"Auto-correct homophone typos on punctuation" = "輸入標點時自動修正同音錯字";
+"Uses Apple's on-device model to fix homophone typos when punctuation is entered. All text stays on your Mac." = "於輸入句讀標點時使用裝置端模型在背景修正同音錯字，所有文字僅在本機處理。";
+"Unavailable: Requires macOS 26 or later." = "目前無法使用：需要 macOS 26 以上系統。";
+"Unavailable: This Mac does not support Apple Intelligence." = "目前無法使用：此裝置不支援 Apple Intelligence。";
+"Unavailable: Turn on Apple Intelligence in System Settings." = "目前無法使用：請先在系統設定啟用 Apple Intelligence。";
+"Unavailable: The on-device model is not ready yet." = "目前無法使用：裝置端模型尚未準備完成。";
+"Unavailable: The on-device model is currently unavailable." = "目前無法使用：裝置端模型目前無法使用。";
