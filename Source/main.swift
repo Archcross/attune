@@ -70,7 +70,15 @@ private func install() -> Int32 {
     return 0
 }
 
-let kConnectionName = "Attune_1_Connection"
+let kConnectionName =
+    Bundle.main.infoDictionary?["InputMethodConnectionName"] as? String
+    ?? "com.archcross.inputmethod.Attune_Connection"
+
+func isRunningUnderUnitTests(environment: [String: String] = ProcessInfo.processInfo.environment)
+    -> Bool
+{
+    environment["XCTestConfigurationFilePath"] != nil || environment["XCTestBundlePath"] != nil
+}
 
 if CommandLine.arguments.count > 1 {
     if CommandLine.arguments[1] == "install" {
@@ -90,10 +98,22 @@ if !loaded {
     exit(-1)
 }
 
-guard let bundleID = Bundle.main.bundleIdentifier, let server = IMKServer(name: kConnectionName, bundleIdentifier: bundleID) else {
-    NSLog("Fatal error: Cannot initialize input method server with connection \(kConnectionName).")
-    exit(-1)
+let server: IMKServer?
+if isRunningUnderUnitTests() {
+    server = nil
+} else {
+    guard let bundleID = Bundle.main.bundleIdentifier,
+        let initializedServer = IMKServer(name: kConnectionName, bundleIdentifier: bundleID)
+    else {
+        NSLog(
+            "Fatal error: Cannot initialize input method server with connection \(kConnectionName)."
+        )
+        exit(-1)
+    }
+    server = initializedServer
 }
 
 Preferences.populateDefaults()
-NSApp.run()
+withExtendedLifetime(server) {
+    NSApp.run()
+}

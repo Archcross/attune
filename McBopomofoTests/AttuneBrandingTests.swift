@@ -32,12 +32,14 @@ final class AttuneBrandingTests {
     @Test("Test host bundle identifier and IMK configuration")
     func testBundleAndIMKConfiguration() {
         #expect(Bundle.main.bundleIdentifier == "com.archcross.inputmethod.Attune")
-        #expect(kConnectionName == "Attune_1_Connection")
+        #expect(kConnectionName == "com.archcross.inputmethod.Attune_Connection")
 
         let info = Bundle.main.infoDictionary
         #expect(info?["TISInputSourceID"] as? String == "com.archcross.inputmethod.Attune")
         #expect(info?["TISIconIsTemplate"] == nil)
-        #expect(info?["InputMethodConnectionName"] as? String == "Attune_1_Connection")
+        #expect(
+            info?["InputMethodConnectionName"] as? String
+                == "com.archcross.inputmethod.Attune_Connection")
         #expect(info?["UpdateInfoEndpoint"] == nil)
         #expect(info?["UpdateInfoSite"] == nil)
 
@@ -64,6 +66,17 @@ final class AttuneBrandingTests {
                 "com.archcross.inputmethod.Attune.PlainBopomofo",
             ]
         )
+    }
+
+    @Test("Test host detection distinguishes XCTest from production")
+    func testUnitTestHostDetection() {
+        #expect(isRunningUnderUnitTests())
+        #expect(
+            isRunningUnderUnitTests(environment: [
+                "XCTestConfigurationFilePath": "/tmp/test.xctestconfiguration"
+            ]))
+        #expect(isRunningUnderUnitTests(environment: ["XCTestBundlePath": "/tmp/tests.xctest"]))
+        #expect(!isRunningUnderUnitTests(environment: [:]))
     }
 
     @Test("Test InputMode identifiers match Info.plist")

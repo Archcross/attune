@@ -102,7 +102,7 @@
 		</array>
 	</dict>
 	<key>InputMethodConnectionName</key>
-	<string>Attune_1_Connection</string>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)_Connection</string>
 	<key>InputMethodServerControllerClass</key>
 	<string>McBopomofoInputMethodController</string>
 	<key>InputMethodServerDelegateClass</key>
