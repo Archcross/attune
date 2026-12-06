@@ -27,19 +27,42 @@ import Testing
 
 @Suite("Version Update API Tests")
 final class VersionUpdateApiTests {
-    @Test("Version Update API Test")
-    func testFetchVersionUpdateInfo() async  {
-        let result = await withCheckedContinuation { continuation in
+    @Test("Version Update API returns noNeedToUpdate when endpoint is unconfigured")
+    func testFetchVersionUpdateInfo() async {
+        let forcedResult = await withCheckedContinuation { continuation in
             _ = VersionUpdateApi.check(forced: true) { result in
                 continuation.resume(returning: result)
             }
         }
 
-        switch result {
+        switch forcedResult {
         case let .failure(error):
             Issue.record(error)
-        case .success:
-            break
+        case let .success(apiResult):
+            switch apiResult {
+            case .noNeedToUpdate:
+                break
+            default:
+                Issue.record("Expected .noNeedToUpdate when UpdateInfoEndpoint is absent")
+            }
+        }
+
+        let backgroundResult = await withCheckedContinuation { continuation in
+            _ = VersionUpdateApi.check(forced: false) { result in
+                continuation.resume(returning: result)
+            }
+        }
+
+        switch backgroundResult {
+        case let .failure(error):
+            Issue.record(error)
+        case let .success(apiResult):
+            switch apiResult {
+            case .ignored:
+                break
+            default:
+                Issue.record("Expected .ignored when UpdateInfoEndpoint is absent")
+            }
         }
     }
 }
