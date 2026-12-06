@@ -189,45 +189,14 @@ final class ShiftModeToggleTests {
         #expect(upBeforeShift)
     }
 
-    @Test("Preferences shiftKeyToggleChineseEnglishEnabled defaults to true and persists")
-    func testPreferenceDefaultAndPersistence() {
-        let key = "ShiftKeyToggleChineseEnglishEnabled"
-        let previous = UserDefaults.standard.object(forKey: key)
-        defer {
-            if let previous {
-                UserDefaults.standard.set(previous, forKey: key)
-            } else {
-                UserDefaults.standard.removeObject(forKey: key)
-            }
-        }
-
-        UserDefaults.standard.removeObject(forKey: key)
-        #expect(Preferences.shiftKeyToggleChineseEnglishEnabled == true)
-        Preferences.populateDefaults()
-        #expect(Preferences.shiftKeyToggleChineseEnglishEnabled == true)
-        #expect(UserDefaults.standard.object(forKey: key) as? Bool == true)
-
-        Preferences.shiftKeyToggleChineseEnglishEnabled = false
-        #expect(Preferences.shiftKeyToggleChineseEnglishEnabled == false)
-    }
-
     @MainActor
     @Test("InputModeStateManager toggles and resets on external input source switch")
     func testInputModeStateManagerAndExternalSwitchReset() {
-        let key = "ShiftKeyToggleChineseEnglishEnabled"
-        let previous = UserDefaults.standard.object(forKey: key)
-        defer {
-            if let previous {
-                UserDefaults.standard.set(previous, forKey: key)
-            } else {
-                UserDefaults.standard.removeObject(forKey: key)
-            }
-        }
-
-        Preferences.shiftKeyToggleChineseEnglishEnabled = true
+        var featureEnabled = true
         let manager = InputModeStateManager(
             ownBundleIdentifier: "com.archcross.inputmethod.Attune",
-            observeSystemNotifications: false
+            observeSystemNotifications: false,
+            isFeatureEnabled: { featureEnabled }
         )
         #expect(manager.effectiveEnglishMode == false)
 
@@ -246,7 +215,7 @@ final class ShiftModeToggleTests {
         // Turning off preference disables effective English mode.
         _ = manager.toggleEnglishMode()
         #expect(manager.effectiveEnglishMode == true)
-        Preferences.shiftKeyToggleChineseEnglishEnabled = false
+        featureEnabled = false
         #expect(manager.effectiveEnglishMode == false)
         #expect(manager.toggleEnglishMode() == false)
     }

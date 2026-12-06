@@ -220,6 +220,26 @@ final class PreferencesTests {
         #expect(Preferences.chineseConversionStyle == .model)
     }
 
+    @Test("Test Shift key Chinese/English toggle preference default and persistence")
+    func testShiftKeyToggleChineseEnglishEnabledDefaultsAndPersistence() {
+        #expect(Preferences.shiftKeyToggleChineseEnglishEnabled == true)
+        Preferences.populateDefaults()
+        #expect(Preferences.shiftKeyToggleChineseEnglishEnabled == true)
+        #expect(
+            UserDefaults.standard.object(forKey: "ShiftKeyToggleChineseEnglishEnabled") as? Bool
+                == true)
+
+        for savedValue in [false, true] {
+            UserDefaults.standard.set(savedValue, forKey: "ShiftKeyToggleChineseEnglishEnabled")
+            #expect(Preferences.shiftKeyToggleChineseEnglishEnabled == savedValue)
+            Preferences.populateDefaults()
+            #expect(Preferences.shiftKeyToggleChineseEnglishEnabled == savedValue)
+            #expect(
+                UserDefaults.standard.object(forKey: "ShiftKeyToggleChineseEnglishEnabled")
+                    as? Bool == savedValue)
+        }
+    }
+
 }
 
 final class CandidateKeyValidationTests {

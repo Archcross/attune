@@ -61,17 +61,23 @@ final class InputModeStateManager {
 
     private(set) var isEnglishMode: Bool = false
     private let ownBundleIdentifier: String
+    private let isFeatureEnabled: () -> Bool
     private var notificationObserver: InputSourceNotificationObserver?
 
     var effectiveEnglishMode: Bool {
-        Preferences.shiftKeyToggleChineseEnglishEnabled && isEnglishMode
+        isFeatureEnabled() && isEnglishMode
     }
 
-    init(ownBundleIdentifier: String? = nil, observeSystemNotifications: Bool = true) {
+    init(
+        ownBundleIdentifier: String? = nil,
+        observeSystemNotifications: Bool = true,
+        isFeatureEnabled: @escaping () -> Bool = { Preferences.shiftKeyToggleChineseEnglishEnabled }
+    ) {
         self.ownBundleIdentifier =
             ownBundleIdentifier
             ?? Bundle.main.bundleIdentifier
             ?? "com.archcross.inputmethod.Attune"
+        self.isFeatureEnabled = isFeatureEnabled
 
         if observeSystemNotifications {
             notificationObserver = InputSourceNotificationObserver { [weak self] in
@@ -85,7 +91,7 @@ final class InputModeStateManager {
 
     @discardableResult
     func toggleEnglishMode() -> Bool {
-        guard Preferences.shiftKeyToggleChineseEnglishEnabled else {
+        guard isFeatureEnabled() else {
             isEnglishMode = false
             return false
         }
@@ -94,7 +100,7 @@ final class InputModeStateManager {
     }
 
     func setEnglishMode(_ enabled: Bool) {
-        isEnglishMode = Preferences.shiftKeyToggleChineseEnglishEnabled ? enabled : false
+        isEnglishMode = isFeatureEnabled() ? enabled : false
     }
 
     func resetToChineseMode() {
