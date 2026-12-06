@@ -57,12 +57,14 @@ extension CandidateController {
 class McBopomofoInputMethodController: IMKInputController {
 
     private static let tooltipController = TooltipController()
+    private static let modeTooltipController = TooltipController()
 
     // MARK: -
 
     var currentClient: Any?
     var keyHandler: KeyHandler = KeyHandler()
     var state: InputState = InputState.Empty()
+    private var shiftToggleDetector = ShiftModeToggleDetector()
 
     // Share the stored issues, so a set of issues is shown as notification only once.
     static var latestUserFileIssues: [String] = []
@@ -76,6 +78,14 @@ class McBopomofoInputMethodController: IMKInputController {
 
     override func menu() -> NSMenu! {
         let menu = NSMenu(title: "Input Method Menu")
+
+        if Preferences.shiftKeyToggleChineseEnglishEnabled {
+            let englishModeItem = menu.addItem(
+                withTitle: NSLocalizedString("English Mode", comment: ""),
+                action: #selector(toggleEnglishMode(_:)), keyEquivalent: "")
+            englishModeItem.state = InputModeStateManager.shared.effectiveEnglishMode.state
+            menu.addItem(NSMenuItem.separator())
+        }
 
         let chineseConversionItem = menu.addItem(
             withTitle: NSLocalizedString("Convert to Simplified Chinese", comment: ""),
@@ -182,6 +192,8 @@ class McBopomofoInputMethodController: IMKInputController {
             withKeyboardNamed: Preferences.basisKeyboardLayout)
         // reset the state
         currentClient = client
+        shiftToggleDetector.reset()
+        _ = InputModeStateManager.shared
 
         keyHandler.clear()
         keyHandler.syncWithPreferences()
@@ -191,11 +203,15 @@ class McBopomofoInputMethodController: IMKInputController {
 
     override func deactivateServer(_ client: Any!) {
         currentClient = nil
+        shiftToggleDetector.reset()
+        McBopomofoInputMethodController.modeTooltipController.hide()
         keyHandler.clear()
         self.handle(state: .Deactivated(), client: client)
     }
 
     override func setValue(_ value: Any!, forTag tag: Int, client: Any!) {
+        shiftToggleDetector.reset()
+        _ = InputModeStateManager.shared
         let newInputMode = InputMode(rawValue: value as? String ?? InputMode.bopomofo.rawValue)
         LanguageModelManager.loadDataModel(newInputMode)
         // Restore the client layout even when the internal input mode is unchanged.
@@ -234,6 +250,16 @@ class McBopomofoInputMethodController: IMKInputController {
         }
 
         if event.type == .flagsChanged {
+            if Preferences.shiftKeyToggleChineseEnglishEnabled,
+               shiftToggleDetector.handleFlagsChanged(
+                   keyCode: event.keyCode,
+                   modifierFlags: event.modifierFlags,
+                   timestamp: event.timestamp)
+            {
+                toggleEnglishModeAndNotify(client: client)
+                return false
+            }
+
             if Preferences.switchInputSourceUponCommandKeyPressEnabled,
                (event.keyCode == UInt16(kVK_Command) || event.keyCode == UInt16(kVK_RightCommand)),
                event.modifierFlags.contains(.command) {
@@ -252,6 +278,19 @@ class McBopomofoInputMethodController: IMKInputController {
             // should be suppressed when there is an active composing buffer or
             // candidate window.
             return true
+        }
+
+        if event.type == .keyDown {
+            shiftToggleDetector.cancel()
+            if InputModeStateManager.shared.effectiveEnglishMode {
+                return false
+            }
+        }
+
+        if event.type == .keyUp {
+            if InputModeStateManager.shared.effectiveEnglishMode {
+                return false
+            }
         }
 
         if event.type == .flagsChanged {
@@ -293,6 +332,34 @@ class McBopomofoInputMethodController: IMKInputController {
     }
 
     // MARK: - Menu Items
+
+    @objc func toggleEnglishMode(_ sender: Any?) {
+        toggleEnglishModeAndNotify(client: currentClient)
+    }
+
+    private func toggleEnglishModeAndNotify(client: Any?) {
+        if !(state is InputState.Empty) {
+            commitComposition(client)
+            keyHandler.clear()
+            handle(state: .Empty(), client: client)
+        }
+        let isEnglish = InputModeStateManager.shared.toggleEnglishMode()
+        showModeIndicator(isEnglishMode: isEnglish, client: client)
+    }
+
+    private func showModeIndicator(isEnglishMode: Bool, client: Any?) {
+        let label = isEnglishMode ? "英" : "中"
+        var lineHeightRect = NSRect.zero
+        if let textInput = client as? IMKTextInput {
+            _ = textInput.attributes(forCharacterIndex: 0, lineHeightRectangle: &lineHeightRect)
+        }
+        if lineHeightRect != .zero && lineHeightRect.origin != .zero {
+            McBopomofoInputMethodController.modeTooltipController.show(
+                tooltip: label, at: lineHeightRect.origin, autoHideAfter: 0.8)
+        } else {
+            NotifierController.notify(message: label)
+        }
+    }
 
     @objc override func showPreferences(_ sender: Any?) {
         super.showPreferences(sender)
