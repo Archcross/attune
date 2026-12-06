@@ -240,6 +240,30 @@ final class PreferencesTests {
         }
     }
 
+    @Test("AI 同音字校正偏好設定預設為關閉並可持久化")
+    func testAIHomophoneCorrectionEnabledDefaultsAndPersistence() {
+        #expect(Preferences.allKeys.contains("AIHomophoneCorrectionEnabled"))
+        #expect(Preferences.aiHomophoneCorrectionEnabled == false)
+
+        Preferences.populateDefaults()
+        #expect(Preferences.aiHomophoneCorrectionEnabled == false)
+        #expect(
+            UserDefaults.standard.object(forKey: "AIHomophoneCorrectionEnabled") as? Bool == false
+        )
+
+        for savedValue in [true, false] {
+            UserDefaults.standard.set(savedValue, forKey: "AIHomophoneCorrectionEnabled")
+            #expect(Preferences.aiHomophoneCorrectionEnabled == savedValue)
+            Preferences.populateDefaults()
+            #expect(Preferences.aiHomophoneCorrectionEnabled == savedValue)
+            #expect(
+                UserDefaults.standard.object(forKey: "AIHomophoneCorrectionEnabled") as? Bool
+                    == savedValue)
+        }
+
+        #expect(Preferences.createReport().contains("AI Homophone Correction:"))
+    }
+
 }
 
 final class CandidateKeyValidationTests {
