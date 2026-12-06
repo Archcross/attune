@@ -30,6 +30,7 @@ import NotifierUI
 import OpenCCBridge
 import SystemCharacterInfo
 import TooltipUI
+import os
 
 extension Bool {
     fileprivate var state: NSControl.StateValue {
@@ -58,6 +59,8 @@ class McBopomofoInputMethodController: IMKInputController {
 
     private static let tooltipController = TooltipController()
     private static let modeTooltipController = TooltipController()
+    private static let shiftToggleLogger = Logger(
+        subsystem: "com.archcross.inputmethod.Attune", category: "ShiftToggle")
 
     // MARK: -
 
@@ -250,14 +253,18 @@ class McBopomofoInputMethodController: IMKInputController {
         }
 
         if event.type == .flagsChanged {
-            if Preferences.shiftKeyToggleChineseEnglishEnabled,
-               shiftToggleDetector.handleFlagsChanged(
-                   keyCode: event.keyCode,
-                   modifierFlags: event.modifierFlags,
-                   timestamp: event.timestamp)
-            {
-                toggleEnglishModeAndNotify(client: client)
-                return false
+            if Preferences.shiftKeyToggleChineseEnglishEnabled {
+                let toggled = shiftToggleDetector.handleFlagsChanged(
+                    keyCode: event.keyCode,
+                    modifierFlags: event.modifierFlags,
+                    timestamp: event.timestamp)
+                Self.shiftToggleLogger.info(
+                    "flagsChanged keyCode=\(event.keyCode, privacy: .public) flagsRaw=\(event.modifierFlags.rawValue, privacy: .public) timestamp=\(event.timestamp, privacy: .public) toggled=\(toggled, privacy: .public)"
+                )
+                if toggled {
+                    toggleEnglishModeAndNotify(client: client)
+                    return false
+                }
             }
 
             if Preferences.switchInputSourceUponCommandKeyPressEnabled,

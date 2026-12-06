@@ -36,19 +36,17 @@ final class ShiftModeToggleTests {
 
     private func makeDetector(
         maxTapDuration: TimeInterval = 0.5,
-        pointerAge: TimeInterval? = 10.0,
-        uptime: TimeInterval = 100.2
+        pointerAge: TimeInterval? = 10.0
     ) -> ShiftModeToggleDetector {
         ShiftModeToggleDetector(
             maxTapDuration: maxTapDuration,
-            secondsSinceLastPointerEvent: { pointerAge },
-            currentSystemUptime: { uptime }
+            secondsSinceLastPointerEvent: { pointerAge }
         )
     }
 
-    @Test("Left Shift tap toggles mode")
+    @Test("左 Shift 單擊切換模式")
     func testLeftShiftTap() {
-        let detector = makeDetector(uptime: 100.15)
+        let detector = makeDetector()
         let down = detector.handleFlagsChanged(
             keyCode: leftShiftKeyCode, modifierFlags: [.shift], timestamp: 100.0)
         #expect(!down)
@@ -58,9 +56,9 @@ final class ShiftModeToggleTests {
         #expect(up)
     }
 
-    @Test("Right Shift tap toggles mode")
+    @Test("右 Shift 單擊切換模式")
     func testRightShiftTap() {
-        let detector = makeDetector(uptime: 100.2)
+        let detector = makeDetector()
         let down = detector.handleFlagsChanged(
             keyCode: rightShiftKeyCode, modifierFlags: [.shift], timestamp: 100.0)
         #expect(!down)
@@ -70,9 +68,9 @@ final class ShiftModeToggleTests {
         #expect(up)
     }
 
-    @Test("Holding Shift longer than 0.5 seconds does not toggle")
+    @Test("按住 Shift 超過 0.5 秒不切換")
     func testLongHoldDoesNotToggle() {
-        let detector = makeDetector(uptime: 100.51)
+        let detector = makeDetector()
         _ = detector.handleFlagsChanged(
             keyCode: leftShiftKeyCode, modifierFlags: [.shift], timestamp: 100.0)
         let up = detector.handleFlagsChanged(
@@ -80,9 +78,9 @@ final class ShiftModeToggleTests {
         #expect(!up)
     }
 
-    @Test("Exact 0.5 second boundary still toggles")
+    @Test("剛好 0.5 秒邊界仍可切換")
     func testExactBoundaryToggles() {
-        let detector = makeDetector(uptime: 100.5)
+        let detector = makeDetector()
         _ = detector.handleFlagsChanged(
             keyCode: leftShiftKeyCode, modifierFlags: [.shift], timestamp: 100.0)
         let up = detector.handleFlagsChanged(
@@ -90,9 +88,9 @@ final class ShiftModeToggleTests {
         #expect(up)
     }
 
-    @Test("Shift plus another key cancels toggle")
+    @Test("Shift 搭配其他按鍵時取消切換")
     func testShiftWithOtherKeyCancelsToggle() {
-        let detector = makeDetector(uptime: 100.1)
+        let detector = makeDetector()
         _ = detector.handleFlagsChanged(
             keyCode: leftShiftKeyCode, modifierFlags: [.shift], timestamp: 100.0)
         detector.cancel()
@@ -101,11 +99,11 @@ final class ShiftModeToggleTests {
         #expect(!up)
     }
 
-    @Test("Shift with Command, Option, Control, or Fn cancels toggle")
+    @Test("Shift 搭配 Command、Option、Control 或 Fn 時取消切換")
     func testShiftWithOtherModifiersCancelsToggle() {
         let extraModifiers: [NSEvent.ModifierFlags] = [.command, .option, .control, .function]
         for extra in extraModifiers {
-            let detector = makeDetector(uptime: 100.1)
+            let detector = makeDetector()
             _ = detector.handleFlagsChanged(
                 keyCode: leftShiftKeyCode, modifierFlags: [.shift, extra], timestamp: 100.0)
             let up = detector.handleFlagsChanged(
@@ -114,9 +112,9 @@ final class ShiftModeToggleTests {
         }
     }
 
-    @Test("CapsLock or non-Shift flagsChanged during Shift hold cancels toggle")
+    @Test("按住 Shift 期間按下 Caps Lock 或其他修飾鍵時取消切換")
     func testNonShiftFlagsChangedDuringHoldCancelsToggle() {
-        let detector = makeDetector(uptime: 100.1)
+        let detector = makeDetector()
         _ = detector.handleFlagsChanged(
             keyCode: leftShiftKeyCode, modifierFlags: [.shift], timestamp: 100.0)
         let capsChanged = detector.handleFlagsChanged(
@@ -129,9 +127,9 @@ final class ShiftModeToggleTests {
         #expect(!up)
     }
 
-    @Test("Pressing both Left and Right Shift together does not toggle")
+    @Test("同時按下左右 Shift 不觸發切換")
     func testBothShiftsPressedDoesNotToggle() {
-        let detector = makeDetector(uptime: 100.2)
+        let detector = makeDetector()
         _ = detector.handleFlagsChanged(
             keyCode: leftShiftKeyCode, modifierFlags: [.shift], timestamp: 100.0)
         _ = detector.handleFlagsChanged(
@@ -144,9 +142,9 @@ final class ShiftModeToggleTests {
         #expect(!upLeft)
     }
 
-    @Test("Reset clears pending Shift state")
+    @Test("呼叫 reset 清除等待中的 Shift 狀態")
     func testResetClearsPendingState() {
-        let detector = makeDetector(uptime: 100.1)
+        let detector = makeDetector()
         _ = detector.handleFlagsChanged(
             keyCode: leftShiftKeyCode, modifierFlags: [.shift], timestamp: 100.0)
         detector.reset()
@@ -155,38 +153,110 @@ final class ShiftModeToggleTests {
         #expect(!up)
     }
 
-    @Test("Pointer event during Shift hold cancels toggle (Shift+click or Shift+scroll)")
+    @Test("按住 Shift 期間發生滑鼠點擊或滾輪時取消切換，先前點擊不誤擋")
     func testPointerEventDuringShiftHoldCancelsToggle() {
-        var currentPointerAge: TimeInterval? = 0.1
-        var currentUptime: TimeInterval = 100.3
+        var currentPointerAge: TimeInterval? = 0.8
         let detector = ShiftModeToggleDetector(
-            secondsSinceLastPointerEvent: { currentPointerAge },
-            currentSystemUptime: { currentUptime }
+            secondsSinceLastPointerEvent: { currentPointerAge }
         )
 
+        // 情況 1：按住 Shift 期間發生新滑鼠操作，放開時指標事件距今時間變短，應取消切換。
         _ = detector.handleFlagsChanged(
             keyCode: leftShiftKeyCode, modifierFlags: [.shift], timestamp: 100.0)
+        currentPointerAge = 0.1
         let upDuringClick = detector.handleFlagsChanged(
             keyCode: leftShiftKeyCode, modifierFlags: [], timestamp: 100.3)
         #expect(!upDuringClick)
 
-        // Dispatch delay edge case: pointer occurred right after Shift down.
-        currentPointerAge = 0.21
-        currentUptime = 100.22
+        // 情況 2：按下前原本無滑鼠紀錄，按住期間發生滑鼠操作，應取消切換。
+        currentPointerAge = nil
         _ = detector.handleFlagsChanged(
             keyCode: leftShiftKeyCode, modifierFlags: [.shift], timestamp: 100.0)
-        let upDelayed = detector.handleFlagsChanged(
+        currentPointerAge = 0.15
+        let upAfterNilDown = detector.handleFlagsChanged(
             keyCode: leftShiftKeyCode, modifierFlags: [], timestamp: 100.2)
-        #expect(!upDelayed)
+        #expect(!upAfterNilDown)
 
-        // Pointer event happened before Shift was pressed -> should toggle normally.
-        currentPointerAge = 0.5
-        currentUptime = 100.15
+        // 情況 3：Shift 按下前剛點過滑鼠（0.05 秒前），按住 0.15 秒放開（距今 0.20 秒），未再點擊應正常切換。
+        currentPointerAge = 0.05
         _ = detector.handleFlagsChanged(
             keyCode: leftShiftKeyCode, modifierFlags: [.shift], timestamp: 100.0)
-        let upBeforeShift = detector.handleFlagsChanged(
+        currentPointerAge = 0.20
+        let upAfterPriorClick = detector.handleFlagsChanged(
             keyCode: leftShiftKeyCode, modifierFlags: [], timestamp: 100.15)
-        #expect(upBeforeShift)
+        #expect(upAfterPriorClick)
+
+        // 情況 4：Shift 按下前剛點過滑鼠（0.02 秒前），按住 0.30 秒期間又點擊一次（放開前 0.25 秒），應取消切換。
+        currentPointerAge = 0.02
+        _ = detector.handleFlagsChanged(
+            keyCode: leftShiftKeyCode, modifierFlags: [.shift], timestamp: 100.0)
+        currentPointerAge = 0.25
+        let upWithClickInsideLongerHold = detector.handleFlagsChanged(
+            keyCode: leftShiftKeyCode, modifierFlags: [], timestamp: 100.30)
+        #expect(!upWithClickInsideLongerHold)
+    }
+
+    @Test("timestamp 為 0 時仍正常判斷切換與滑鼠防誤觸")
+    func testZeroTimestampShiftTapAndPointerCancellation() {
+        var currentPointerAge: TimeInterval? = 5.0
+        let detector = ShiftModeToggleDetector(
+            secondsSinceLastPointerEvent: { currentPointerAge }
+        )
+
+        // 無滑鼠操作且 timestamp 均為 0，放開時應正常切換。
+        _ = detector.handleFlagsChanged(
+            keyCode: leftShiftKeyCode, modifierFlags: [.shift], timestamp: 0.0)
+        currentPointerAge = 5.2
+        let upClean = detector.handleFlagsChanged(
+            keyCode: leftShiftKeyCode, modifierFlags: [], timestamp: 0.0)
+        #expect(upClean)
+
+        // 按住期間發生滑鼠操作，即使 timestamp 為 0 仍應取消切換。
+        currentPointerAge = 0.8
+        _ = detector.handleFlagsChanged(
+            keyCode: leftShiftKeyCode, modifierFlags: [.shift], timestamp: 0.0)
+        currentPointerAge = 0.1
+        let upWithPointer = detector.handleFlagsChanged(
+            keyCode: leftShiftKeyCode, modifierFlags: [], timestamp: 0.0)
+        #expect(!upWithPointer)
+    }
+
+    @Test("Shift 按住期間收到同一顆 Shift 的重複 flagsChanged 仍可切換")
+    func testDuplicateFlagsChangedDuringShiftHold() {
+        let detector = makeDetector()
+        _ = detector.handleFlagsChanged(
+            keyCode: leftShiftKeyCode, modifierFlags: [.shift], timestamp: 100.0)
+        let duplicate = detector.handleFlagsChanged(
+            keyCode: leftShiftKeyCode, modifierFlags: [.shift], timestamp: 100.05)
+        #expect(!duplicate)
+
+        let up = detector.handleFlagsChanged(
+            keyCode: leftShiftKeyCode, modifierFlags: [], timestamp: 100.15)
+        #expect(up)
+    }
+
+    @Test("相容 keyCode 為 0 的 Shift 事件並擋掉組合修飾鍵")
+    func testZeroKeyCodeShiftCompatibilityAndModifierGuard() {
+        let detector = makeDetector()
+        _ = detector.handleFlagsChanged(
+            keyCode: 0, modifierFlags: [.shift], timestamp: 100.0)
+        let upClean = detector.handleFlagsChanged(
+            keyCode: 0, modifierFlags: [], timestamp: 100.15)
+        #expect(upClean)
+
+        // 搭配 Command 鍵時不可觸發切換。
+        _ = detector.handleFlagsChanged(
+            keyCode: 0, modifierFlags: [.shift, .command], timestamp: 101.0)
+        let upWithCommand = detector.handleFlagsChanged(
+            keyCode: 0, modifierFlags: [.command], timestamp: 101.1)
+        #expect(!upWithCommand)
+
+        // 按住期間切換 Caps Lock 狀態不可觸發切換。
+        _ = detector.handleFlagsChanged(
+            keyCode: 0, modifierFlags: [.shift], timestamp: 102.0)
+        let upWithCapsChanged = detector.handleFlagsChanged(
+            keyCode: 0, modifierFlags: [.capsLock], timestamp: 102.1)
+        #expect(!upWithCapsChanged)
     }
 
     @MainActor

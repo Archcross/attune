@@ -25,8 +25,7 @@ import Carbon
 import Cocoa
 import CoreGraphics
 
-/// Detects standalone Shift key taps (left or right Shift pressed and released
-/// without other keys, other modifiers, pointer actions, or long hold).
+/// 偵測單獨按下並放開左右 Shift 鍵的行為（期間無其他按鍵、修飾鍵、滑鼠點擊或滾輪操作，且按住未超時）。
 final class ShiftModeToggleDetector {
     static let defaultMaxTapDuration: TimeInterval = 0.5
 
@@ -46,20 +45,19 @@ final class ShiftModeToggleDetector {
 
     let maxTapDuration: TimeInterval
     private let secondsSinceLastPointerEvent: () -> TimeInterval?
-    private let currentSystemUptime: () -> TimeInterval
 
     private var pendingShiftDownTimestamp: TimeInterval?
     private var activeShiftKeyCode: UInt16?
+    private var pointerAgeAtShiftDown: TimeInterval?
+    private var capsLockAtShiftDown: Bool = false
 
     init(
         maxTapDuration: TimeInterval = ShiftModeToggleDetector.defaultMaxTapDuration,
         secondsSinceLastPointerEvent: @escaping () -> TimeInterval? =
-            ShiftModeToggleDetector.defaultSecondsSinceLastPointerEvent,
-        currentSystemUptime: @escaping () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }
+            ShiftModeToggleDetector.defaultSecondsSinceLastPointerEvent
     ) {
         self.maxTapDuration = maxTapDuration
         self.secondsSinceLastPointerEvent = secondsSinceLastPointerEvent
-        self.currentSystemUptime = currentSystemUptime
     }
 
     static func defaultSecondsSinceLastPointerEvent() -> TimeInterval? {
@@ -79,8 +77,7 @@ final class ShiftModeToggleDetector {
         return minimumAge
     }
 
-    /// Processes a `flagsChanged` event and returns `true` when a clean
-    /// standalone Shift tap has completed on release.
+    /// 處理 `flagsChanged` 事件，當完成一次乾淨的 Shift 單擊放開時回傳 `true`。
     func handleFlagsChanged(
         keyCode: UInt16,
         modifierFlags: NSEvent.ModifierFlags,
@@ -88,17 +85,29 @@ final class ShiftModeToggleDetector {
     ) -> Bool {
         let isLeftShift = keyCode == UInt16(kVK_Shift)
         let isRightShift = keyCode == UInt16(kVK_RightShift)
-        guard isLeftShift || isRightShift else {
+        let isSyntheticKeyCode = keyCode == 0
+        guard isLeftShift || isRightShift || isSyntheticKeyCode else {
             cancel()
             return false
         }
 
-        let hasDisallowedModifiers = !modifierFlags.intersection(Self.disallowedModifiers).isEmpty
-        if modifierFlags.contains(.shift) {
-            if !hasDisallowedModifiers && pendingShiftDownTimestamp == nil {
+        let flags = modifierFlags.intersection(.deviceIndependentFlagsMask)
+        let hasDisallowedModifiers = !flags.intersection(Self.disallowedModifiers).isEmpty
+        let hasCapsLock = flags.contains(.capsLock)
+
+        if flags.contains(.shift) {
+            guard !hasDisallowedModifiers else {
+                cancel()
+                return false
+            }
+
+            if pendingShiftDownTimestamp == nil {
                 pendingShiftDownTimestamp = timestamp
                 activeShiftKeyCode = keyCode
-            } else {
+                pointerAgeAtShiftDown = secondsSinceLastPointerEvent()
+                capsLockAtShiftDown = hasCapsLock
+            } else if activeShiftKeyCode != keyCode || capsLockAtShiftDown != hasCapsLock {
+                // 切換成另一顆 Shift 或 Caps Lock 狀態改變時，視為組合操作並取消等待。
                 cancel()
             }
             return false
@@ -110,9 +119,12 @@ final class ShiftModeToggleDetector {
             cancel()
             return false
         }
+        let downPointerAge = pointerAgeAtShiftDown
+        let downCapsLock = capsLockAtShiftDown
         cancel()
 
-        guard downKeyCode == keyCode, !hasDisallowedModifiers else {
+        let keyCodeMatches = downKeyCode == keyCode || downKeyCode == 0 || keyCode == 0
+        guard keyCodeMatches, !hasDisallowedModifiers, hasCapsLock == downCapsLock else {
             return false
         }
 
@@ -121,9 +133,16 @@ final class ShiftModeToggleDetector {
             return false
         }
 
-        if let pointerAge = secondsSinceLastPointerEvent() {
-            let elapsedSinceShiftDown = max(heldDuration, currentSystemUptime() - downTimestamp)
-            if pointerAge <= elapsedSinceShiftDown {
+        // 以同源兩次取樣比對滑鼠點擊與滾輪事件時間差，避免跨時鐘基準相減誤擋正常單擊。
+        let pointerAgeAtUp = secondsSinceLastPointerEvent()
+        if let upAge = pointerAgeAtUp {
+            if let downAge = downPointerAge, upAge < downAge {
+                return false
+            }
+            if downPointerAge == nil && upAge <= maxTapDuration {
+                return false
+            }
+            if heldDuration > 0 && upAge <= heldDuration {
                 return false
             }
         }
@@ -134,6 +153,8 @@ final class ShiftModeToggleDetector {
     func cancel() {
         pendingShiftDownTimestamp = nil
         activeShiftKeyCode = nil
+        pointerAgeAtShiftDown = nil
+        capsLockAtShiftDown = false
     }
 
     func reset() {
