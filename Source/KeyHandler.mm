@@ -35,6 +35,7 @@
 #import <sstream>
 #import <string>
 #import <unordered_map>
+#import <unordered_set>
 #import <utility>
 #import <vector>
 
@@ -47,6 +48,18 @@
 
 InputMode InputModeBopomofo = @"com.archcross.inputmethod.Attune.Bopomofo";
 InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopomofo";
+
+@interface KeyHandlerGridPositionSnapshot ()
+- (instancetype)initWithGridIndex:(NSInteger)gridIndex
+                          reading:(NSString *)reading
+                     currentValue:(NSString *)currentValue
+                     isOverridden:(BOOL)isOverridden
+                   nodeStartIndex:(NSInteger)nodeStartIndex
+               nodeSpanningLength:(NSInteger)nodeSpanningLength
+                      nodeReading:(NSString *)nodeReading
+                        nodeValue:(NSString *)nodeValue
+      isSingleCodePointPerReading:(BOOL)isSingleCodePointPerReading;
+@end
 
 @implementation KeyHandler {
     std::shared_ptr<Formosa::Gramambular2::LanguageModel> _emptySharedPtr;
@@ -2676,6 +2689,321 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
     return updatedState;
 }
 
+#pragma mark - AI 同音字校正橋接
+
+- (BOOL)isReadingBufferEmpty
+{
+    return _bpmfReadingBuffer->isEmpty() ? YES : NO;
+}
+
+- (NSArray<KeyHandlerGridPositionSnapshot *> *)gridPositionSnapshots
+{
+    NSMutableArray<KeyHandlerGridPositionSnapshot *> *snapshots = [NSMutableArray array];
+    const auto& readings = _grid->readings();
+    size_t runningIndex = 0;
+
+    for (const auto& node : _latestWalk.nodes) {
+        size_t spanLen = node->spanningLength();
+        if (runningIndex + spanLen > readings.size()) {
+            break;
+        }
+
+        std::string nodeReadingStr = node->reading();
+        std::string nodeValueStr = node->value();
+        std::vector<std::string> codepoints = McBopomofo::Split(nodeValueStr);
+        BOOL isOneToOne = (codepoints.size() == spanLen);
+        BOOL nodeIsOverridden = node->isOverridden() ? YES : NO;
+        NSString *nodeReading = @(nodeReadingStr.c_str());
+        NSString *nodeValue = @(nodeValueStr.c_str());
+
+        for (size_t offset = 0; offset < spanLen; ++offset) {
+            size_t gridIndex = runningIndex + offset;
+            NSString *posReading = @(readings[gridIndex].c_str());
+            NSString *currentValue = @"";
+            if (isOneToOne) {
+                currentValue = @(codepoints[offset].c_str());
+            } else if (offset == 0) {
+                currentValue = nodeValue;
+            }
+
+            KeyHandlerGridPositionSnapshot *snapshot = [[KeyHandlerGridPositionSnapshot alloc] initWithGridIndex:(NSInteger)gridIndex
+                                                                                                         reading:posReading
+                                                                                                    currentValue:currentValue
+                                                                                                    isOverridden:nodeIsOverridden
+                                                                                                  nodeStartIndex:(NSInteger)runningIndex
+                                                                                              nodeSpanningLength:(NSInteger)spanLen
+                                                                                                     nodeReading:nodeReading
+                                                                                                       nodeValue:nodeValue
+                                                                                     isSingleCodePointPerReading:isOneToOne];
+            [snapshots addObject:snapshot];
+        }
+
+        runningIndex += spanLen;
+    }
+
+    return snapshots;
+}
+
+- (NSArray<NSString *> *)validCandidateValuesForReading:(NSString *)reading
+{
+    if (reading.length == 0) {
+        return @[];
+    }
+
+    std::string cppReading(reading.UTF8String);
+    auto unigrams = _languageModel->getUnigrams(cppReading);
+    NSMutableArray<NSString *> *values = [NSMutableArray arrayWithCapacity:unigrams.size()];
+    std::unordered_set<std::string> seen;
+
+    for (const auto& unigram : unigrams) {
+        const std::string& val = unigram.value();
+        if (seen.insert(val).second) {
+            [values addObject:@(val.c_str())];
+        }
+    }
+
+    return values;
+}
+
+- (BOOL)applyAICandidateOverrides:(NSArray<KeyHandlerCandidateOverride *> *)overrides
+          expectedComposingValues:(NSArray<NSString *> *)expectedValues
+{
+    if (overrides.count == 0 || !_bpmfReadingBuffer->isEmpty() || _grid->length() == 0) {
+        return NO;
+    }
+
+    const auto& readings = _grid->readings();
+    if (readings.size() != expectedValues.count) {
+        return NO;
+    }
+
+    // 整理並驗證所有待覆寫的位置與注音是否與目前組字區相符，並禁止重複索引。
+    std::unordered_map<size_t, std::pair<std::string, std::string>> overrideMap;
+    for (KeyHandlerCandidateOverride *item in overrides) {
+        if (item.gridIndex < 0 || item.value.length == 0) {
+            return NO;
+        }
+        size_t idx = (size_t)item.gridIndex;
+        if (idx >= readings.size()) {
+            return NO;
+        }
+        std::string expectedReading(item.reading.UTF8String);
+        if (readings[idx] != expectedReading) {
+            return NO;
+        }
+        std::string newValue(item.value.UTF8String);
+        if (!overrideMap.emplace(idx, std::make_pair(std::move(expectedReading), std::move(newValue))).second) {
+            return NO;
+        }
+    }
+
+    // 備份目前所有已覆寫節點的狀態與游標，供驗證不符或覆寫失敗時無損回滾。
+    struct SavedOverride {
+        Formosa::Gramambular2::ReadingGrid::NodePtr node;
+        std::string value;
+        Formosa::Gramambular2::ReadingGrid::Node::OverrideType overrideType;
+    };
+
+    size_t savedCursor = _grid->cursor();
+    std::vector<SavedOverride> savedOverrides;
+    const auto& spans = _grid->spans();
+    for (const auto& span : spans) {
+        for (size_t len = 1; len <= span.maxLength(); ++len) {
+            const auto& node = span.nodeOf(len);
+            if (node != nullptr && node->isOverridden()) {
+                auto overrideType = (node->score() == Formosa::Gramambular2::ReadingGrid::Node::kOverridingScore)
+                    ? Formosa::Gramambular2::ReadingGrid::Node::OverrideType::kOverrideValueWithHighScore
+                    : Formosa::Gramambular2::ReadingGrid::Node::OverrideType::kOverrideValueWithScoreFromTopUnigram;
+                savedOverrides.push_back(SavedOverride { node, node->value(), overrideType });
+            }
+        }
+    }
+
+    auto rollback = [&]() {
+        for (const auto& span : _grid->spans()) {
+            for (size_t len = 1; len <= span.maxLength(); ++len) {
+                const auto& node = span.nodeOf(len);
+                if (node != nullptr) {
+                    node->reset();
+                }
+            }
+        }
+        for (const auto& saved : savedOverrides) {
+            saved.node->selectOverrideUnigram(saved.value, saved.overrideType);
+        }
+        [self _walk];
+        _grid->setCursor(savedCursor);
+    };
+
+    // 先複製當前 walk 的節點結構，避免覆寫過程中受 _latestWalk 變動影響。
+    struct NodePlan {
+        size_t startIndex;
+        size_t spanLen;
+        std::string nodeReading;
+        std::string nodeValue;
+    };
+    std::vector<NodePlan> nodePlans;
+    size_t runningIndex = 0;
+    for (const auto& node : _latestWalk.nodes) {
+        size_t spanLen = node->spanningLength();
+        nodePlans.push_back(NodePlan { runningIndex, spanLen, node->reading(), node->value() });
+        runningIndex += spanLen;
+    }
+
+    for (const auto& plan : nodePlans) {
+        bool hasOverrideInNode = false;
+        for (size_t offset = 0; offset < plan.spanLen; ++offset) {
+            if (overrideMap.find(plan.startIndex + offset) != overrideMap.end()) {
+                hasOverrideInNode = true;
+                break;
+            }
+        }
+        if (!hasOverrideInNode) {
+            continue;
+        }
+
+        if (plan.spanLen == 1) {
+            const auto& target = overrideMap.at(plan.startIndex);
+            Formosa::Gramambular2::ReadingGrid::Candidate candidate(target.first, target.second);
+            if (!_grid->overrideCandidate(plan.startIndex,
+                                         candidate,
+                                         Formosa::Gramambular2::ReadingGrid::Node::OverrideType::kOverrideValueWithHighScore)) {
+                rollback();
+                return NO;
+            }
+            continue;
+        }
+
+        // 多字詞保護：必須與注音長度呈 1 對 1 字元對應。
+        std::vector<std::string> codepoints = McBopomofo::Split(plan.nodeValue);
+        if (codepoints.size() != plan.spanLen) {
+            rollback();
+            return NO;
+        }
+
+        std::vector<std::string> targetChars;
+        targetChars.reserve(plan.spanLen);
+        std::string targetPhrase;
+        for (size_t offset = 0; offset < plan.spanLen; ++offset) {
+            auto it = overrideMap.find(plan.startIndex + offset);
+            const std::string& ch = (it != overrideMap.end()) ? it->second.second : codepoints[offset];
+            targetChars.push_back(ch);
+            targetPhrase += ch;
+        }
+
+        // 先檢查詞庫是否直接存在修正後的完整多字詞；若不存在則拆分為單字並同步鎖定同詞未改動字元。
+        Formosa::Gramambular2::ReadingGrid::Candidate phraseCandidate(plan.nodeReading, targetPhrase);
+        if (_grid->overrideCandidate(plan.startIndex,
+                                     phraseCandidate,
+                                     Formosa::Gramambular2::ReadingGrid::Node::OverrideType::kOverrideValueWithHighScore)) {
+            continue;
+        }
+
+        for (size_t offset = 0; offset < plan.spanLen; ++offset) {
+            size_t loc = plan.startIndex + offset;
+            Formosa::Gramambular2::ReadingGrid::Candidate charCandidate(readings[loc], targetChars[offset]);
+            if (!_grid->overrideCandidate(loc,
+                                         charCandidate,
+                                         Formosa::Gramambular2::ReadingGrid::Node::OverrideType::kOverrideValueWithHighScore)) {
+                rollback();
+                return NO;
+            }
+        }
+    }
+
+    [self _walk];
+    _grid->setCursor(savedCursor);
+
+    // 核對 _walk 後整段組字結果是否與預期完全吻合，確保相鄰未改動字元無漂移。
+    std::vector<std::string> actualValues;
+    actualValues.reserve(expectedValues.count);
+    for (const auto& node : _latestWalk.nodes) {
+        std::vector<std::string> cps = McBopomofo::Split(node->value());
+        if (cps.size() != node->spanningLength()) {
+            // 保留原本即非一對一節點的整合比較（僅第一個位置放整體字串，其餘為空）。
+            actualValues.push_back(node->value());
+            for (size_t i = 1; i < node->spanningLength(); ++i) {
+                actualValues.push_back("");
+            }
+        } else {
+            for (const auto& cp : cps) {
+                actualValues.push_back(cp);
+            }
+        }
+    }
+
+    if (actualValues.size() != expectedValues.count) {
+        rollback();
+        return NO;
+    }
+
+    for (NSUInteger i = 0; i < expectedValues.count; ++i) {
+        std::string expected(expectedValues[i].UTF8String);
+        if (actualValues[i] != expected) {
+            rollback();
+            return NO;
+        }
+    }
+
+    return YES;
+}
+
+@end
+
+@implementation KeyHandlerGridPositionSnapshot
+@synthesize gridIndex = _gridIndex;
+@synthesize reading = _reading;
+@synthesize currentValue = _currentValue;
+@synthesize isOverridden = _isOverridden;
+@synthesize nodeStartIndex = _nodeStartIndex;
+@synthesize nodeSpanningLength = _nodeSpanningLength;
+@synthesize nodeReading = _nodeReading;
+@synthesize nodeValue = _nodeValue;
+@synthesize isSingleCodePointPerReading = _isSingleCodePointPerReading;
+
+- (instancetype)initWithGridIndex:(NSInteger)gridIndex
+                          reading:(NSString *)reading
+                     currentValue:(NSString *)currentValue
+                     isOverridden:(BOOL)isOverridden
+                   nodeStartIndex:(NSInteger)nodeStartIndex
+               nodeSpanningLength:(NSInteger)nodeSpanningLength
+                      nodeReading:(NSString *)nodeReading
+                        nodeValue:(NSString *)nodeValue
+      isSingleCodePointPerReading:(BOOL)isSingleCodePointPerReading
+{
+    self = [super init];
+    if (self) {
+        _gridIndex = gridIndex;
+        _reading = [reading copy];
+        _currentValue = [currentValue copy];
+        _isOverridden = isOverridden;
+        _nodeStartIndex = nodeStartIndex;
+        _nodeSpanningLength = nodeSpanningLength;
+        _nodeReading = [nodeReading copy];
+        _nodeValue = [nodeValue copy];
+        _isSingleCodePointPerReading = isSingleCodePointPerReading;
+    }
+    return self;
+}
+@end
+
+@implementation KeyHandlerCandidateOverride
+@synthesize gridIndex = _gridIndex;
+@synthesize reading = _reading;
+@synthesize value = _value;
+
+- (instancetype)initWithGridIndex:(NSInteger)gridIndex
+                          reading:(NSString *)reading
+                            value:(NSString *)value
+{
+    self = [super init];
+    if (self) {
+        _gridIndex = gridIndex;
+        _reading = [reading copy];
+        _value = [value copy];
+    }
+    return self;
+}
 @end
 
 @implementation BuildAssociatedPhraseParams
