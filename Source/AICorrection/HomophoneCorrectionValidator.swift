@@ -371,6 +371,54 @@ extension HomophoneCorrectionValidator {
         }
     }
 
+    /// 只對詞表無收錄且只有一種合法相鄰轉置的英文詞提出建議。
+    static func spellingPlan(
+        segment: HomophoneSegment, containsWord: (String) -> Bool
+    ) -> HomophoneCorrectionPlan? {
+        let positions = segment.positions
+        guard let first = positions.first, positions.count <= maximumSegmentLength else { return nil }
+        var replacements: [HomophoneReplacement] = []
+        var revisedValues = positions.map(\.currentValue)
+        for token in protectedTokens(positions) where token.kind == .english && !token.protected {
+            let source = positions[token.positions]
+            guard token.positions.count >= 3, source.allSatisfy({ position in
+                guard let letter = asciiLetter(position.currentValue) else { return false }
+                return position.isSingleCodePointPerReading
+                    && position.reading == "_letter_" + String(UnicodeScalar((letter | 32) - 32))
+            }) else { continue }
+            let word = token.text.folding(options: [.widthInsensitive], locale: nil).lowercased()
+            guard !containsWord(word), !containsWord(word.capitalized), !containsWord(word.uppercased()),
+                let candidate = uniqueTransposition(of: word, containsWord: containsWord),
+                let nodes = englishNodes(original: token.text, corrected: candidate)
+            else { continue }
+            replacements.append(HomophoneReplacement(
+                startIndex: first.gridIndex + token.positions.lowerBound,
+                originalReadings: source.map(\.reading), originalValues: source.map(\.currentValue),
+                nodes: nodes))
+            revisedValues.replaceSubrange(token.positions, with: nodes.map(\.value))
+        }
+        guard !replacements.isEmpty else { return nil }
+        return HomophoneCorrectionPlan(
+            tier: .suggestion, replacements: replacements, correctedText: revisedValues.joined())
+    }
+
+    private static func uniqueTransposition(
+        of word: String, containsWord: (String) -> Bool
+    ) -> String? {
+        var letters = Array(word.utf8)
+        var candidate: String?
+        for index in letters.indices.dropLast() where letters[index] != letters[index + 1] {
+            letters.swapAt(index, index + 1)
+            let transposed = String(decoding: letters, as: UTF8.self)
+            letters.swapAt(index, index + 1)
+            if containsWord(transposed) {
+                guard candidate == nil else { return nil }
+                candidate = transposed
+            }
+        }
+        return candidate
+    }
+
     private static let fuzzyPairs: Set<Set<Character>> = [
         ["ㄓ", "ㄗ"], ["ㄔ", "ㄘ"], ["ㄕ", "ㄙ"], ["ㄣ", "ㄥ"], ["ㄢ", "ㄤ"],
         ["ㄋ", "ㄌ"], ["ㄈ", "ㄏ"],

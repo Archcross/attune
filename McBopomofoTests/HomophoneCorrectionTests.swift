@@ -246,6 +246,32 @@ final class HomophoneCorrectionTests {
             positions: spelled, alreadyCorrectedUpTo: 0)?.text == "Ply")
     }
 
+    @Test("本機拼字只建議唯一的相鄰轉置，保留字寬、大小寫與受保護的文字")
+    func testLocalSpellingPlan() {
+        let words: Set = ["apple", "form", "from", "open", "pone", "Sven", "senv"]
+        func plan(_ text: String, protectWord: Bool = false) -> HomophoneCorrectionPlan? {
+            let positions = makePositions(text.map { character in
+                let value = String(character)
+                let letter = value.folding(options: [.widthInsensitive], locale: nil).uppercased()
+                return (character.isLetter ? "_letter_" + letter : "_literal", value, protectWord)
+            })
+            return HomophoneCorrectionValidator.spellingPlan(
+                segment: HomophoneSegment(positions: positions), containsWord: words.contains)
+        }
+
+        let styled = plan("想吃Ａｐｐｅｌ")
+        #expect(styled?.tier == .suggestion)
+        #expect(styled?.correctedText == "想吃Ａｐｐｌｅ")
+        #expect(styled?.replacements.first?.startIndex == 2)
+        #expect(styled?.replacements.first?.nodes.map(\.readings) ==
+            [["_letter_A"], ["_letter_P"], ["_letter_P"], ["_letter_L"], ["_letter_E"]])
+        for protected in ["form", "SVEN", "opne", "aple", "www.appel.com", "`appel`", "foo_appel",
+                          "appel@example.com", "appel123", "déjà appel"] {
+            #expect(plan(protected) == nil)
+        }
+        #expect(plan("appel", protectWord: true) == nil)
+    }
+
     @Test("保護使用者詞、網址、代碼、日文與符號")
     @MainActor
     func testProtectedTextAndUserPhrases() {
@@ -917,6 +943,41 @@ final class HomophoneCorrectionTests {
             try? await Task.sleep(nanoseconds: 80_000_000)
             #expect(suggestions == 0)
             #expect(engine.appliedReplacements.isEmpty)
+        }
+    }
+
+    @Test("模型翻譯或照錄時可採納本機拼字，過期或預覽失敗時保留原字")
+    @MainActor
+    func testLocalSpellingAfterUnusableModelResponse() async {
+        for (response, stale, previewFails) in [
+            ("吃蘋果", false, false), ("吃appel", false, false),
+            ("吃蘋果", true, false), ("吃蘋果", false, true),
+        ] {
+            let engine = MockHomophoneEngine()
+            engine.shouldFailApply = previewFails
+            let model = MockHomophoneModel { _ in response }
+            let coordinator = HomophoneCorrectionCoordinator(
+                model: model, engine: engine, isEnabledProvider: { true })
+            var displayed: String?
+            var applied: String?
+            engine.append(reading: "ㄔ", value: "吃")
+            for letter in "appel" {
+                engine.append(reading: "_letter_" + letter.uppercased(), value: String(letter))
+            }
+            coordinator.handleCompositionUpdated(isInputtingState: true) { _ in }
+            engine.append(reading: "_punctuation", value: "，")
+            coordinator.handleCompositionUpdated(
+                isInputtingState: true, onSuggestion: { displayed = $0; return true }
+            ) { applied = $0.composingBuffer }
+            if stale { coordinator.beginInput() }
+            try? await Task.sleep(for: .milliseconds(250))
+
+            let shouldSuggest = !stale && !previewFails
+            #expect(model.requestCount == 1)
+            #expect(displayed == (shouldSuggest ? "吃apple" : nil))
+            #expect(engine.snapshots.map(\.currentValue).joined() == "吃appel，")
+            #expect(coordinator.handleSuggestionKey(.accept) == shouldSuggest)
+            #expect(applied == (shouldSuggest ? "吃apple，" : nil))
         }
     }
 

@@ -123,6 +123,12 @@ final class HomophoneCorrectionCoordinator {
 
     private static let logger = Logger(
         subsystem: "com.archcross.inputmethod.Attune", category: "AICorrection")
+    // 首次需要拼字後備時，在背景讀取系統隨附的本機英文詞表。
+    private static let englishWords = Task.detached(priority: .utility) {
+        guard let text = try? String(contentsOfFile: "/usr/share/dict/words", encoding: .utf8)
+        else { return Set<Substring>() }
+        return Set(text.split(separator: "\n"))
+    }
 
     private struct Signature: Equatable {
         let start: Int
@@ -360,7 +366,9 @@ final class HomophoneCorrectionCoordinator {
         inferenceTask = Task { @MainActor [weak self, model] in
             let response = try? await model.correct(input)
             guard let self, !Task.isCancelled, self.requestID == id else { return }
-            self.inferenceTask = nil
+            defer {
+                if self.requestID == id { self.inferenceTask = nil }
+            }
             self.timeoutTask?.cancel()
             self.timeoutTask = nil
             let ended = ContinuousClock.now
@@ -368,19 +376,34 @@ final class HomophoneCorrectionCoordinator {
             let elapsed = started.duration(to: ended).components
             let milliseconds = elapsed.seconds * 1000 + elapsed.attoseconds / 1_000_000_000_000_000
             Self.logger.info("correction responded elapsedMs=\(milliseconds, privacy: .public)")
-            self.receive(response, for: request)
+            await self.receive(response, for: request)
         }
     }
 
-    private func receive(_ text: String, for request: Request) {
+    private func receive(_ text: String, for request: Request) async {
         guard isEnabledProvider(), engine.isBopomofoMode, request.canApply(),
-            segmentMatches(request.segment),
-            let plan = HomophoneCorrectionValidator.plan(
-                segment: request.segment, correctedText: text,
-                candidateReadings: engine.candidateReadings,
-                candidateValues: engine.validCandidateValues,
-                standardKeys: engine.standardKeys)
+            segmentMatches(request.segment)
         else { return }
+        let modelPlan = HomophoneCorrectionValidator.plan(
+            segment: request.segment, correctedText: text,
+            candidateReadings: engine.candidateReadings,
+            candidateValues: engine.validCandidateValues,
+            standardKeys: engine.standardKeys)
+        let plan: HomophoneCorrectionPlan
+        if let modelPlan {
+            plan = modelPlan
+        } else {
+            guard engine.isReadingBufferEmpty, isUnchanged(request),
+                request.segment.positions.contains(where: HomophoneCorrectionValidator.isEnglishPosition)
+            else { return }
+            let words = await Self.englishWords.value
+            guard !Task.isCancelled, ContinuousClock.now < request.deadline,
+                isEnabledProvider(), engine.isBopomofoMode, request.canApply(),
+                let fallback = HomophoneCorrectionValidator.spellingPlan(
+                    segment: request.segment, containsWord: { words.contains($0[...]) })
+            else { return }
+            plan = fallback
+        }
         let result = Result(request: request, plan: plan)
         switch plan.tier {
         case .automatic:
