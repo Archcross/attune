@@ -28,6 +28,13 @@
 			<dict>
 				<key>TISDoubleSpaceSubstitution</key>
 				<string>。</string>
+				<key>TISIconLabels</key>
+				<dict>
+					<key>Primary</key>
+					<string>知音</string>
+				</dict>
+				<key>TISInputSourceID</key>
+				<string>com.archcross.inputmethod.Attune.Bopomofo</string>
 				<key>TISIntendedLanguage</key>
 				<string>zh-Hant</string>
 				<key>tsInputModeAlternateMenuIconFileKey</key>
@@ -56,6 +63,13 @@
 			<dict>
 				<key>TISDoubleSpaceSubstitution</key>
 				<string>。</string>
+				<key>TISIconLabels</key>
+				<dict>
+					<key>Primary</key>
+					<string>傳統</string>
+				</dict>
+				<key>TISInputSourceID</key>
+				<string>com.archcross.inputmethod.Attune.PlainBopomofo</string>
 				<key>TISIntendedLanguage</key>
 				<string>zh-Hant</string>
 				<key>tsInputModeAlternateMenuIconFileKey</key>

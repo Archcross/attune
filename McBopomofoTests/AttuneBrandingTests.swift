@@ -36,14 +36,26 @@ final class AttuneBrandingTests {
 
         let info = Bundle.main.infoDictionary
         #expect(info?["TISInputSourceID"] as? String == "com.archcross.inputmethod.Attune")
+        #expect(info?["TISIconIsTemplate"] == nil)
         #expect(info?["InputMethodConnectionName"] as? String == "Attune_1_Connection")
         #expect(info?["UpdateInfoEndpoint"] == nil)
         #expect(info?["UpdateInfoSite"] == nil)
 
         let componentDict = info?["ComponentInputModeDict"] as? [String: Any]
         let modeList = componentDict?["tsInputModeListKey"] as? [String: Any]
-        #expect(modeList?["com.archcross.inputmethod.Attune.Bopomofo"] != nil)
-        #expect(modeList?["com.archcross.inputmethod.Attune.PlainBopomofo"] != nil)
+        let bopomofoMode = modeList?["com.archcross.inputmethod.Attune.Bopomofo"] as? [String: Any]
+        let plainBopomofoMode =
+            modeList?["com.archcross.inputmethod.Attune.PlainBopomofo"] as? [String: Any]
+        #expect(bopomofoMode != nil)
+        #expect(plainBopomofoMode != nil)
+        #expect(
+            bopomofoMode?["TISInputSourceID"] as? String
+                == "com.archcross.inputmethod.Attune.Bopomofo")
+        #expect((bopomofoMode?["TISIconLabels"] as? [String: String])?["Primary"] == "知音")
+        #expect(
+            plainBopomofoMode?["TISInputSourceID"] as? String
+                == "com.archcross.inputmethod.Attune.PlainBopomofo")
+        #expect((plainBopomofoMode?["TISIconLabels"] as? [String: String])?["Primary"] == "傳統")
 
         let modeOrder = componentDict?["tsVisibleInputModeOrderedArrayKey"] as? [String]
         #expect(
