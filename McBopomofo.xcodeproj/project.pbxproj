@@ -81,6 +81,7 @@
 		D47F7DD3278C1263002F9DD7 /* UserOverrideModel.cpp in Sources */ = {isa = PBXBuildFile; fileRef = D47F7DD2278C1263002F9DD7 /* UserOverrideModel.cpp */; };
 		A10000012F00000100000001 /* AttuneBrandingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000012F00000100000002 /* AttuneBrandingTests.swift */; };
 		A10000022F00000100000005 /* ShiftModeToggleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000022F00000100000006 /* ShiftModeToggleTests.swift */; };
+		A10000032F00000100000003 /* ShiftEnterNewlineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000032F00000100000004 /* ShiftEnterNewlineTests.swift */; };
 		A10000022F00000100000001 /* ShiftModeToggleDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000022F00000100000002 /* ShiftModeToggleDetector.swift */; };
 		A10000022F00000100000003 /* InputModeStateManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000022F00000100000004 /* InputModeStateManager.swift */; };
 		A10000032F00000100000001 /* ShiftEnterNewlineHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000032F00000100000002 /* ShiftEnterNewlineHandler.swift */; };
@@ -237,6 +238,7 @@
 		D485D3B62796A8A000657FF3 /* McBopomofoTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = McBopomofoTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10000012F00000100000002 /* AttuneBrandingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttuneBrandingTests.swift; sourceTree = "<group>"; };
 		A10000022F00000100000006 /* ShiftModeToggleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShiftModeToggleTests.swift; sourceTree = "<group>"; };
+		A10000032F00000100000004 /* ShiftEnterNewlineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShiftEnterNewlineTests.swift; sourceTree = "<group>"; };
 		A10000022F00000100000002 /* ShiftModeToggleDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShiftModeToggleDetector.swift; sourceTree = "<group>"; };
 		A10000022F00000100000004 /* InputModeStateManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InputModeStateManager.swift; sourceTree = "<group>"; };
 		A10000032F00000100000002 /* ShiftEnterNewlineHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShiftEnterNewlineHandler.swift; sourceTree = "<group>"; };
@@ -537,6 +539,7 @@
 				D485D3B82796A8A000657FF3 /* PreferencesTests.swift */,
 				A10000012F00000100000002 /* AttuneBrandingTests.swift */,
 				A10000022F00000100000006 /* ShiftModeToggleTests.swift */,
+				A10000032F00000100000004 /* ShiftEnterNewlineTests.swift */,
 				D485D3BF2796CE3200657FF3 /* VersionUpdateTests.swift */,
 				D449AD5E2B393C00000C5812 /* InputMacroTests.swift */,
 				D449AD602B39506D000C5812 /* ServiceProviderTests.swift */,
@@ -811,6 +814,7 @@
 				D485D3B92796A8A000657FF3 /* PreferencesTests.swift in Sources */,
 				A10000012F00000100000001 /* AttuneBrandingTests.swift in Sources */,
 				A10000022F00000100000005 /* ShiftModeToggleTests.swift in Sources */,
+				A10000032F00000100000003 /* ShiftEnterNewlineTests.swift in Sources */,
 				D449AD612B39506D000C5812 /* ServiceProviderTests.swift in Sources */,
 				D485D3C02796CE3200657FF3 /* VersionUpdateTests.swift in Sources */,
 				D4EE67582B39685F00F062DE /* DictionaryServiceTests.swift in Sources */,

@@ -348,4 +348,16 @@ final class CandidateKeyValidationTests {
             Issue.record("Should be safe")
         }
     }
+
+    @Test("Shift+Enter 組字換行偏好設定預設值與持久化")
+    func testShiftEnterCommitAndNewlinePreference() {
+        #expect(Preferences.allKeys.contains("ShiftEnterCommitAndNewlineEnabled"))
+        #expect(Preferences.shiftEnterCommitAndNewlineEnabled == true)
+
+        Preferences.shiftEnterCommitAndNewlineEnabled = false
+        #expect(Preferences.shiftEnterCommitAndNewlineEnabled == false)
+
+        Preferences.shiftEnterCommitAndNewlineEnabled = true
+        #expect(Preferences.shiftEnterCommitAndNewlineEnabled == true)
+    }
 }
