@@ -62,6 +62,9 @@ enum HomophoneCorrectionValidator {
     /// 單字片段最短須達 2 個注音位置才送交校正。
     static let minimumSegmentLength = 2
 
+    /// 停頓觸發時，未校正的純注音片段最短須達 4 個字才送交校正。
+    static let minimumIdleSegmentLength = 4
+
     /// 判斷指定位置是否為可參與校正的一般注音字元（排除標點、英數符號、空白與非單字元節點）。
     static func isCorrectableBopomofoPosition(_ position: HomophonePosition) -> Bool {
         !position.reading.isEmpty
@@ -112,6 +115,44 @@ enum HomophoneCorrectionValidator {
         return HomophoneSegment(
             positions: ordered,
             punctuationGridIndex: punctuationGridIndex)
+    }
+
+    /// 擷取目前組字區尾端尚未校正的純注音片段（用於打字短暫停頓時觸發）。
+    static func extractTrailingSegment(
+        positions: [HomophonePosition],
+        alreadyCorrectedUpTo: Int,
+        minimumLength: Int = minimumIdleSegmentLength
+    ) -> HomophoneSegment? {
+        guard !positions.isEmpty else {
+            return nil
+        }
+
+        let lowerBound = max(0, alreadyCorrectedUpTo)
+        var collected: [HomophonePosition] = []
+        var index = positions.count - 1
+
+        while index >= lowerBound {
+            let pos = positions[index]
+            if triggerPunctuations.contains(pos.currentValue) || !isCorrectableBopomofoPosition(pos)
+            {
+                break
+            }
+            collected.append(pos)
+            index -= 1
+        }
+
+        guard collected.count >= minimumLength else {
+            return nil
+        }
+
+        let ordered = Array(collected.reversed())
+        guard ordered.contains(where: { !$0.isUserSelected }) else {
+            return nil
+        }
+
+        return HomophoneSegment(
+            positions: ordered,
+            punctuationGridIndex: positions.count)
     }
 
     /// 逐字驗證模型輸出；任一位置字數不符、觸及非注音或非該注音的詞庫合法候選字即整段回傳 nil。

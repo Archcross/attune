@@ -268,6 +268,45 @@ final class HomophoneCorrectionTests {
         #expect(duplicate == nil)
     }
 
+    @Test("擷取停頓校正尾端片段時應遵循最短 4 字、只取標點之後與手動選字保護")
+    func testTrailingSegmentExtractionForIdleCorrection() {
+        // 長度不足 4 字不擷取。
+        let shortPositions = makePositions([
+            ("ㄨㄛˇ", "我", false),
+            ("ㄇㄧㄥˊ", "明", false),
+            ("ㄊㄧㄢ", "天", false),
+        ])
+        #expect(
+            HomophoneCorrectionValidator.extractTrailingSegment(
+                positions: shortPositions, alreadyCorrectedUpTo: 0) == nil)
+
+        // 前段含標點時只取標點之後、長度 >= 4 的純注音片段。
+        let mixedPositions = makePositions([
+            ("ㄋㄧˇ", "你", false),
+            ("ㄏㄠˇ", "好", false),
+            ("_punctuation_Standard_<", "，", false),
+            ("ㄨㄛˇ", "我", false),
+            ("ㄒㄧㄤˇ", "想", false),
+            ("ㄗㄞˋ", "在", false),
+            ("ㄗㄨㄛˋ", "做", false),
+        ])
+        let trailing = HomophoneCorrectionValidator.extractTrailingSegment(
+            positions: mixedPositions, alreadyCorrectedUpTo: 3)
+        #expect(trailing?.text == "我想在做")
+        #expect(trailing?.positions.map(\.gridIndex) == [3, 4, 5, 6])
+
+        // 全為使用者手動選字時不擷取。
+        let allSelectedPositions = makePositions([
+            ("ㄨㄛˇ", "我", true),
+            ("ㄒㄧㄤˇ", "想", true),
+            ("ㄗㄞˋ", "在", true),
+            ("ㄗㄨㄛˋ", "做", true),
+        ])
+        #expect(
+            HomophoneCorrectionValidator.extractTrailingSegment(
+                positions: allSelectedPositions, alreadyCorrectedUpTo: 0) == nil)
+    }
+
     // MARK: - 協調器測試（Mock Model + Mock Engine）
 
     @Test("輸入句讀標點後於背景非阻塞套用校正並保留游標與後續輸入")
@@ -578,6 +617,182 @@ final class HomophoneCorrectionTests {
         plainCoordinator.handleCompositionUpdated(isInputtingState: true) { _ in }
         try? await Task.sleep(nanoseconds: 30_000_000)
         #expect(model3.requestCount == 0)
+    }
+
+    @Test("不輸入標點時打滿 4 字並停頓應自動校正")
+    @MainActor
+    func testCoordinatorTriggersIdleCorrectionAfterBriefPause() async {
+        let engine = MockHomophoneEngine()
+        engine.dictionary = [
+            "ㄨㄛˇ": ["我"],
+            "ㄒㄧㄤˇ": ["想"],
+            "ㄗㄞˋ": ["在", "再"],
+            "ㄗㄨㄛˋ": ["做", "作"],
+        ]
+
+        let model = MockHomophoneModel { request in
+            #expect(request.text == "我想在做")
+            return "我想再做"
+        }
+
+        let coordinator = HomophoneCorrectionCoordinator(
+            model: model,
+            engine: engine,
+            timeoutNanoseconds: 500_000_000,
+            idleDebounceNanoseconds: 50_000_000,
+            isEnabledProvider: { true })
+
+        var appliedStates: [InputState.Inputting] = []
+        let inputs: [(String, String)] = [
+            ("ㄨㄛˇ", "我"),
+            ("ㄒㄧㄤˇ", "想"),
+            ("ㄗㄞˋ", "在"),
+            ("ㄗㄨㄛˋ", "做"),
+        ]
+        for (reading, value) in inputs {
+            engine.append(reading: reading, value: value)
+            coordinator.handleCompositionUpdated(isInputtingState: true) { newState in
+                appliedStates.append(newState)
+            }
+        }
+
+        try? await Task.sleep(nanoseconds: 120_000_000)
+
+        #expect(model.requestCount == 1)
+        #expect(appliedStates.count == 1)
+        #expect(appliedStates.first?.composingBuffer == "我想再做")
+    }
+
+    @Test("停頓倒數期間繼續打字應重置計時並帶入完整句子")
+    @MainActor
+    func testCoordinatorResetsIdleDebounceWhenTypingContinues() async {
+        let engine = MockHomophoneEngine()
+        engine.dictionary = [
+            "ㄨㄛˇ": ["我"],
+            "ㄒㄧㄤˇ": ["想"],
+            "ㄗㄞˋ": ["在", "再"],
+            "ㄗㄨㄛˋ": ["做"],
+            "ㄧ": ["一"],
+            "ㄘˋ": ["次"],
+        ]
+
+        let model = MockHomophoneModel { request in
+            #expect(request.text == "我想在做一次")
+            return "我想再做一次"
+        }
+
+        let coordinator = HomophoneCorrectionCoordinator(
+            model: model,
+            engine: engine,
+            timeoutNanoseconds: 500_000_000,
+            idleDebounceNanoseconds: 80_000_000,
+            isEnabledProvider: { true })
+
+        var appliedStates: [InputState.Inputting] = []
+        let firstFour = [("ㄨㄛˇ", "我"), ("ㄒㄧㄤˇ", "想"), ("ㄗㄞˋ", "在"), ("ㄗㄨㄛˋ", "做")]
+        for (reading, value) in firstFour {
+            engine.append(reading: reading, value: value)
+            coordinator.handleCompositionUpdated(isInputtingState: true) { newState in
+                appliedStates.append(newState)
+            }
+        }
+
+        // 在 80ms 到期前（40ms 時）繼續輸入第 5、6 字，應重置停頓計時器。
+        try? await Task.sleep(nanoseconds: 40_000_000)
+        #expect(model.requestCount == 0)
+
+        engine.append(reading: "ㄧ", value: "一")
+        coordinator.handleCompositionUpdated(isInputtingState: true) { newState in
+            appliedStates.append(newState)
+        }
+        engine.append(reading: "ㄘˋ", value: "次")
+        coordinator.handleCompositionUpdated(isInputtingState: true) { newState in
+            appliedStates.append(newState)
+        }
+
+        try? await Task.sleep(nanoseconds: 140_000_000)
+
+        #expect(model.requestCount == 1)
+        #expect(appliedStates.count == 1)
+        #expect(appliedStates.first?.composingBuffer == "我想再做一次")
+    }
+
+    @Test("停頓倒數期間按 Enter 送出或開始拼下一個注音應取消不發送模型")
+    @MainActor
+    func testCoordinatorCancelsIdleDebounceOnResetOrPendingReadingBuffer() async {
+        let engine = MockHomophoneEngine()
+        engine.dictionary = [
+            "ㄨㄛˇ": ["我"],
+            "ㄒㄧㄤˇ": ["想"],
+            "ㄗㄞˋ": ["在", "再"],
+            "ㄗㄨㄛˋ": ["做"],
+        ]
+
+        let model = MockHomophoneModel { _ in "我想再做" }
+        let coordinator = HomophoneCorrectionCoordinator(
+            model: model,
+            engine: engine,
+            timeoutNanoseconds: 500_000_000,
+            idleDebounceNanoseconds: 50_000_000,
+            isEnabledProvider: { true })
+
+        for (reading, value) in [("ㄨㄛˇ", "我"), ("ㄒㄧㄤˇ", "想"), ("ㄗㄞˋ", "在"), ("ㄗㄨㄛˋ", "做")] {
+            engine.append(reading: reading, value: value)
+            coordinator.handleCompositionUpdated(isInputtingState: true) { _ in }
+        }
+        // 模擬開始拼下一個字的注音（reading buffer 非空），應取消倒數。
+        engine.isReadingBufferEmpty = false
+        coordinator.handleCompositionUpdated(isInputtingState: true) { _ in }
+        try? await Task.sleep(nanoseconds: 90_000_000)
+        #expect(model.requestCount == 0)
+
+        // 恢復為組字完成後重新觸發倒數，接著立即 reset()（模擬 Enter 送出）。
+        engine.isReadingBufferEmpty = true
+        engine.append(reading: "ㄧ", value: "一")
+        coordinator.handleCompositionUpdated(isInputtingState: true) { _ in }
+        coordinator.reset()
+        try? await Task.sleep(nanoseconds: 90_000_000)
+        #expect(model.requestCount == 0)
+    }
+
+    @Test("停頓已校正完成後緊接輸入句讀標點不重複呼叫模型")
+    @MainActor
+    func testCoordinatorSkipsDuplicatePunctuationCallAfterIdleCorrection() async {
+        let engine = MockHomophoneEngine()
+        engine.dictionary = [
+            "ㄨㄛˇ": ["我"],
+            "ㄒㄧㄤˇ": ["想"],
+            "ㄗㄞˋ": ["在", "再"],
+            "ㄗㄨㄛˋ": ["做"],
+        ]
+
+        let model = MockHomophoneModel { _ in "我想再做" }
+        let coordinator = HomophoneCorrectionCoordinator(
+            model: model,
+            engine: engine,
+            timeoutNanoseconds: 500_000_000,
+            idleDebounceNanoseconds: 50_000_000,
+            isEnabledProvider: { true })
+
+        var appliedStates: [InputState.Inputting] = []
+        for (reading, value) in [("ㄨㄛˇ", "我"), ("ㄒㄧㄤˇ", "想"), ("ㄗㄞˋ", "在"), ("ㄗㄨㄛˋ", "做")] {
+            engine.append(reading: reading, value: value)
+            coordinator.handleCompositionUpdated(isInputtingState: true) { newState in
+                appliedStates.append(newState)
+            }
+        }
+
+        try? await Task.sleep(nanoseconds: 120_000_000)
+        #expect(model.requestCount == 1)
+        #expect(appliedStates.last?.composingBuffer == "我想再做")
+
+        // 停頓校正完緊接著補打逗號，內容完全相同時不應再次送出請求。
+        engine.append(reading: "_punctuation_Standard_<", value: "，")
+        coordinator.handleCompositionUpdated(isInputtingState: true) { newState in
+            appliedStates.append(newState)
+        }
+        try? await Task.sleep(nanoseconds: 60_000_000)
+        #expect(model.requestCount == 1)
     }
 
     // MARK: - 真實 KeyHandler 詞庫與橋接整合測試

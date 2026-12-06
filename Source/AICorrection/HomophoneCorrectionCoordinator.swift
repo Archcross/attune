@@ -115,6 +115,7 @@ final class KeyHandlerHomophoneEngine: HomophoneCorrectionEngine {
 @MainActor
 final class HomophoneCorrectionCoordinator {
     static let defaultTimeoutNanoseconds: UInt64 = 1_000_000_000
+    static let defaultIdleDebounceNanoseconds: UInt64 = 600_000_000
 
     private static let logger = Logger(
         subsystem: "com.archcross.inputmethod.Attune", category: "AICorrection")
@@ -125,34 +126,48 @@ final class HomophoneCorrectionCoordinator {
         let segmentStartIndex: Int
         let segmentReadings: [String]
         let segmentOriginalValues: [String]
+        let recordIdleSignature: Bool
+    }
+
+    private struct SegmentSignature: Equatable {
+        let startIndex: Int
+        let readings: [String]
+        let values: [String]
     }
 
     private let model: any HomophoneCorrectionModel
     private let engine: any HomophoneCorrectionEngine
     private let timeoutNanoseconds: UInt64
+    private let idleDebounceNanoseconds: UInt64
     private let isEnabledProvider: () -> Bool
 
     private var generation: UInt64 = 0
     private var activeTask: Task<Void, Never>?
+    private var idleDebounceTask: Task<Void, Never>?
     private var pendingCorrection: PendingCorrection?
     private var userSelectedIndices: Set<Int> = []
     private var correctedUpToIndex: Int = 0
     private var lastKnownReadings: [String] = []
+    private var lastIdleCorrectedSignature: SegmentSignature?
 
     init(
         model: any HomophoneCorrectionModel,
         engine: any HomophoneCorrectionEngine,
         timeoutNanoseconds: UInt64 = HomophoneCorrectionCoordinator.defaultTimeoutNanoseconds,
+        idleDebounceNanoseconds: UInt64 = HomophoneCorrectionCoordinator
+            .defaultIdleDebounceNanoseconds,
         isEnabledProvider: @escaping () -> Bool = { Preferences.aiHomophoneCorrectionEnabled }
     ) {
         self.model = model
         self.engine = engine
         self.timeoutNanoseconds = timeoutNanoseconds
+        self.idleDebounceNanoseconds = idleDebounceNanoseconds
         self.isEnabledProvider = isEnabledProvider
     }
 
     deinit {
         activeTask?.cancel()
+        idleDebounceTask?.cancel()
     }
 
     /// 結束或送出組字時立即取消未完成的校正請求，並重設狀態追蹤。
@@ -161,18 +176,26 @@ final class HomophoneCorrectionCoordinator {
         userSelectedIndices.removeAll()
         correctedUpToIndex = 0
         lastKnownReadings.removeAll()
+        lastIdleCorrectedSignature = nil
     }
 
-    /// 僅取消正在進行中的模型請求（保留現有組字追蹤狀態）。
+    /// 僅取消正在進行中的模型請求與停頓倒數（保留現有組字追蹤狀態）。
     func cancelPendingCorrection() {
+        cancelIdleDebounce()
         activeTask?.cancel()
         activeTask = nil
         pendingCorrection = nil
         generation &+= 1
     }
 
+    private func cancelIdleDebounce() {
+        idleDebounceTask?.cancel()
+        idleDebounceTask = nil
+    }
+
     /// 記錄使用者手動選字的節點範圍，確保後續 AI 校正不覆蓋使用者選擇。
     func markUserSelected(atActualCursorIndex cursorIndex: Int) {
+        cancelIdleDebounce()
         let snapshots = engine.gridPositionSnapshots()
         let currentReadings = snapshots.map(\.reading)
         syncTracking(with: currentReadings)
@@ -188,11 +211,13 @@ final class HomophoneCorrectionCoordinator {
         }
     }
 
-    /// 組字內容更新後呼叫；當使用者於一般注音模式輸入句讀標點時，在背景發起非阻塞校正。
+    /// 組字內容更新後呼叫；於輸入句讀標點或短暫停頓後在背景發起非阻塞校正。
     func handleCompositionUpdated(
         isInputtingState: Bool,
         onApply: @escaping @MainActor (InputState.Inputting) -> Void
     ) {
+        cancelIdleDebounce()
+
         guard isInputtingState, engine.isBopomofoMode else {
             return
         }
@@ -204,6 +229,7 @@ final class HomophoneCorrectionCoordinator {
         var snapshots = engine.gridPositionSnapshots()
         let previousReadings = lastKnownReadings
         let currentReadings = snapshots.map(\.reading)
+        let readingsChanged = (currentReadings != previousReadings)
         let wasSingleInsertion = (currentReadings.count == previousReadings.count + 1)
         syncTracking(with: currentReadings)
 
@@ -217,48 +243,132 @@ final class HomophoneCorrectionCoordinator {
                     segmentStartIndex: pending.segmentStartIndex,
                     segmentReadings: pending.segmentReadings,
                     segmentOriginalValues: pending.segmentOriginalValues,
+                    recordIdleSignature: pending.recordIdleSignature,
                     onApply: onApply)
             {
                 snapshots = engine.gridPositionSnapshots()
             }
         }
 
-        // 只在剛新增 1 個組字位置（例如剛敲出句讀標點）時判斷是否觸發，避免移動游標或連按換符號誤觸。
-        guard wasSingleInsertion else {
-            return
-        }
-
-        let cursor = engine.currentCursorIndex
-        guard cursor > 0, cursor <= snapshots.count else {
-            return
-        }
-        let punctuationGridIndex = cursor - 1
-        let inserted = snapshots[punctuationGridIndex]
-        guard HomophoneCorrectionValidator.triggerPunctuations.contains(inserted.currentValue)
-        else {
-            return
-        }
-
         guard isEnabledProvider(), model.availability == .available else {
             return
         }
 
+        // 1. 優先檢查是否剛新增句讀標點。
+        if wasSingleInsertion {
+            let cursor = engine.currentCursorIndex
+            if cursor > 0, cursor <= snapshots.count {
+                let punctuationGridIndex = cursor - 1
+                let inserted = snapshots[punctuationGridIndex]
+                if HomophoneCorrectionValidator.triggerPunctuations.contains(inserted.currentValue)
+                {
+                    let positions = makePositions(from: snapshots)
+                    guard
+                        let segment = HomophoneCorrectionValidator.extractSegmentBeforePunctuation(
+                            positions: positions,
+                            punctuationGridIndex: punctuationGridIndex,
+                            alreadyCorrectedUpTo: correctedUpToIndex)
+                    else {
+                        lastIdleCorrectedSignature = nil
+                        return
+                    }
+
+                    correctedUpToIndex = segment.punctuationGridIndex + 1
+                    let signature = makeSignature(for: segment)
+                    let lastIdle = lastIdleCorrectedSignature
+                    lastIdleCorrectedSignature = nil
+
+                    if signature == lastIdle {
+                        Self.logger.info("correction skipped: already corrected on idle")
+                        return
+                    }
+
+                    startCorrectionTask(
+                        for: segment,
+                        trigger: "punctuation",
+                        recordIdleSignature: false,
+                        onApply: onApply)
+                    return
+                }
+            }
+        }
+
+        // 2. 無標點場景：組字內容有變動時，於短暫停頓後觸發背景校正。
+        if readingsChanged {
+            scheduleIdleCorrectionIfEligible(snapshots: snapshots, onApply: onApply)
+        }
+    }
+
+    private func scheduleIdleCorrectionIfEligible(
+        snapshots: [HomophonePositionSnapshot],
+        onApply: @escaping @MainActor (InputState.Inputting) -> Void
+    ) {
         let positions = makePositions(from: snapshots)
         guard
-            let segment = HomophoneCorrectionValidator.extractSegmentBeforePunctuation(
+            let segment = HomophoneCorrectionValidator.extractTrailingSegment(
                 positions: positions,
-                punctuationGridIndex: punctuationGridIndex,
                 alreadyCorrectedUpTo: correctedUpToIndex)
         else {
             return
         }
 
-        correctedUpToIndex = segment.punctuationGridIndex + 1
-        startCorrectionTask(for: segment, onApply: onApply)
+        let signature = makeSignature(for: segment)
+        guard signature != lastIdleCorrectedSignature else {
+            return
+        }
+
+        let scheduledGeneration = generation
+        let debounceNs = idleDebounceNanoseconds
+
+        idleDebounceTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: debounceNs)
+            guard let self,
+                !Task.isCancelled,
+                self.generation == scheduledGeneration,
+                self.isEnabledProvider(),
+                self.model.availability == .available,
+                self.engine.isBopomofoMode,
+                self.engine.isReadingBufferEmpty
+            else {
+                return
+            }
+
+            self.idleDebounceTask = nil
+            let latestSnapshots = self.engine.gridPositionSnapshots()
+            let latestPositions = self.makePositions(from: latestSnapshots)
+            guard
+                let latestSegment = HomophoneCorrectionValidator.extractTrailingSegment(
+                    positions: latestPositions,
+                    alreadyCorrectedUpTo: self.correctedUpToIndex)
+            else {
+                return
+            }
+
+            let latestSignature = self.makeSignature(for: latestSegment)
+            guard latestSignature != self.lastIdleCorrectedSignature else {
+                return
+            }
+
+            self.lastIdleCorrectedSignature = latestSignature
+            self.startCorrectionTask(
+                for: latestSegment,
+                trigger: "idle",
+                recordIdleSignature: true,
+                onApply: onApply)
+        }
+    }
+
+    private func makeSignature(for segment: HomophoneSegment) -> SegmentSignature {
+        SegmentSignature(
+            startIndex: segment.positions.first?.gridIndex ?? 0,
+            readings: segment.readings,
+            values: segment.positions.map(\.currentValue))
     }
 
     private func startCorrectionTask(
         for segment: HomophoneSegment,
+        trigger: String,
+        recordIdleSignature: Bool,
         onApply: @escaping @MainActor (InputState.Inputting) -> Void
     ) {
         cancelPendingCorrection()
@@ -270,7 +380,7 @@ final class HomophoneCorrectionCoordinator {
         let timeoutNs = timeoutNanoseconds
         let correctionModel = model
         Self.logger.info(
-            "correction started gen=\(requestGeneration, privacy: .public) length=\(segmentReadings.count, privacy: .public)"
+            "correction started trigger=\(trigger, privacy: .public) gen=\(requestGeneration, privacy: .public) length=\(segmentReadings.count, privacy: .public)"
         )
 
         activeTask = Task { @MainActor [weak self] in
@@ -305,6 +415,7 @@ final class HomophoneCorrectionCoordinator {
                 segmentStartIndex: segmentStartIndex,
                 segmentReadings: segmentReadings,
                 segmentOriginalValues: segmentOriginalValues,
+                recordIdleSignature: recordIdleSignature,
                 onApply: onApply)
         }
     }
@@ -316,6 +427,7 @@ final class HomophoneCorrectionCoordinator {
         segmentStartIndex: Int,
         segmentReadings: [String],
         segmentOriginalValues: [String],
+        recordIdleSignature: Bool,
         onApply: @escaping @MainActor (InputState.Inputting) -> Void
     ) -> Bool {
         guard engine.isBopomofoMode else {
@@ -329,7 +441,8 @@ final class HomophoneCorrectionCoordinator {
                 correctedText: correctedText,
                 segmentStartIndex: segmentStartIndex,
                 segmentReadings: segmentReadings,
-                segmentOriginalValues: segmentOriginalValues)
+                segmentOriginalValues: segmentOriginalValues,
+                recordIdleSignature: recordIdleSignature)
             Self.logger.info("correction deferred until reading buffer empty")
             return false
         }
@@ -394,7 +507,18 @@ final class HomophoneCorrectionCoordinator {
         }
 
         Self.logger.info("correction applied count=\(overrides.count, privacy: .public)")
-        lastKnownReadings = engine.gridPositionSnapshots().map(\.reading)
+        let updatedSnapshots = engine.gridPositionSnapshots()
+        lastKnownReadings = updatedSnapshots.map(\.reading)
+        if recordIdleSignature,
+            segmentStartIndex >= 0,
+            segmentEndIndex <= updatedSnapshots.count
+        {
+            let updatedSlice = Array(updatedSnapshots[segmentStartIndex..<segmentEndIndex])
+            lastIdleCorrectedSignature = SegmentSignature(
+                startIndex: segmentStartIndex,
+                readings: updatedSlice.map(\.reading),
+                values: updatedSlice.map(\.currentValue))
+        }
         onApply(updatedState)
         return true
     }

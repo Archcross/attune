@@ -272,8 +272,8 @@
 
 /* AI 同音字校正偏好設定。 */
 "AI Homophone Correction:" = "AI Homophone Correction:";
-"Auto-correct homophone typos on punctuation" = "Auto-correct homophone typos on punctuation";
-"Uses Apple's on-device model to fix homophone typos when punctuation is entered. All text stays on your Mac." = "Uses Apple's on-device model to fix homophone typos when punctuation is entered. All text stays on your Mac.";
+"Auto-correct homophone typos on punctuation" = "Auto-correct homophone typos on punctuation or brief pause";
+"Uses Apple's on-device model to fix homophone typos when punctuation is entered. All text stays on your Mac." = "Uses Apple's on-device model to fix homophone typos on punctuation or a brief pause. All text stays on your Mac.";
 "Unavailable: Requires macOS 26 or later." = "Unavailable: Requires macOS 26 or later.";
 "Unavailable: This Mac does not support Apple Intelligence." = "Unavailable: This Mac does not support Apple Intelligence.";
 "Unavailable: Turn on Apple Intelligence in System Settings." = "Unavailable: Turn on Apple Intelligence in System Settings.";
