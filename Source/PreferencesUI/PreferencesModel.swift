@@ -162,6 +162,14 @@ final class PreferencesViewModel: NSObject, ObservableObject {
         }
     }
 
+    var shiftEnterCommitAndNewlineEnabled: Bool {
+        get { Preferences.shiftEnterCommitAndNewlineEnabled }
+        set {
+            objectWillChange.send()
+            Preferences.shiftEnterCommitAndNewlineEnabled = newValue
+        }
+    }
+
     var shiftKeyToggleChineseEnglishEnabled: Bool {
         get { Preferences.shiftKeyToggleChineseEnglishEnabled }
         set {

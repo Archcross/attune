@@ -57,6 +57,7 @@ private let kControlEnterOutputKey = "ControlEnterOutput"
 private let kSwitchInputSourceUponCommandKeyPressEnabledKey = "SwitchInputSourceUponCommandKeyPressEnabled"
 private let kSwitchInputSourceUponCommandKeyPressInputSourceIDKey = "SwitchInputSourceUponCommandKeyPressInputSourceID"
 private let kShiftEnterEnabledKey = "ShiftEnterEnabled"
+private let kShiftEnterCommitAndNewlineEnabledKey = "ShiftEnterCommitAndNewlineEnabled"
 private let kShiftKeyToggleChineseEnglishEnabledKey = "ShiftKeyToggleChineseEnglishEnabled"
 private let kRepeatedPunctuationToSelectCandidateEnabledKey =
     "RepeatedPunctuationToSelectCandidateEnabled"
@@ -244,6 +245,7 @@ class Preferences: NSObject {
             kSwitchInputSourceUponCommandKeyPressEnabledKey,
             kSwitchInputSourceUponCommandKeyPressInputSourceIDKey,
             kShiftEnterEnabledKey,
+            kShiftEnterCommitAndNewlineEnabledKey,
             kShiftKeyToggleChineseEnglishEnabledKey,
             kRepeatedPunctuationToSelectCandidateEnabledKey,
             kUseCustomUserPhraseLocation,
@@ -276,6 +278,8 @@ class Preferences: NSObject {
         Preferences.switchInputSourceUponCommandKeyPressEnabled = Preferences.switchInputSourceUponCommandKeyPressEnabled
         Preferences.switchInputSourceUponCommandKeyPressInputSourceID = Preferences.switchInputSourceUponCommandKeyPressInputSourceID
         Preferences.shiftEnterEnabled = Preferences.shiftEnterEnabled
+        Preferences.shiftEnterCommitAndNewlineEnabled =
+            Preferences.shiftEnterCommitAndNewlineEnabled
         Preferences.shiftKeyToggleChineseEnglishEnabled =
             Preferences.shiftKeyToggleChineseEnglishEnabled
         Preferences.repeatedPunctuationToSelectCandidateEnabled =
@@ -474,6 +478,9 @@ extension Preferences {
 
     @UserDefault(key: kShiftEnterEnabledKey, defaultValue: true)
     @objc static var shiftEnterEnabled: Bool
+
+    @UserDefault(key: kShiftEnterCommitAndNewlineEnabledKey, defaultValue: true)
+    @objc static var shiftEnterCommitAndNewlineEnabled: Bool
 
     @UserDefault(key: kShiftKeyToggleChineseEnglishEnabledKey, defaultValue: true)
     @objc static var shiftKeyToggleChineseEnglishEnabled: Bool
@@ -695,6 +702,9 @@ extension Preferences {
         lines.append("  - Ctrl + Enter Key: \(Preferences.controlEnterOutput.name)")
         lines.append(
             "  - Shift + Enter Key For Associated Phrases: \(Preferences.shiftEnterEnabled ? "Enabled" : "Disabled")"
+        )
+        lines.append(
+            "  - Shift + Enter Commit and Newline: \(Preferences.shiftEnterCommitAndNewlineEnabled ? "Enabled" : "Disabled")"
         )
         lines.append(
             "  - Shift Key Toggle Chinese/English: \(Preferences.shiftKeyToggleChineseEnglishEnabled ? "Enabled" : "Disabled")"

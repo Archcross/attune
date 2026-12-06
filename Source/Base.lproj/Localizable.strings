@@ -266,3 +266,6 @@
 "Shift Key:" = "Shift Key:";
 "Press Shift to toggle Chinese/English mode" = "Press Shift to toggle Chinese/English mode";
 "English Mode" = "English Mode";
+
+/* 組字中 Shift + Enter 送出文字並換行。 */
+"Commit composing text and insert newline" = "Commit composing text and insert newline";

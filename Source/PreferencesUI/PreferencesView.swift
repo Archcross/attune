@@ -515,8 +515,14 @@ private struct BasicPreferencesView: View {
             }
 
             PreferenceRow(localized("Shift + Enter Key:")) {
-                Toggle(
-                    localized("Trigger associated phrases"), isOn: $preferences.shiftEnterEnabled)
+                VStack(alignment: .leading, spacing: 6) {
+                    Toggle(
+                        localized("Commit composing text and insert newline"),
+                        isOn: $preferences.shiftEnterCommitAndNewlineEnabled)
+                    Toggle(
+                        localized("Trigger associated phrases"),
+                        isOn: $preferences.shiftEnterEnabled)
+                }
             }
 
             PreferenceRow(localized("ESC Key:")) {
