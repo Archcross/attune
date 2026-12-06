@@ -94,6 +94,13 @@ class McBopomofoLM : public Formosa::Gramambular2::LanguageModel {
 
   std::string getReading(const std::string& value) const;
 
+  // 反查只產生讀音候選。呼叫端須用 getUnigrams 核對現用詞庫。
+  std::vector<std::string> candidateReadingsForValue(const std::string& value) const;
+  bool isUserPhrase(const std::string& reading, const std::string& value);
+  bool containsExcludedPhrase(const std::string& text) const {
+    return excludedPhrases_.containsPhraseIn(text);
+  }
+
   std::vector<AssociatedPhrasesV2::Phrase> findAssociatedPhrasesV2(
       const std::string& prefixValue,
       const std::vector<std::string>& prefixReadings) const;

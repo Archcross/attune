@@ -54,6 +54,8 @@ class ReadingGrid {
   explicit ReadingGrid(std::shared_ptr<LanguageModel> lm)
       : lm_(std::move(lm)) {}
 
+  [[nodiscard]] ReadingGrid copyWithFixedNodes() const;
+
   void clear();
 
   [[nodiscard]] size_t length() const { return readings_.size(); }
@@ -138,6 +140,7 @@ class ReadingGrid {
     [[nodiscard]] double score() const;
 
     [[nodiscard]] bool isOverridden() const;
+    [[nodiscard]] OverrideType overrideType() const { return overrideType_; }
 
     void reset();
 

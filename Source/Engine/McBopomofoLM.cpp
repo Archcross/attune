@@ -231,6 +231,52 @@ bool McBopomofoLM::hasUnigrams(const std::string& key) {
   return !getUnigrams(key).empty();
 }
 
+std::vector<std::string> McBopomofoLM::candidateReadingsForValue(
+    const std::string& value) const {
+  std::vector<std::string> sourceValues{value};
+  if (phraseReplacementEnabled_) {
+    for (auto source : phraseReplacement_.sourceValuesFor(value)) {
+      sourceValues.push_back(std::move(source));
+    }
+  }
+
+  std::unordered_set<std::string> seen;
+  std::vector<std::string> readings;
+  for (const auto& source : sourceValues) {
+    for (auto reading : userPhrases_.readingsForValue(source)) {
+      if (seen.insert(reading).second) {
+        readings.push_back(std::move(reading));
+      }
+    }
+    auto matches = languageModel_.getReadings(source);
+    std::stable_sort(matches.begin(), matches.end(), [](const auto& a, const auto& b) {
+      return a.score > b.score;
+    });
+    for (auto& match : matches) {
+      if (seen.insert(match.reading).second) {
+        readings.push_back(std::move(match.reading));
+      }
+    }
+  }
+  return readings;
+}
+
+bool McBopomofoLM::isUserPhrase(const std::string& reading,
+                               const std::string& value) {
+  std::unordered_set<std::string> excluded;
+  for (const auto& unigram : excludedPhrases_.getUnigrams(reading)) {
+    excluded.insert(unigram.value());
+  }
+  std::unordered_set<std::string> inserted;
+  for (const auto& unigram :
+       filterAndTransformUnigrams(userPhrases_.getUnigrams(reading), excluded, inserted)) {
+    if (unigram.value() == value) {
+      return true;
+    }
+  }
+  return false;
+}
+
 std::string McBopomofoLM::getReading(const std::string& value) const {
   std::vector<ParselessLM::FoundReading> foundReadings =
       languageModel_.getReadings(value);

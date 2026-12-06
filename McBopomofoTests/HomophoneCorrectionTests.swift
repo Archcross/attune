@@ -889,6 +889,92 @@ final class HomophoneCorrectionTests {
         #expect(handler.gridPositionSnapshots().map(\.currentValue) == expectedValues)
     }
 
+    @Test("真實格線可跨讀音增減字元，保留手選詞與游標，失敗時維持原格線")
+    @MainActor
+    func testRealKeyHandlerAIReplacement() throws {
+        let savedLayout = Preferences.keyboardLayout
+        let savedAssociated = Preferences.associatedPhrasesEnabled
+        let savedMoveCursor = Preferences.moveCursorAfterSelectingCandidate
+        defer {
+            Preferences.keyboardLayout = savedLayout
+            Preferences.associatedPhrasesEnabled = savedAssociated
+            Preferences.moveCursorAfterSelectingCandidate = savedMoveCursor
+        }
+        Preferences.keyboardLayout = .standard
+        Preferences.associatedPhrasesEnabled = false
+        Preferences.moveCursorAfterSelectingCandidate = false
+        LanguageModelManager.loadDataModels()
+
+        let handler = KeyHandler()
+        handler.syncWithPreferences()
+        _ = typeKeys("u fu3<su3", into: handler)
+        var original = handler.gridPositionSnapshots()
+        try #require(original.count == 4)
+        handler.fixNode(reading: original[3].reading, value: original[3].currentValue,
+                        originalCursorIndex: 3, useMoveCursorAfterSelectionSetting: false)
+        original = handler.gridPositionSnapshots()
+        #expect(original[3].isOverridden)
+        let cursor = handler.cursorIndex
+        let edit = KeyHandlerAIReplacement(
+            startIndex: 1, originalReadings: [original[1].reading],
+            originalValues: [original[1].currentValue],
+            replacementReadings: [["ㄊㄧㄢ"], ["ㄅㄨˋ"]], replacementValues: ["天", "不"])
+        #expect(handler.applyAIReplacements([edit], previewOnly: true))
+        #expect(handler.gridPositionSnapshots().map(\.reading) == original.map(\.reading))
+        #expect(handler.cursorIndex == cursor)
+        #expect(handler.applyAIReplacements([edit], previewOnly: false))
+        let updated = handler.gridPositionSnapshots()
+        try #require(updated.count == 5)
+        #expect(updated.map(\.currentValue) ==
+            [original[0].currentValue, "天", "不", original[2].currentValue, original[3].currentValue])
+        #expect(updated[4].isOverridden)
+        #expect(handler.cursorIndex == cursor + 1)
+
+        let stale = KeyHandlerAIReplacement(
+            startIndex: 3, originalReadings: [original[2].reading], originalValues: ["過期"],
+            replacementReadings: [], replacementValues: [])
+        #expect(!handler.applyAIReplacements([stale], previewOnly: false))
+        #expect(handler.gridPositionSnapshots().map(\.currentValue) == updated.map(\.currentValue))
+        #expect(handler.cursorIndex == cursor + 1)
+
+        let deletion = KeyHandlerAIReplacement(
+            startIndex: 3, originalReadings: [updated[3].reading], originalValues: [updated[3].currentValue],
+            replacementReadings: [], replacementValues: [])
+        #expect(handler.applyAIReplacements([deletion], previewOnly: false))
+        #expect(handler.gridPositionSnapshots().map(\.currentValue) ==
+            [original[0].currentValue, "天", "不", original[3].currentValue])
+        #expect(handler.gridPositionSnapshots().last?.isOverridden == true)
+        #expect(handler.cursorIndex == cursor)
+    }
+
+    @Test("真實格線可用詞庫候選重建英文節點")
+    @MainActor
+    func testRealKeyHandlerAIMixedEnglishReplacement() throws {
+        let savedLetterBehavior = Preferences.letterBehavior
+        let savedLayout = Preferences.keyboardLayout
+        defer {
+            Preferences.letterBehavior = savedLetterBehavior
+            Preferences.keyboardLayout = savedLayout
+        }
+        Preferences.letterBehavior = 1
+        Preferences.keyboardLayout = .standard
+        LanguageModelManager.loadDataModels()
+        let handler = KeyHandler()
+        _ = typeKeys("u TEH", into: handler)
+        let original = handler.gridPositionSnapshots()
+        try #require(original.map(\.reading).suffix(3) == ["_letter_T", "_letter_E", "_letter_H"])
+        #expect(handler.aiCandidateReadings(forValue: "Ｈ", originalReadings: []) == [["_letter_H"]])
+        let edit = KeyHandlerAIReplacement(
+            startIndex: 1, originalReadings: Array(original.dropFirst().map(\.reading)),
+            originalValues: Array(original.dropFirst().map(\.currentValue)),
+            replacementReadings: [["_letter_T"], ["_letter_H"], ["_letter_E"]],
+            replacementValues: ["ｔ", "ｈ", "ｅ"])
+        #expect(handler.applyAIReplacements([edit], previewOnly: false))
+        #expect(handler.gridPositionSnapshots().map(\.currentValue).joined() ==
+            original[0].currentValue + "ｔｈｅ")
+        #expect(handler.cursorIndex == 4)
+    }
+
     @Test("真實 KeyHandler 搭配協調器輸入標點後完成同音字背景校正")
     @MainActor
     func testRealKeyHandlerCoordinatorEndToEndOnPunctuation() async throws {

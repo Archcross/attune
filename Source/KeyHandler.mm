@@ -54,6 +54,7 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
                           reading:(NSString *)reading
                      currentValue:(NSString *)currentValue
                      isOverridden:(BOOL)isOverridden
+                     isUserPhrase:(BOOL)isUserPhrase
                    nodeStartIndex:(NSInteger)nodeStartIndex
                nodeSpanningLength:(NSInteger)nodeSpanningLength
                       nodeReading:(NSString *)nodeReading
@@ -2712,7 +2713,8 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
         std::string nodeValueStr = node->value();
         std::vector<std::string> codepoints = McBopomofo::Split(nodeValueStr);
         BOOL isOneToOne = (codepoints.size() == spanLen);
-        BOOL nodeIsOverridden = node->isOverridden() ? YES : NO;
+        BOOL nodeIsOverridden = node->isOverridden();
+        BOOL isUserPhrase = _languageModel->isUserPhrase(nodeReadingStr, nodeValueStr);
         NSString *nodeReading = @(nodeReadingStr.c_str());
         NSString *nodeValue = @(nodeValueStr.c_str());
 
@@ -2730,6 +2732,7 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
                                                                                                          reading:posReading
                                                                                                     currentValue:currentValue
                                                                                                     isOverridden:nodeIsOverridden
+                                                                                                          isUserPhrase:isUserPhrase
                                                                                                   nodeStartIndex:(NSInteger)runningIndex
                                                                                               nodeSpanningLength:(NSInteger)spanLen
                                                                                                      nodeReading:nodeReading
@@ -2763,6 +2766,288 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
     }
 
     return values;
+}
+
+- (NSArray<NSArray<NSString *> *> *)aiCandidateReadingsForValue:(NSString *)value
+                                              originalReadings:(NSArray<NSString *> *)originalReadings
+{
+    NSMutableArray<NSArray<NSString *> *> *result = [NSMutableArray array];
+    std::string target(value.UTF8String);
+    auto addIfValid = [&](NSString *key) {
+        NSArray<NSString *> *parts = [key componentsSeparatedByString:@"-"];
+        if (parts.count == 0 || parts.count > Formosa::Gramambular2::ReadingGrid::kMaximumSpanLength ||
+            parts.count != McBopomofo::Split(target).size() || [result containsObject:parts]) {
+            return;
+        }
+        const auto unigrams = _languageModel->getUnigrams(key.UTF8String);
+        if (std::any_of(unigrams.begin(), unigrams.end(), [&](const auto& unigram) {
+            return unigram.value() == target;
+        })) {
+            [result addObject:parts];
+        }
+    };
+    if (originalReadings.count > 0) {
+        addIfValid([originalReadings componentsJoinedByString:@"-"]);
+        if (result.count > 0) {
+            return result;
+        }
+    }
+    NSString *letter = [[value
+        stringByFoldingWithOptions:NSWidthInsensitiveSearch locale:nil]
+        uppercaseStringWithLocale:[NSLocale localeWithLocaleIdentifier:@"en_US_POSIX"]];
+    if (letter.length == 1 && [letter characterAtIndex:0] >= 'A' && [letter characterAtIndex:0] <= 'Z') {
+        addIfValid([@"_letter_" stringByAppendingString:letter]);
+        return result;
+    }
+    for (const auto& reading : _languageModel->candidateReadingsForValue(target)) {
+        addIfValid(@(reading.c_str()));
+    }
+    if (_languageModel->externalConverterEnabled()) {
+        NSString *traditional = [[OpenCCBridge sharedInstance] convertToTraditional:value];
+        if (![traditional isEqualToString:value]) {
+            for (const auto& reading : _languageModel->candidateReadingsForValue(traditional.UTF8String)) {
+                addIfValid(@(reading.c_str()));
+            }
+        }
+    }
+    return result;
+}
+
+- (nullable NSString *)aiStandardKeysForReading:(NSString *)reading
+{
+    using namespace Formosa::Mandarin;
+    const auto* layout = _bpmfReadingBuffer->keyboardLayout();
+    NSString *basis = Preferences.basisKeyboardLayout;
+    if (layout != BopomofoKeyboardLayout::StandardLayout() ||
+        !([basis isEqualToString:@"com.apple.keylayout.US"] ||
+          [basis isEqualToString:@"com.apple.keylayout.ABC"])) {
+        return nil;
+    }
+    const auto syllable = BopomofoSyllable::FromComposedString(reading.UTF8String);
+    if (syllable.isEmpty() || syllable.composedString() != reading.UTF8String) {
+        return nil;
+    }
+    return @(layout->keySequenceFromSyllable(syllable).c_str());
+}
+
+- (BOOL)applyAIReplacements:(NSArray<KeyHandlerAIReplacement *> *)replacements
+                previewOnly:(BOOL)previewOnly
+{
+    using Grid = Formosa::Gramambular2::ReadingGrid;
+    if (replacements.count == 0 || ![self.inputMode isEqualToString:InputModeBopomofo] ||
+        (!_bpmfReadingBuffer->isEmpty() && !previewOnly)) {
+        return NO;
+    }
+
+    const auto& readings = _grid->readings();
+    NSArray<KeyHandlerGridPositionSnapshot *> *original = [self gridPositionSnapshots];
+    if (original.count != readings.size()) {
+        return NO;
+    }
+
+    struct TargetNode {
+        size_t start;
+        size_t length;
+        std::string reading;
+        std::string value;
+    };
+    std::vector<TargetNode> targets;
+    std::vector<std::optional<size_t>> oldToNew(readings.size());
+    std::vector<std::string> expectedValues;
+    std::vector<std::string> expectedReadings;
+    size_t oldIndex = 0;
+    size_t newCursor = 0;
+    const size_t oldCursor = _grid->cursor();
+
+    auto appendOriginal = [&](size_t end) {
+        for (; oldIndex < end; ++oldIndex) {
+            oldToNew[oldIndex] = expectedValues.size();
+            expectedReadings.push_back(readings[oldIndex]);
+            expectedValues.emplace_back(original[oldIndex].currentValue.UTF8String);
+        }
+    };
+
+    std::optional<size_t> previousStart;
+    for (KeyHandlerAIReplacement *edit in replacements) {
+        if (edit.startIndex < 0) {
+            return NO;
+        }
+        size_t start = static_cast<size_t>(edit.startIndex);
+        size_t length = edit.originalReadings.count;
+        if (start < oldIndex || start > readings.size() || length > readings.size() - start ||
+            (previousStart && start == *previousStart) ||
+            length != edit.originalValues.count ||
+            edit.replacementReadings.count != edit.replacementValues.count ||
+            (length == 0 && edit.replacementValues.count == 0)) {
+            return NO;
+        }
+        previousStart = start;
+        const size_t end = start + length;
+        appendOriginal(start);
+        const size_t newStart = expectedValues.size();
+        for (size_t idx = start; idx < end; ++idx) {
+            KeyHandlerGridPositionSnapshot *pos = original[idx];
+            if (!pos.isSingleCodePointPerReading || pos.isOverridden || pos.isUserPhrase ||
+                ![pos.reading isEqualToString:edit.originalReadings[idx - start]] ||
+                ![pos.currentValue isEqualToString:edit.originalValues[idx - start]]) {
+                return NO;
+            }
+        }
+        if (length == 0 && start < original.count) {
+            KeyHandlerGridPositionSnapshot *next = original[start];
+            if (next.nodeStartIndex < edit.startIndex &&
+                (next.isOverridden || next.isUserPhrase || !next.isSingleCodePointPerReading)) {
+                return NO;
+            }
+        }
+
+        for (NSUInteger i = 0; i < edit.replacementValues.count; ++i) {
+            NSArray<NSString *> *parts = edit.replacementReadings[i];
+            std::string value(edit.replacementValues[i].UTF8String);
+            auto characters = McBopomofo::Split(value);
+            if (parts.count == 0 || parts.count != characters.size() ||
+                parts.count > Grid::kMaximumSpanLength) {
+                return NO;
+            }
+            std::string reading([parts componentsJoinedByString:@"-"].UTF8String);
+            const auto unigrams = _languageModel->getUnigrams(reading);
+            if (std::none_of(unigrams.begin(), unigrams.end(), [&](const auto& unigram) {
+                return unigram.value() == value;
+            })) {
+                return NO;
+            }
+            targets.push_back({expectedValues.size(), parts.count, std::move(reading), std::move(value)});
+            for (NSString *part in parts) {
+                expectedReadings.emplace_back(part.UTF8String);
+            }
+            expectedValues.insert(expectedValues.end(), characters.begin(), characters.end());
+        }
+        // 編輯區內相同的相對游標位置仍有效時保留，區段結尾則跟著長度移動。
+        if (oldCursor >= start && oldCursor < end) {
+            newCursor = newStart + std::min(oldCursor - start, expectedValues.size() - newStart);
+        }
+        oldIndex = end;
+    }
+    appendOriginal(readings.size());
+    if (expectedValues.empty()) {
+        return NO;
+    }
+    if (oldCursor == readings.size()) {
+        newCursor = expectedValues.size();
+    } else if (oldToNew[oldCursor]) {
+        newCursor = *oldToNew[oldCursor];
+    }
+
+    std::string expectedText;
+    for (const auto& value : expectedValues) {
+        expectedText += value;
+    }
+    if (_languageModel->containsExcludedPhrase(expectedText)) {
+        return NO;
+    }
+
+    Grid trial = _grid->copyWithFixedNodes();
+    for (KeyHandlerAIReplacement *edit in replacements.reverseObjectEnumerator) {
+        trial.setCursor(static_cast<size_t>(edit.startIndex));
+        for (NSUInteger i = 0; i < edit.originalReadings.count; ++i) {
+            if (!trial.deleteReadingAfterCursor()) {
+                return NO;
+            }
+        }
+        for (NSArray<NSString *> *parts in edit.replacementReadings) {
+            for (NSString *part in parts) {
+                if (!trial.insertReading(part.UTF8String)) {
+                    return NO;
+                }
+            }
+        }
+    }
+    if (trial.readings() != expectedReadings) {
+        return NO;
+    }
+
+    for (const auto& target : targets) {
+        if (!trial.overrideCandidate(target.start, {target.reading, target.value})) {
+            return NO;
+        }
+    }
+
+    // 保留原路徑上未被編輯切開的節點。被切開的未鎖定詞，以原讀音與原字補回。
+    std::vector<TargetNode> retained;
+    size_t start = 0;
+    for (const auto& node : _latestWalk.nodes) {
+        const size_t length = node->spanningLength();
+        const auto first = oldToNew[start];
+        const auto last = oldToNew[start + length - 1];
+        const auto begin = oldToNew.begin() + start;
+        if (first && last && *last - *first + 1 == length &&
+            std::all_of(begin, begin + length, [](const auto& index) { return index.has_value(); })) {
+            retained.push_back({*first, length, node->reading(), node->value()});
+            if (node->isOverridden()) {
+                const auto& restored = trial.spans()[*first].nodeOf(length);
+                if (!restored || !restored->selectOverrideUnigram(node->value(), node->overrideType())) {
+                    return NO;
+                }
+            }
+        } else {
+            for (size_t index = start; index < start + length; ++index) {
+                if (const auto mapped = oldToNew[index]) {
+                    retained.push_back({*mapped, 1, readings[index], original[index].currentValue.UTF8String});
+                }
+            }
+        }
+        start += length;
+    }
+
+    auto matches = [&](const Grid::WalkResult& walk) {
+        size_t index = 0;
+        for (const auto& node : walk.nodes) {
+            const size_t length = node->spanningLength();
+            auto characters = McBopomofo::Split(node->value());
+            if (characters.size() != length) {
+                characters.assign(length, "");
+                characters.front() = node->value();
+            }
+            for (const auto& character : characters) {
+                if (index >= expectedValues.size() || expectedValues[index++] != character) {
+                    return false;
+                }
+            }
+        }
+        return index == expectedValues.size();
+    };
+
+    auto walk = trial.walk();
+    if (!matches(walk)) {
+        for (const auto& target : retained) {
+            const auto& node = trial.spans()[target.start].nodeOf(target.length);
+            if (!node || node->reading() != target.reading ||
+                (!node->isOverridden() &&
+                 !node->selectOverrideUnigram(target.value, Grid::Node::OverrideType::kOverrideValueWithHighScore))) {
+                return NO;
+            }
+        }
+        walk = trial.walk();
+        if (!matches(walk)) {
+            return NO;
+        }
+    }
+
+    std::string rawText;
+    for (const auto& node : walk.nodes) {
+        const auto unigram = node->currentUnigram();
+        rawText += unigram.rawValue().empty() ? unigram.value() : unigram.rawValue();
+    }
+    if (rawText != expectedText && _languageModel->containsExcludedPhrase(rawText)) {
+        return NO;
+    }
+
+    if (!previewOnly) {
+        trial.setCursor(newCursor);
+        *_grid = std::move(trial);
+        _latestWalk = std::move(walk);
+    }
+    return YES;
 }
 
 - (BOOL)applyAICandidateOverrides:(NSArray<KeyHandlerCandidateOverride *> *)overrides
@@ -2950,11 +3235,38 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
 
 @end
 
+@implementation KeyHandlerAIReplacement
+@synthesize startIndex = _startIndex;
+@synthesize originalReadings = _originalReadings;
+@synthesize originalValues = _originalValues;
+@synthesize replacementReadings = _replacementReadings;
+@synthesize replacementValues = _replacementValues;
+
+- (instancetype)initWithStartIndex:(NSInteger)startIndex
+                  originalReadings:(NSArray<NSString *> *)originalReadings
+                    originalValues:(NSArray<NSString *> *)originalValues
+               replacementReadings:(NSArray<NSArray<NSString *> *> *)replacementReadings
+                 replacementValues:(NSArray<NSString *> *)replacementValues
+{
+    self = [super init];
+    if (self) {
+        _startIndex = startIndex;
+        _originalReadings = [originalReadings copy];
+        _originalValues = [originalValues copy];
+        _replacementReadings = [[NSArray alloc] initWithArray:replacementReadings copyItems:YES];
+        _replacementValues = [replacementValues copy];
+    }
+    return self;
+}
+
+@end
+
 @implementation KeyHandlerGridPositionSnapshot
 @synthesize gridIndex = _gridIndex;
 @synthesize reading = _reading;
 @synthesize currentValue = _currentValue;
 @synthesize isOverridden = _isOverridden;
+@synthesize isUserPhrase = _isUserPhrase;
 @synthesize nodeStartIndex = _nodeStartIndex;
 @synthesize nodeSpanningLength = _nodeSpanningLength;
 @synthesize nodeReading = _nodeReading;
@@ -2965,6 +3277,7 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
                           reading:(NSString *)reading
                      currentValue:(NSString *)currentValue
                      isOverridden:(BOOL)isOverridden
+                     isUserPhrase:(BOOL)isUserPhrase
                    nodeStartIndex:(NSInteger)nodeStartIndex
                nodeSpanningLength:(NSInteger)nodeSpanningLength
                       nodeReading:(NSString *)nodeReading
@@ -2977,6 +3290,7 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
         _reading = [reading copy];
         _currentValue = [currentValue copy];
         _isOverridden = isOverridden;
+        _isUserPhrase = isUserPhrase;
         _nodeStartIndex = nodeStartIndex;
         _nodeSpanningLength = nodeSpanningLength;
         _nodeReading = [nodeReading copy];

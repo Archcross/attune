@@ -59,6 +59,7 @@ extern InputMode InputModePlainBopomofo;
 @property (copy, nonatomic, readonly) NSString *reading;
 @property (copy, nonatomic, readonly) NSString *currentValue;
 @property (assign, nonatomic, readonly) BOOL isOverridden;
+@property (assign, nonatomic, readonly) BOOL isUserPhrase;
 @property (assign, nonatomic, readonly) NSInteger nodeStartIndex;
 @property (assign, nonatomic, readonly) NSInteger nodeSpanningLength;
 @property (copy, nonatomic, readonly) NSString *nodeReading;
@@ -74,6 +75,21 @@ extern InputMode InputModePlainBopomofo;
 - (instancetype)initWithGridIndex:(NSInteger)gridIndex
                           reading:(NSString *)reading
                             value:(NSString *)value;
+@end
+
+/// 一段依原始格線位置描述的替換。每組新讀音與文字對應一個詞庫節點。
+@interface KeyHandlerAIReplacement : NSObject
+@property (assign, nonatomic, readonly) NSInteger startIndex;
+@property (copy, nonatomic, readonly) NSArray<NSString *> *originalReadings;
+@property (copy, nonatomic, readonly) NSArray<NSString *> *originalValues;
+@property (copy, nonatomic, readonly) NSArray<NSArray<NSString *> *> *replacementReadings;
+@property (copy, nonatomic, readonly) NSArray<NSString *> *replacementValues;
+- (instancetype)initWithStartIndex:(NSInteger)startIndex
+                  originalReadings:(NSArray<NSString *> *)originalReadings
+                    originalValues:(NSArray<NSString *> *)originalValues
+               replacementReadings:(NSArray<NSArray<NSString *> *> *)replacementReadings
+                 replacementValues:(NSArray<NSString *> *)replacementValues
+    NS_SWIFT_NAME(init(startIndex:originalReadings:originalValues:replacementReadings:replacementValues:));
 @end
 
 @interface KeyHandler : NSObject
@@ -124,6 +140,17 @@ extern InputMode InputModePlainBopomofo;
 /// 透過既有選字節點覆寫機制套用已驗證的 AI 候選字校正，維持原游標且不寫入使用者學習紀錄。
 - (BOOL)applyAICandidateOverrides:(NSArray<KeyHandlerCandidateOverride *> *)overrides
           expectedComposingValues:(NSArray<NSString *> *)expectedValues;
+
+/// 查詢並正向驗證指定文字的候選讀音，優先採用原始讀音。
+- (NSArray<NSArray<NSString *> *> *)aiCandidateReadingsForValue:(NSString *)value
+                                         originalReadings:(NSArray<NSString *> *)originalReadings;
+
+/// 以目前的注音配置判斷是否能提供大千鍵位。
+- (nullable NSString *)aiStandardKeysForReading:(NSString *)reading;
+
+/// 先在獨立格線驗證整段組字。預覽時保留目前格線與游標。
+- (BOOL)applyAIReplacements:(NSArray<KeyHandlerAIReplacement *> *)replacements
+                previewOnly:(BOOL)previewOnly NS_SWIFT_NAME(applyAIReplacements(_:previewOnly:));
 
 @property (strong, nonatomic) InputMode inputMode;
 @property (weak, nonatomic) id<KeyHandlerDelegate> delegate;

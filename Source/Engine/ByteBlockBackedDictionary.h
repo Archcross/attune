@@ -24,6 +24,7 @@
 #ifndef SRC_ENGINE_BYTEBLOCKBACKEDDICTIONARY_H_
 #define SRC_ENGINE_BYTEBLOCKBACKEDDICTIONARY_H_
 
+#include <string>
 #include <string_view>
 #include <unordered_map>
 #include <vector>
@@ -92,6 +93,10 @@ class ByteBlockBackedDictionary {
   [[nodiscard]] bool hasKey(const std::string_view& key) const;
   [[nodiscard]] std::vector<std::string_view> getValues(
       const std::string_view& key) const;
+
+  // 使用者詞庫的反向查詢以詞條原文比對。
+  std::vector<std::string> keysForValue(std::string_view value) const;
+  bool containsValueIn(std::string_view text) const;
 
   const std::vector<Issue>& issues() const { return issues_; }
 

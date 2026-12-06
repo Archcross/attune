@@ -55,6 +55,14 @@ class UserPhrasesLM : public Formosa::Gramambular2::LanguageModel {
 
   std::vector<ByteBlockBackedDictionary::Issue> getParsingIssues() const;
 
+  std::vector<std::string> readingsForValue(std::string_view value) const {
+    return dictionary_.keysForValue(value);
+  }
+
+  bool containsPhraseIn(std::string_view text) const {
+    return dictionary_.containsValueIn(text);
+  }
+
   static constexpr double kUserUnigramScore = 0;
 
  protected:

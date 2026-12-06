@@ -34,6 +34,19 @@
 
 namespace Formosa::Gramambular2 {
 
+ReadingGrid ReadingGrid::copyWithFixedNodes() const {
+  ReadingGrid copy = *this;
+  for (auto& span : copy.spans_) {
+    for (size_t length = 1; length <= span.maxLength(); ++length) {
+      const auto& node = span.nodeOf(length);
+      if (node != nullptr) {
+        span.add(std::make_shared<Node>(*node));
+      }
+    }
+  }
+  return copy;
+}
+
 void ReadingGrid::clear() {
   cursor_ = 0;
   readings_.clear();

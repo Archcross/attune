@@ -43,7 +43,33 @@
 
 #include "ByteBlockBackedDictionary.h"
 
+#include <algorithm>
+#include <string>
+
 namespace McBopomofo {
+
+std::vector<std::string> ByteBlockBackedDictionary::keysForValue(
+    std::string_view value) const {
+  std::vector<std::string> keys;
+  for (const auto& [key, values] : dict_) {
+    if (std::find(values.begin(), values.end(), value) != values.end()) {
+      keys.emplace_back(key);
+    }
+  }
+  std::sort(keys.begin(), keys.end());
+  return keys;
+}
+
+bool ByteBlockBackedDictionary::containsValueIn(std::string_view text) const {
+  for (const auto& [key, values] : dict_) {
+    for (std::string_view value : values) {
+      if (!value.empty() && text.find(value) != std::string_view::npos) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
 
 namespace {
 

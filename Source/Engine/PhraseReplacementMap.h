@@ -49,6 +49,10 @@ class PhraseReplacementMap {
 
   std::string valueForKey(const std::string& key) const;
 
+  std::vector<std::string> sourceValuesFor(std::string_view value) const {
+    return dictionary_.keysForValue(value);
+  }
+
   std::vector<ByteBlockBackedDictionary::Issue> getParsingIssues() const;
 
  protected:
