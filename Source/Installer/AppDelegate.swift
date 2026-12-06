@@ -24,12 +24,12 @@
 import Cocoa
 import InputSourceHelper
 
-private let kTargetBin = "McBopomofo"
+private let kTargetBin = "Attune"
 private let kTargetType = "app"
-private let kTargetBundle = "McBopomofo.app"
+private let kTargetBundle = "Attune.app"
 private let kDestinationPartial = "~/Library/Input Methods/"
-private let kTargetPartialPath = "~/Library/Input Methods/McBopomofo.app"
-private let kTargetFullBinPartialPath = "~/Library/Input Methods/McBopomofo.app/Contents/MacOS/McBopomofo"
+private let kTargetPartialPath = "~/Library/Input Methods/Attune.app"
+private let kTargetFullBinPartialPath = "~/Library/Input Methods/Attune.app/Contents/MacOS/Attune"
 
 private let kTranslocationRemovalTickInterval: TimeInterval = 0.5
 private let kTranslocationRemovalDeadline: TimeInterval = 60.0

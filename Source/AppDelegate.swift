@@ -67,8 +67,12 @@ struct VersionUpdateApi {
     ) -> URLSessionTask? {
         guard let infoDict = Bundle.main.infoDictionary,
             let updateInfoURLString = infoDict[kUpdateInfoEndpointKey] as? String,
+            !updateInfoURLString.isEmpty,
             let updateInfoURL = URL(string: (updateInfoURLString + (forced ? "?manual=yes" : "")))
         else {
+            DispatchQueue.main.async {
+                forced ? callback(.success(.noNeedToUpdate)) : callback(.success(.ignored))
+            }
             return nil
         }
 

@@ -531,7 +531,7 @@ extension Preferences {
         let paths = NSSearchPathForDirectoriesInDomains(
             .applicationSupportDirectory, .userDomainMask, true)
         let appSupportPath = paths.first!
-        return (appSupportPath as NSString).appendingPathComponent("McBopomofo")
+        return (appSupportPath as NSString).appendingPathComponent("Attune")
     }
 }
 
@@ -642,7 +642,7 @@ extension Preferences {
 extension Preferences {
     static func createReport() -> String {
         var lines: [String] = []
-        lines.append("- McBopomofo Settings")
+        lines.append("- ArchCross Attune Settings")
         lines.append("  - Keyboard Layout: \(Preferences.keyboardLayout.name)")
         lines.append("  - Basis Keyboard Layout: \(Preferences.basisKeyboardLayout)")
         lines.append("  - Function Keyboard Layout: \(Preferences.functionKeyboardLayout)")
@@ -678,7 +678,7 @@ extension Preferences {
             "  - Phrase Replacement: \(Preferences.phraseReplacementEnabled ? "Enabled" : "Disabled")"
         )
         lines.append(
-            "  - Associated Phrases (McBopomofo): \(Preferences.associatedPhrasesEnabled ? "Enabled" : "Disabled")"
+            "  - Associated Phrases (ArchCross Attune): \(Preferences.associatedPhrasesEnabled ? "Enabled" : "Disabled")"
         )
         lines.append(
             "  - Associated Phrases (Plain Bopomofo): \(Preferences.enableUserPhrasesInPlainBopomofo ? "Enabled" : "Disabled")"
