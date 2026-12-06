@@ -397,11 +397,17 @@ final class HomophoneCorrectionCoordinator {
                 _ = apply(result)
             }
         case .suggestion:
-            guard engine.isReadingBufferEmpty, isUnchanged(request),
-                engine.applyAIReplacements(plan.replacements, previewOnly: true),
-                request.onSuggestion(plan.correctedText)
-            else { return }
-            suggestion = result
+            guard engine.isReadingBufferEmpty, isUnchanged(request) else { return }
+            var preview = result
+            if !engine.applyAIReplacements(plan.replacements, previewOnly: true) {
+                guard plan.hasInsertion, let spelling = HomophoneCorrectionValidator.spellingPlan(
+                    segment: request.segment, correctedText: text),
+                    engine.applyAIReplacements(spelling.replacements, previewOnly: true)
+                else { return }
+                preview = Result(request: request, plan: spelling)
+            }
+            guard request.onSuggestion(preview.plan.correctedText) else { return }
+            suggestion = preview
             Self.logger.info("correction suggestion shown")
         }
     }
@@ -432,10 +438,14 @@ final class HomophoneCorrectionCoordinator {
             return false
         }
         revision &+= 1
+        if plan.hasInsertion {
+            userSelectedIndices = Set(userSelectedIndices.map(plan.remap))
+            correctedUpToIndex = plan.remap(correctedUpToIndex)
+        }
         lastSnapshots = engine.gridPositionSnapshots()
         lastKnownReadings = lastSnapshots.map(\.reading)
         if request.fromIdle, let first = request.segment.positions.first?.gridIndex {
-            let end = first + request.segment.positions.count
+            let end = plan.remap(first + request.segment.positions.count)
             if first < end, end <= lastSnapshots.count {
                 lastIdleSignature = Signature(makePositions(from: Array(lastSnapshots[first..<end])))
             }

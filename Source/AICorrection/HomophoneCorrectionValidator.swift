@@ -164,6 +164,7 @@ struct HomophoneReplacement: Equatable, Sendable {
     let nodes: [Node]
 
     var endIndex: Int { startIndex + originalValues.count }
+    var addedPositions: Int { nodes.reduce(0) { $0 + $1.readings.count } - originalReadings.count }
 }
 
 struct HomophoneCorrectionPlan: Equatable, Sendable {
@@ -175,6 +176,12 @@ struct HomophoneCorrectionPlan: Equatable, Sendable {
     let tier: Tier
     let replacements: [HomophoneReplacement]
     let correctedText: String
+
+    var hasInsertion: Bool { replacements.contains { $0.addedPositions > 0 } }
+
+    func remap(_ index: Int) -> Int {
+        index + replacements.filter { $0.endIndex <= index }.reduce(0) { $0 + $1.addedPositions }
+    }
 }
 
 extension HomophoneCorrectionValidator {
@@ -291,6 +298,7 @@ extension HomophoneCorrectionValidator {
     }
 
     private static let meaningMarkers = Set("不沒無未非勿別莫甭否零一二三四五六七八九十百千萬億兩")
+    private static let maximumMissingHanCharacters = 2
     private static let oppositeCharacters: Set<Set<String>> = [
         ["買", "賣"], ["開", "關"], ["上", "下"], ["左", "右"], ["進", "退"],
         ["升", "降"], ["增", "減"], ["漲", "跌"], ["收", "付"], ["得", "失"],
@@ -440,13 +448,9 @@ extension HomophoneCorrectionValidator {
         return vertical <= 1 && abs(a.x - b.x) <= (vertical == 0 ? 4 : 3)
     }
 
-    static func plan(
-        segment: HomophoneSegment,
-        correctedText: String,
-        candidateReadings: (String, [String]) -> [[String]],
-        candidateValues: (String) -> Set<String>,
-        standardKeys: (String) -> String?
-    ) -> HomophoneCorrectionPlan? {
+    private static func tokenPair(
+        segment: HomophoneSegment, correctedText: String
+    ) -> (old: [Token], new: [Token])? {
         let positions = segment.positions
         let corrected = correctedText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !positions.isEmpty, positions.count <= maximumSegmentLength,
@@ -461,18 +465,149 @@ extension HomophoneCorrectionValidator {
             if punctuationPairs[value] != nil || triggerPunctuations.contains(value) { return .punctuation }
             return asciiLetter(value) != nil ? .english : .literal
         }.filter { $0.kind != .whitespace }
-        // 模型偶爾自行收尾或省略句讀。保留使用者原有的邊界，仍可檢查句中的等長更正。
-        if let last = old.last, last.kind == .punctuation,
-            old.count == new.count + 1, new.last?.kind != .punctuation
-        {
+        // 模型偶爾自行收尾或省略句讀。沿用使用者原有的句末邊界。
+        if let last = old.last, last.kind == .punctuation, new.last?.kind != .punctuation {
             new.append(last)
-        } else if old.last?.kind != .punctuation,
-            new.count == old.count + 1, new.last?.kind == .punctuation
-        {
+        } else if old.last?.kind != .punctuation, new.last?.kind == .punctuation {
             new.removeLast()
         }
-        guard let edits = alignedEdits(from: old, to: new), !edits.isEmpty,
-            edits.reduce(0, { $0 + $1.original.count }) <= 8
+        return (old, new)
+    }
+
+    static func plan(
+        segment: HomophoneSegment,
+        correctedText: String,
+        candidateReadings: (String, [String]) -> [[String]],
+        candidateValues: (String) -> Set<String>,
+        standardKeys: (String) -> String?
+    ) -> HomophoneCorrectionPlan? {
+        guard let (old, new) = tokenPair(segment: segment, correctedText: correctedText) else { return nil }
+        if old.count == new.count {
+            return replacementPlan(segment: segment, old: old, new: new, insertion: nil,
+                                   candidateReadings: candidateReadings, candidateValues: candidateValues,
+                                   standardKeys: standardKeys)
+        }
+        if let gap = uniqueMissingHanRange(from: old, to: new),
+            let insertion = missingHanReplacement(at: gap, old: old, new: new, positions: segment.positions,
+                                                  candidateReadings: candidateReadings, candidateValues: candidateValues)
+        {
+            var projected = new
+            projected.removeSubrange(gap)
+            if let plan = replacementPlan(segment: segment, old: old, new: projected, insertion: insertion,
+                                          candidateReadings: candidateReadings, candidateValues: candidateValues,
+                                          standardKeys: standardKeys) {
+                return plan
+            }
+        }
+        return spellingPlan(segment: segment, old: old, new: new)
+    }
+
+    /// 允許一處連續缺漏。先找最少更動的對齊，再驗證該位置，避免用詞庫猜測位置。
+    private static func uniqueMissingHanRange(from old: [Token], to new: [Token]) -> Range<Int>? {
+        let extraCount = new.count - old.count
+        guard (1...maximumMissingHanCharacters).contains(extraCount) else { return nil }
+        var best: Range<Int>?
+        var fewestChanges = Int.max
+        for start in 0...old.count {
+            let gap = start..<(start + extraCount)
+            guard new[gap].allSatisfy({ $0.kind == .han }) else { continue }
+            let aligned = new[..<gap.lowerBound] + new[gap.upperBound...]
+            let pairs = zip(old, aligned)
+            guard pairs.allSatisfy({ $0.kind == $1.kind }) else { continue }
+            let changes = pairs.filter { $0.text != $1.text }.count
+            if changes < fewestChanges {
+                best = gap
+                fewestChanges = changes
+            } else if changes == fewestChanges {
+                best = nil
+            }
+        }
+        return best
+    }
+
+    private static func missingHanReplacement(
+        at gap: Range<Int>, old: [Token], new: [Token], positions: [HomophonePosition],
+        candidateReadings: (String, [String]) -> [[String]], candidateValues: (String) -> Set<String>
+    ) -> HomophoneReplacement? {
+        guard gap.lowerBound > 0, gap.lowerBound < old.count else { return nil }
+        let left = old[gap.lowerBound - 1]
+        let right = old[gap.lowerBound]
+        let missing = new[gap].map(\.text)
+        guard left.kind == .han, right.kind == .han, !left.protected, !right.protected,
+            left.text == new[gap.lowerBound - 1].text, right.text == new[gap.upperBound].text,
+            left.positions.upperBound == right.positions.lowerBound,
+            missing.allSatisfy({ meaningMarkers.isDisjoint(with: $0) })
+        else { return nil }
+
+        let before = positions[left.positions.lowerBound]
+        let after = positions[right.positions.lowerBound]
+        let originalReadings = [before.reading, after.reading].joined(separator: "-")
+        guard !candidateValues(originalReadings).contains(left.text + right.text) else { return nil }
+
+        // 漏字與至少一側原字須組成詞庫中的詞，並保留該側原有讀音。
+        let insertedText = missing.joined()
+        var readingOptions: Set<[String]> = []
+        for (prefix, suffix) in [([before], [after]), ([before], []), ([], [after])] {
+            let leading = prefix.map(\.reading)
+            let trailing = suffix.map(\.reading)
+            let value = prefix.map(\.currentValue).joined() + insertedText + suffix.map(\.currentValue).joined()
+            for reading in candidateReadings(value, []) where
+                reading.count == leading.count + missing.count + trailing.count
+                    && reading.prefix(leading.count) == leading[...]
+                    && reading.suffix(trailing.count) == trailing[...]
+            {
+                let inserted = Array(reading.dropFirst(leading.count).prefix(missing.count))
+                if zip(inserted, missing).allSatisfy({ candidateValues($0).contains($1) }) {
+                    readingOptions.insert(inserted)
+                }
+            }
+        }
+        guard readingOptions.count == 1, let readings = readingOptions.first else { return nil }
+        let nodes = zip(readings, missing).map { HomophoneReplacement.Node(readings: [$0], value: $1) }
+        return HomophoneReplacement(startIndex: after.gridIndex, originalReadings: [], originalValues: [], nodes: nodes)
+    }
+
+    static func spellingPlan(segment: HomophoneSegment, correctedText: String) -> HomophoneCorrectionPlan? {
+        guard let (old, new) = tokenPair(segment: segment, correctedText: correctedText) else { return nil }
+        return spellingPlan(segment: segment, old: old, new: new)
+    }
+
+    /// 漏字無法安全採納時，只保留順序與鄰字仍可獨立對齊的英文拼字更正。
+    private static func spellingPlan(segment: HomophoneSegment, old: [Token], new: [Token]) -> HomophoneCorrectionPlan? {
+        guard new.count > old.count else { return nil }
+        let source = old.indices.filter { old[$0].kind != .han }
+        let target = new.indices.filter { new[$0].kind != .han }
+        guard source.count == target.count,
+            zip(source, target).allSatisfy({ old[$0].kind == new[$1].kind
+                && (old[$0].kind == .english || old[$0].text == new[$1].text) })
+        else { return nil }
+        let replacements = zip(source, target).compactMap { i, j -> HomophoneReplacement? in
+            let word = old[i]
+            guard word.kind == .english,
+                [-1, 1].contains(where: { offset in
+                    old.indices.contains(i + offset) && new.indices.contains(j + offset)
+                        && old[i + offset].text == new[j + offset].text
+                }),
+                let edits = alignedEdits(from: [word], to: [new[j]]), !edits.isEmpty,
+                let nodes = englishNodes(original: word.text, corrected: new[j].text)
+            else { return nil }
+            let original = segment.positions[word.positions]
+            return HomophoneReplacement(startIndex: original[original.startIndex].gridIndex,
+                                        originalReadings: original.map(\.reading),
+                                        originalValues: original.map(\.currentValue), nodes: nodes)
+        }
+        guard !replacements.isEmpty, replacements.count <= 8 else { return nil }
+        return makePlan(segment: segment, replacements: replacements, tier: .suggestion)
+    }
+
+    private static func replacementPlan(
+        segment: HomophoneSegment, old: [Token], new: [Token], insertion: HomophoneReplacement?,
+        candidateReadings: (String, [String]) -> [[String]], candidateValues: (String) -> Set<String>,
+        standardKeys: (String) -> String?
+    ) -> HomophoneCorrectionPlan? {
+        let positions = segment.positions
+        guard let edits = alignedEdits(from: old, to: new), insertion != nil || !edits.isEmpty,
+            edits.reduce(insertion?.addedPositions ?? 0, { $0 + $1.original.count }) <= 8
         else { return nil }
 
         func makeNodes(_ values: [String], readings: [String]) -> [HomophoneReplacement.Node]? {
@@ -539,7 +674,7 @@ extension HomophoneCorrectionValidator {
         }
 
         var replacements: [HomophoneReplacement] = []
-        var needsConsent = false
+        var needsConsent = insertion != nil
         var crossReadingIndices: [Int] = []
         for (editIndex, edit) in edits.enumerated() {
             var range = ranges[editIndex]
@@ -614,8 +749,25 @@ extension HomophoneCorrectionValidator {
                 }
             }
         }
-        return HomophoneCorrectionPlan(tier: needsConsent ? .suggestion : .automatic,
-                                       replacements: replacements, correctedText: revisedValues.joined())
+        if let insertion {
+            guard !replacements.contains(where: { ($0.startIndex..<$0.endIndex).contains(insertion.startIndex) })
+            else { return nil }
+            replacements.append(insertion)
+            replacements.sort { $0.startIndex < $1.startIndex }
+        }
+        return makePlan(segment: segment, replacements: replacements, tier: needsConsent ? .suggestion : .automatic)
+    }
+
+    private static func makePlan(
+        segment: HomophoneSegment, replacements: [HomophoneReplacement], tier: HomophoneCorrectionPlan.Tier
+    ) -> HomophoneCorrectionPlan {
+        let start = segment.positions[0].gridIndex
+        var values = segment.positions.map(\.currentValue)
+        for replacement in replacements.reversed() {
+            values.replaceSubrange((replacement.startIndex - start)..<(replacement.endIndex - start),
+                                   with: replacement.nodes.map(\.value))
+        }
+        return HomophoneCorrectionPlan(tier: tier, replacements: replacements, correctedText: values.joined())
     }
 
     private static func hasLexicalSupport(
