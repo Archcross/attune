@@ -292,6 +292,17 @@ class McBopomofoInputMethodController: IMKInputController {
             if InputModeStateManager.shared.effectiveEnglishMode {
                 return false
             }
+            if let textToCommit = ShiftEnterNewlineHandler.composingTextToCommit(
+                event: event,
+                state: state,
+                featureEnabled: Preferences.shiftEnterCommitAndNewlineEnabled,
+                isEnglishMode: false
+            ) {
+                keyHandler.clear()
+                handle(state: .Committing(poppedText: textToCommit), client: client)
+                handle(state: .Empty(), client: client)
+                return false
+            }
         }
 
         if event.type == .keyUp {
