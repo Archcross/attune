@@ -213,6 +213,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NonModalAlertWindowControlle
 
         enableBopomofoFontAnnotationSupportMenuItemIfRelevantFontsInstalled()
 
+        if Preferences.aiHomophoneCorrectionEnabled {
+            HomophoneCorrectionModelFactory.prewarmDefaultModelIfAvailable()
+        }
+
         checkForUpdate()
     }
 

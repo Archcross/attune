@@ -55,6 +55,7 @@ extension McBopomofoInputMethodController: @MainActor CandidateControllerDelegat
         switch state {
         case let state as InputState.ChoosingCandidate:
             let selectedCandidate = state.candidates[Int(index)]
+            let selectedCursorIndex = keyHandler.actualCandidateCursorIndex
             keyHandler.fixNode(
                 reading: selectedCandidate.reading, value: selectedCandidate.value,
                 originalCursorIndex: Int(state.originalCursorIndex),
@@ -66,6 +67,7 @@ extension McBopomofoInputMethodController: @MainActor CandidateControllerDelegat
 
             switch keyHandler.inputMode {
             case .plainBopomofo:
+                homophoneCorrectionCoordinator.reset()
                 keyHandler.clear()
                 let composingBuffer = inputting.composingBuffer
                 handle(state: .Committing(poppedText: composingBuffer), client: client)
@@ -80,6 +82,8 @@ extension McBopomofoInputMethodController: @MainActor CandidateControllerDelegat
                     handle(state: .Empty(), client: client)
                 }
             case .bopomofo:
+                homophoneCorrectionCoordinator.markUserSelected(
+                    atActualCursorIndex: selectedCursorIndex)
                 handle(state: inputting, client: client)
                 if Preferences.associatedPhrasesEnabled {
                     var textFrame = NSRect.zero

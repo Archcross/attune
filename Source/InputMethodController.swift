@@ -68,6 +68,10 @@ class McBopomofoInputMethodController: IMKInputController {
     var keyHandler: KeyHandler = KeyHandler()
     var state: InputState = InputState.Empty()
     private var shiftToggleDetector = ShiftModeToggleDetector()
+    private(set) lazy var homophoneCorrectionCoordinator = HomophoneCorrectionCoordinator(
+        model: HomophoneCorrectionModelFactory.makeDefaultModel(),
+        engine: KeyHandlerHomophoneEngine(keyHandler: keyHandler)
+    )
 
     // Share the stored issues, so a set of issues is shown as notification only once.
     static var latestUserFileIssues: [String] = []
@@ -200,6 +204,7 @@ class McBopomofoInputMethodController: IMKInputController {
 
         keyHandler.clear()
         keyHandler.syncWithPreferences()
+        homophoneCorrectionCoordinator.reset()
 
         (NSApp.delegate as? AppDelegate)?.checkForUpdate()
     }
@@ -208,6 +213,7 @@ class McBopomofoInputMethodController: IMKInputController {
         currentClient = nil
         shiftToggleDetector.reset()
         McBopomofoInputMethodController.modeTooltipController.hide()
+        homophoneCorrectionCoordinator.reset()
         keyHandler.clear()
         self.handle(state: .Deactivated(), client: client)
     }
@@ -223,6 +229,7 @@ class McBopomofoInputMethodController: IMKInputController {
         if keyHandler.inputMode != newInputMode {
             UserDefaults.standard.synchronize()
             // Remember to override the keyboard layout again -- treat this as an activate event.
+            homophoneCorrectionCoordinator.reset()
             keyHandler.clear()
             keyHandler.inputMode = newInputMode
             self.handle(state: .Empty(), client: client)
@@ -235,6 +242,7 @@ class McBopomofoInputMethodController: IMKInputController {
     // MARK: - IMKServerInput protocol methods
 
     override func commitComposition(_ client: Any!) {
+        homophoneCorrectionCoordinator.reset()
         keyHandler.handleForceCommit(stateCallback: { newState in
             self.handle(state: newState, client: client)
         })
@@ -270,6 +278,7 @@ class McBopomofoInputMethodController: IMKInputController {
             if Preferences.switchInputSourceUponCommandKeyPressEnabled,
                (event.keyCode == UInt16(kVK_Command) || event.keyCode == UInt16(kVK_RightCommand)),
                event.modifierFlags.contains(.command) {
+                homophoneCorrectionCoordinator.reset()
                 keyHandler.clear()
                 handle(state: InputState.SwitchingInputSource(sourceID: Preferences.switchInputSourceUponCommandKeyPressInputSourceID), client: client)
                 return false
@@ -298,6 +307,7 @@ class McBopomofoInputMethodController: IMKInputController {
                 featureEnabled: Preferences.shiftEnterCommitAndNewlineEnabled,
                 isEnglishMode: false
             ) {
+                homophoneCorrectionCoordinator.reset()
                 keyHandler.clear()
                 handle(state: .Committing(poppedText: textToCommit), client: client)
                 handle(state: .Empty(), client: client)
@@ -339,11 +349,33 @@ class McBopomofoInputMethodController: IMKInputController {
             (attributes?["IMKTextOrientation"] as? NSNumber)?.intValue == 0 || false
         let input = KeyHandlerInput(event: event, isVerticalMode: useVerticalMode)
 
+        let stateBefore = state
         let result = keyHandler.handle(input: input, state: state) { newState in
             self.handle(state: newState, client: client)
         } errorCallback: {
             if Preferences.beepUponInputError {
                 NSSound.beep()
+            }
+        }
+        if event.type == .keyDown {
+            if event.keyCode == UInt16(kVK_Tab),
+                stateBefore is InputState.Inputting,
+                state is InputState.Inputting
+            {
+                homophoneCorrectionCoordinator.markUserSelected(
+                    atActualCursorIndex: keyHandler.actualCandidateCursorIndex)
+            }
+            weak var weakClient = client as AnyObject?
+            homophoneCorrectionCoordinator.handleCompositionUpdated(
+                isInputtingState: state is InputState.Inputting
+            ) { [weak self] updatedState in
+                guard let self,
+                    self.currentClient as AnyObject? === weakClient,
+                    self.state is InputState.Inputting
+                else {
+                    return
+                }
+                self.handle(state: updatedState, client: weakClient)
             }
         }
         return result
@@ -390,6 +422,7 @@ class McBopomofoInputMethodController: IMKInputController {
                 ? NSLocalizedString("Chinese Conversion On", comment: "")
                 : NSLocalizedString("Chinese Conversion Off", comment: ""))
         if let currentClient = currentClient {
+            homophoneCorrectionCoordinator.reset()
             keyHandler.clear()
             self.handle(state: InputState.Empty(), client: currentClient)
         }
@@ -402,6 +435,7 @@ class McBopomofoInputMethodController: IMKInputController {
                 ? NSLocalizedString("Half-Width Punctuation On", comment: "")
                 : NSLocalizedString("Half-Width Punctuation Off", comment: ""))
         if let currentClient = currentClient {
+            homophoneCorrectionCoordinator.reset()
             keyHandler.clear()
             self.handle(state: InputState.Empty(), client: currentClient)
         }
@@ -499,19 +533,24 @@ extension McBopomofoInputMethodController {
 
         switch newState {
         case let newState as InputState.Deactivated:
+            homophoneCorrectionCoordinator.reset()
             handle(state: newState, previous: previous, client: client)
             state = .Empty()
         case let newState as InputState.SwitchingInputSource:
+            homophoneCorrectionCoordinator.reset()
             handle(state: newState, previous: previous, client: client)
             state = .Empty()
             if !InputSourceHelper.selectInputSource(withID: newState.sourceID) {
                 NSLog("Unable to switch to input source: %@", newState.sourceID)
             }
         case let newState as InputState.Empty:
+            homophoneCorrectionCoordinator.reset()
             handle(state: newState, previous: previous, client: client)
         case let newState as InputState.EmptyIgnoringPreviousState:
+            homophoneCorrectionCoordinator.reset()
             handle(state: newState, previous: previous, client: client)
         case let newState as InputState.Committing:
+            homophoneCorrectionCoordinator.reset()
             handle(state: newState, previous: previous, client: client)
         case let newState as InputState.Inputting:
             handle(state: newState, previous: previous, client: client)

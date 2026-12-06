@@ -85,6 +85,10 @@
 		A10000022F00000100000001 /* ShiftModeToggleDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000022F00000100000002 /* ShiftModeToggleDetector.swift */; };
 		A10000022F00000100000003 /* InputModeStateManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000022F00000100000004 /* InputModeStateManager.swift */; };
 		A10000032F00000100000001 /* ShiftEnterNewlineHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000032F00000100000002 /* ShiftEnterNewlineHandler.swift */; };
+		A10000042F00000100000001 /* HomophoneCorrectionModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000042F00000100000002 /* HomophoneCorrectionModel.swift */; };
+		A10000042F00000100000003 /* HomophoneCorrectionValidator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000042F00000100000004 /* HomophoneCorrectionValidator.swift */; };
+		A10000042F00000100000005 /* HomophoneCorrectionCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000042F00000100000006 /* HomophoneCorrectionCoordinator.swift */; };
+		A10000042F00000100000008 /* FoundationModels.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A10000042F00000100000009 /* FoundationModels.framework */; settings = {ATTRIBUTES = (Weak, ); }; };
 		D485D3B92796A8A000657FF3 /* PreferencesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D485D3B82796A8A000657FF3 /* PreferencesTests.swift */; };
 		D485D3C02796CE3200657FF3 /* VersionUpdateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D485D3BF2796CE3200657FF3 /* VersionUpdateTests.swift */; };
 		D48F853E2EACDB6C00C2FDAB /* RomanNumbers in Frameworks */ = {isa = PBXBuildFile; productRef = D48F853D2EACDB6C00C2FDAB /* RomanNumbers */; };
@@ -242,6 +246,10 @@
 		A10000022F00000100000002 /* ShiftModeToggleDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShiftModeToggleDetector.swift; sourceTree = "<group>"; };
 		A10000022F00000100000004 /* InputModeStateManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InputModeStateManager.swift; sourceTree = "<group>"; };
 		A10000032F00000100000002 /* ShiftEnterNewlineHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShiftEnterNewlineHandler.swift; sourceTree = "<group>"; };
+		A10000042F00000100000002 /* HomophoneCorrectionModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomophoneCorrectionModel.swift; sourceTree = "<group>"; };
+		A10000042F00000100000004 /* HomophoneCorrectionValidator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomophoneCorrectionValidator.swift; sourceTree = "<group>"; };
+		A10000042F00000100000006 /* HomophoneCorrectionCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomophoneCorrectionCoordinator.swift; sourceTree = "<group>"; };
+		A10000042F00000100000009 /* FoundationModels.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = FoundationModels.framework; path = System/Library/Frameworks/FoundationModels.framework; sourceTree = SDKROOT; };
 		D485D3B82796A8A000657FF3 /* PreferencesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferencesTests.swift; sourceTree = "<group>"; };
 		D485D3BF2796CE3200657FF3 /* VersionUpdateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VersionUpdateTests.swift; sourceTree = "<group>"; };
 		D48F853C2EACCDE900C2FDAB /* RomanNumbers */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = RomanNumbers; path = Packages/RomanNumbers; sourceTree = "<group>"; };
@@ -291,6 +299,7 @@
 				D4C9CAB127AAC9690058DFEA /* NSStringUtils in Frameworks */,
 				D427F7AE27907B8A004A2160 /* NotifierUI in Frameworks */,
 				D41B626C2B86EAE900583148 /* BopomofoBraille in Frameworks */,
+				A10000042F00000100000008 /* FoundationModels.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -336,6 +345,7 @@
 		6A0D4EC215FC0D3C00ABF4B3 /* Source */ = {
 			isa = PBXGroup;
 			children = (
+				A10000042F00000100000007 /* AICorrection */,
 				D402D6693002779000CF3746 /* PreferencesUI */,
 				6A38BBDD15FC115800A8A51F /* Data */,
 				6A0D4F1215FC0EB100ABF4B3 /* Engine */,
@@ -503,6 +513,16 @@
 			path = PreferencesUI;
 			sourceTree = "<group>";
 		};
+		A10000042F00000100000007 /* AICorrection */ = {
+			isa = PBXGroup;
+			children = (
+				A10000042F00000100000002 /* HomophoneCorrectionModel.swift */,
+				A10000042F00000100000004 /* HomophoneCorrectionValidator.swift */,
+				A10000042F00000100000006 /* HomophoneCorrectionCoordinator.swift */,
+			);
+			path = AICorrection;
+			sourceTree = "<group>";
+		};
 		D427F766278C9CBD004A2160 /* Packages */ = {
 			isa = PBXGroup;
 			children = (
@@ -525,6 +545,7 @@
 		D47D73C127A7200500255A50 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				A10000042F00000100000009 /* FoundationModels.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -764,6 +785,9 @@
 				A10000022F00000100000001 /* ShiftModeToggleDetector.swift in Sources */,
 				A10000022F00000100000003 /* InputModeStateManager.swift in Sources */,
 				A10000032F00000100000001 /* ShiftEnterNewlineHandler.swift in Sources */,
+				A10000042F00000100000001 /* HomophoneCorrectionModel.swift in Sources */,
+				A10000042F00000100000003 /* HomophoneCorrectionValidator.swift in Sources */,
+				A10000042F00000100000005 /* HomophoneCorrectionCoordinator.swift in Sources */,
 				D44FB74527915565003C80A6 /* Preferences.swift in Sources */,
 				6A660A702EAF371000D53D7B /* ByteBlockBackedDictionary.cpp in Sources */,
 				6A833E522F0A0FB30086AD0C /* VariantAnnotator.cpp in Sources */,

@@ -288,14 +288,17 @@ final class PreferencesViewModel: NSObject, ObservableObject {
     var aiHomophoneCorrectionEnabled: Bool {
         get { Preferences.aiHomophoneCorrectionEnabled }
         set {
+            let previousValue = Preferences.aiHomophoneCorrectionEnabled
             objectWillChange.send()
             Preferences.aiHomophoneCorrectionEnabled = newValue
+            if !previousValue && newValue {
+                HomophoneCorrectionModelFactory.prewarmDefaultModelIfAvailable()
+            }
         }
     }
 
     @Published private(set) var isAIHomophoneCorrectionAvailable: Bool = false
-    @Published private(set) var aiHomophoneCorrectionStatusMessage: String = NSLocalizedString(
-        "Unavailable: The on-device model is currently unavailable.", comment: "")
+    @Published private(set) var aiHomophoneCorrectionStatusMessage: String = ""
 
     @Published private(set) var latestSystemReport = ""
 
@@ -336,9 +339,9 @@ final class PreferencesViewModel: NSObject, ObservableObject {
     }
 
     func refreshAIHomophoneCorrectionAvailability() {
-        isAIHomophoneCorrectionAvailable = false
-        aiHomophoneCorrectionStatusMessage = NSLocalizedString(
-            "Unavailable: The on-device model is currently unavailable.", comment: "")
+        let availability = HomophoneCorrectionModelFactory.currentAvailability()
+        isAIHomophoneCorrectionAvailable = (availability == .available)
+        aiHomophoneCorrectionStatusMessage = availability.statusMessage
     }
 
     func chooseUserPhraseFolder() {
