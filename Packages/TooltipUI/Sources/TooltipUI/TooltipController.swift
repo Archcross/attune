@@ -28,6 +28,7 @@ public class TooltipController: NSWindowController {
     private let backgroundColor = NSColor(
         calibratedHue: 0.16, saturation: 0.22, brightness: 0.97, alpha: 1.0)
     private var messageTextField: NSTextField
+    private var autoHideTimer: Timer?
     private var tooltip: String = "" {
         didSet {
             messageTextField.stringValue = tooltip
@@ -68,14 +69,35 @@ public class TooltipController: NSWindowController {
     ///   - point: The origin of the window.
     @objc(showTooltip:atPoint:)
     public func show(tooltip: String, at point: NSPoint) {
+        autoHideTimer?.invalidate()
+        autoHideTimer = nil
         self.tooltip = tooltip
         window?.orderFront(nil)
         set(windowLocation: point)
     }
 
+    /// Present the tooltip window with a given text at a location and auto-hide it after a delay.
+    ///
+    /// - Parameters:
+    ///   - tooltip: The text to display.
+    ///   - point: The origin of the window.
+    ///   - duration: Seconds before automatically hiding the tooltip.
+    @objc(showTooltip:atPoint:autoHideAfter:)
+    public func show(tooltip: String, at point: NSPoint, autoHideAfter duration: TimeInterval) {
+        show(tooltip: tooltip, at: point)
+        guard duration > 0 else {
+            return
+        }
+        autoHideTimer = Timer.scheduledTimer(withTimeInterval: duration, repeats: false) { [weak self] _ in
+            self?.hide()
+        }
+    }
+
     /// Hide the tooltip window.
     @objc
     public func hide() {
+        autoHideTimer?.invalidate()
+        autoHideTimer = nil
         window?.orderOut(nil)
     }
 
