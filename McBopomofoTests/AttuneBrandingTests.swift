@@ -128,4 +128,24 @@ final class AttuneBrandingTests {
         #expect(report.contains("ArchCross Attune"))
         #expect(!report.contains("McBopomofo"))
     }
+
+    @Test("Test version and ArchCross copyright metadata")
+    func testVersionAndArchCrossCopyrightMetadata() {
+        let info = Bundle.main.infoDictionary
+        #expect(info?["CFBundleShortVersionString"] as? String == "0.1 beta")
+        #expect(info?["CFBundleVersion"] as? String == "1")
+
+        let copyright = info?["NSHumanReadableCopyright"] as? String ?? ""
+        #expect(copyright.contains("ArchCross"))
+        #expect(!copyright.contains("Mengjuei"))
+        #expect(!copyright.contains("McBopomofo"))
+
+        if let localizedCopyright =
+            Bundle.main.localizedInfoDictionary?["NSHumanReadableCopyright"] as? String
+        {
+            #expect(localizedCopyright.contains("ArchCross"))
+            #expect(!localizedCopyright.contains("Mengjuei"))
+            #expect(!localizedCopyright.contains("McBopomofo"))
+        }
+    }
 }

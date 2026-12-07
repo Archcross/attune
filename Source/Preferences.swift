@@ -60,6 +60,7 @@ private let kShiftEnterEnabledKey = "ShiftEnterEnabled"
 private let kShiftEnterCommitAndNewlineEnabledKey = "ShiftEnterCommitAndNewlineEnabled"
 private let kShiftKeyToggleChineseEnglishEnabledKey = "ShiftKeyToggleChineseEnglishEnabled"
 private let kAIHomophoneCorrectionEnabledKey = "AIHomophoneCorrectionEnabled"
+private let kAIProtectedTermsKey = "AIProtectedTerms"
 private let kRepeatedPunctuationToSelectCandidateEnabledKey =
     "RepeatedPunctuationToSelectCandidateEnabled"
 private let kUseCustomUserPhraseLocation = "UseCustomUserPhraseLocation"
@@ -249,6 +250,7 @@ class Preferences: NSObject {
             kShiftEnterCommitAndNewlineEnabledKey,
             kShiftKeyToggleChineseEnglishEnabledKey,
             kAIHomophoneCorrectionEnabledKey,
+            kAIProtectedTermsKey,
             kRepeatedPunctuationToSelectCandidateEnabledKey,
             kUseCustomUserPhraseLocation,
             kCustomUserPhraseLocation,
@@ -285,6 +287,7 @@ class Preferences: NSObject {
         Preferences.shiftKeyToggleChineseEnglishEnabled =
             Preferences.shiftKeyToggleChineseEnglishEnabled
         Preferences.aiHomophoneCorrectionEnabled = Preferences.aiHomophoneCorrectionEnabled
+        Preferences.aiProtectedTerms = Preferences.aiProtectedTerms
         Preferences.repeatedPunctuationToSelectCandidateEnabled =
             Preferences.repeatedPunctuationToSelectCandidateEnabled
         Preferences.addPhraseHookEnabled = Preferences.addPhraseHookEnabled
@@ -493,6 +496,26 @@ extension Preferences {
 
     @UserDefault(key: kAIHomophoneCorrectionEnabledKey, defaultValue: false)
     @objc static var aiHomophoneCorrectionEnabled: Bool
+
+    @UserDefault(key: kAIProtectedTermsKey, defaultValue: [])
+    static var aiProtectedTerms: [String]
+
+    /// 以逗號、頓號、分號或換行拆分專有名詞白名單，去除前後空白並維持原順序去重。
+    static func parseAIProtectedTerms(from raw: String) -> [String] {
+        let separators = CharacterSet(charactersIn: ",，、;；\r\n")
+        var seen: Set<String> = []
+        var result: [String] = []
+        for component in raw.components(separatedBy: separators) {
+            let trimmed = component.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmed.isEmpty, seen.insert(trimmed).inserted else { continue }
+            result.append(trimmed)
+        }
+        return result
+    }
+
+    static func formatAIProtectedTerms(_ terms: [String]) -> String {
+        terms.joined(separator: "、")
+    }
 }
 
 @objc enum ControlEnterOutput: Int {
@@ -728,6 +751,9 @@ extension Preferences {
         )
         lines.append(
             "  - AI Homophone Correction: \(Preferences.aiHomophoneCorrectionEnabled ? "Enabled" : "Disabled")"
+        )
+        lines.append(
+            "  - AI Protected Terms Count: \(Preferences.aiProtectedTerms.count)"
         )
         return lines.joined(separator: "\n")
     }

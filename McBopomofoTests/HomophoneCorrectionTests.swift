@@ -1491,4 +1491,604 @@ final class HomophoneCorrectionTests {
         #expect(callbackState?.composingBuffer == expectedCorrectedSegment + "，")
         #expect(handler.gridPositionSnapshots().map(\.currentValue).joined() == expectedCorrectedSegment + "，")
     }
+
+    // MARK: - 放寬近音、部分保留、混打提示、動態逾時與建議留存測試
+
+    @Test("放寬注音近音判斷允許同聲調單一聲母或介音漏打與誤增")
+    func testNearReadingsAllowsSingleSymbolInsertionOrDeletion() {
+        #expect(HomophoneCorrectionValidator.areNearReadings("ㄐㄧˋ", "ㄐㄧㄡˋ", standardKeys: { _ in nil }))
+        #expect(HomophoneCorrectionValidator.areNearReadings("ㄨㄣˋ", "ㄏㄨㄣˋ", standardKeys: { _ in nil }))
+        #expect(HomophoneCorrectionValidator.areNearReadings("ㄅㄢ", "ㄅㄧㄢ", standardKeys: { _ in nil }))
+        #expect(HomophoneCorrectionValidator.areNearReadings("ㄐㄧˋ", "ㄐㄧˇ", standardKeys: { _ in nil }))
+        #expect(!HomophoneCorrectionValidator.areNearReadings("ㄣˊ", "ㄥˋ", standardKeys: { _ in nil }))
+        #expect(!HomophoneCorrectionValidator.areNearReadings("ㄇㄣˊ", "ㄕㄨ", standardKeys: { _ in nil }))
+        #expect(!HomophoneCorrectionValidator.areNearReadings("ㄐㄧˋ", "ㄐㄧㄡˇ", standardKeys: { _ in nil }))
+    }
+
+    @Test("同音多字詞即使原詞也在詞庫內仍可自動校正，跨讀音維持原保護")
+    @MainActor
+    func testSameReadingMultiCharPhraseAutoCorrectsEvenIfOriginalInDictionary() {
+        let input = makePositions([
+            ("ㄓㄥˋ", "正", false), ("ㄑㄩㄝˋ", "確", false), ("ㄉㄜ˙", "的", false),
+            ("ㄅㄧㄢˋ", "便", false), ("ㄕˋ", "是", false),
+        ])
+        let dictionary: [String: Set<String>] = [
+            "ㄅㄧㄢˋ": ["便", "辨"],
+            "ㄕˋ": ["是", "識"],
+            "ㄅㄧㄢˋ-ㄕˋ": ["便是", "辨識"],
+        ]
+        let plan = makePlan(input, corrected: "正確的辨識", dictionary: dictionary)
+        #expect(plan?.tier == .automatic)
+        #expect(plan?.correctedText == "正確的辨識")
+
+        let crossInput = makePositions([("ㄎㄞ", "開", false), ("ㄇㄣˊ", "門", false)])
+        let crossDict: [String: Set<String>] = [
+            "ㄎㄞ-ㄇㄣˊ": ["開門"],
+            "ㄎㄞ-ㄕㄨ": ["開書"],
+            "ㄕㄨ": ["書"],
+        ]
+        #expect(makePlan(crossInput, corrected: "開書", dictionary: crossDict) == nil)
+    }
+
+    @Test("單句內個別未獲支持修改不連坐丟棄其餘合法修正")
+    @MainActor
+    func testPartialValidEditsSurviveSingleInvalidEdit() {
+        let input = makePositions([
+            ("ㄎㄞ", "開", false), ("ㄇㄣˊ", "門", false),
+            ("ㄕㄡˇ", "手", false), ("ㄨˋ", "物", false),
+        ])
+        let dictionary: [String: Set<String>] = [
+            "ㄎㄞ-ㄇㄣˊ": ["開門"],
+            "ㄎㄞ-ㄕㄨ": ["開書"],
+            "ㄕㄨ": ["書"],
+            "ㄨˋ": ["物", "誤"],
+            "ㄕㄡˇ-ㄨˋ": ["手誤"],
+        ]
+        let plan = makePlan(input, corrected: "開書手誤", dictionary: dictionary)
+        #expect(plan?.tier == .automatic)
+        #expect(plan?.correctedText == "開門手誤")
+    }
+
+    @Test("中英混打請求會同時附上中文注音與英文拼寫提示")
+    func testBuildPromptIncludesBothBopomofoAndEnglishHintsForMixedInput() {
+        #if canImport(FoundationModels)
+            if #available(macOS 26.0, *) {
+                let request = HomophoneCorrectionRequest(
+                    text: "檢查Shfit鍵",
+                    readings: ["ㄐㄧㄢˇ", "ㄔㄚˊ", "_letter_S", "_letter_H", "_letter_F", "_letter_I", "_letter_T", "ㄐㄧㄢˋ"],
+                    editableEnglishWords: ["Shfit"])
+                let prompt = AppleFoundationHomophoneModel.buildPrompt(
+                    for: request, spellingHints: ["Shfit → Shift"])
+                #expect(prompt.contains("注音：ㄐㄧㄢˇ ㄔㄚˊ ｜ ｜ ｜ ｜ ｜ ㄐㄧㄢˋ"))
+                #expect(prompt.contains("英文拼寫提示：Shfit → Shift"))
+            }
+        #endif
+    }
+
+    @Test("依句段字數動態放寬推論逾時")
+    func testDynamicTimeoutBySegmentLength() {
+        #expect(HomophoneCorrectionCoordinator.timeoutNanoseconds(forCharacterCount: 4) == 1_200_000_000)
+        #expect(HomophoneCorrectionCoordinator.timeoutNanoseconds(forCharacterCount: 8) == 1_200_000_000)
+        #expect(HomophoneCorrectionCoordinator.timeoutNanoseconds(forCharacterCount: 9) == 1_800_000_000)
+        #expect(HomophoneCorrectionCoordinator.timeoutNanoseconds(forCharacterCount: 16) == 1_800_000_000)
+        #expect(HomophoneCorrectionCoordinator.timeoutNanoseconds(forCharacterCount: 17) == 2_500_000_000)
+        #expect(HomophoneCorrectionCoordinator.timeoutNanoseconds(forCharacterCount: 40) == 2_500_000_000)
+    }
+
+    @Test("建議條於句段後方輕微續打內保持留存且仍可套用，超過上限或回頭改動則關閉")
+    @MainActor
+    func testSuggestionSurvivesLightTrailingTypingAndStillApplies() async {
+        let engine = MockHomophoneEngine()
+        engine.dictionary = ["ㄕㄨ": ["書"], "ㄎㄞ-ㄕㄨ": ["開書"]]
+        let model = MockHomophoneModel { _ in "開書，" }
+        var dismissals = 0
+        var suggestionEvents: [String] = []
+        var applied: String?
+        let coordinator = HomophoneCorrectionCoordinator(
+            model: model, engine: engine, isEnabledProvider: { true },
+            onSuggestionDismissed: { dismissals += 1 })
+
+        engine.append(reading: "ㄎㄞ", value: "開")
+        engine.append(reading: "ㄇㄣˊ", value: "門")
+        coordinator.handleCompositionUpdated(isInputtingState: true) { _ in }
+        engine.append(reading: "_punctuation", value: "，")
+        coordinator.handleCompositionUpdated(
+            isInputtingState: true,
+            onSuggestion: { suggestionEvents.append($0); return true }
+        ) { applied = $0.composingBuffer }
+        try? await Task.sleep(nanoseconds: 40_000_000)
+        #expect(suggestionEvents == ["開書，"])
+        #expect(dismissals == 0)
+
+        // 開始拼下一個字但尚未上字：建議條保留
+        engine.isReadingBufferEmpty = false
+        coordinator.handleCompositionUpdated(
+            isInputtingState: true,
+            onSuggestion: { suggestionEvents.append($0); return true }
+        ) { applied = $0.composingBuffer }
+        #expect(dismissals == 0)
+
+        // 後方新增 2 字：建議條保留並刷新位置，仍可成功採納並保留後方文字
+        engine.isReadingBufferEmpty = true
+        engine.append(reading: "ㄚ", value: "阿")
+        coordinator.handleCompositionUpdated(
+            isInputtingState: true,
+            onSuggestion: { suggestionEvents.append($0); return true }
+        ) { applied = $0.composingBuffer }
+        engine.append(reading: "ㄅㄚ", value: "吧")
+        coordinator.handleCompositionUpdated(
+            isInputtingState: true,
+            onSuggestion: { suggestionEvents.append($0); return true }
+        ) { applied = $0.composingBuffer }
+        #expect(dismissals == 0)
+        #expect(suggestionEvents.count == 3)
+        #expect(coordinator.handleSuggestionKey(.accept))
+        #expect(applied == "開書，阿吧")
+        #expect(engine.snapshots.map(\.currentValue).joined() == "開書，阿吧")
+
+        // 第二輪：後方續打超過 6 字時應自動關閉建議
+        let engine2 = MockHomophoneEngine()
+        engine2.dictionary = ["ㄕㄨ": ["書"], "ㄎㄞ-ㄕㄨ": ["開書"]]
+        var dismissals2 = 0
+        var displayed2 = false
+        let coordinator2 = HomophoneCorrectionCoordinator(
+            model: MockHomophoneModel { _ in "開書，" }, engine: engine2, isEnabledProvider: { true },
+            onSuggestionDismissed: { dismissals2 += 1 })
+        engine2.append(reading: "ㄎㄞ", value: "開")
+        engine2.append(reading: "ㄇㄣˊ", value: "門")
+        coordinator2.handleCompositionUpdated(isInputtingState: true) { _ in }
+        engine2.append(reading: "_punctuation", value: "，")
+        coordinator2.handleCompositionUpdated(
+            isInputtingState: true, onSuggestion: { _ in displayed2 = true; return true }
+        ) { _ in }
+        try? await Task.sleep(nanoseconds: 40_000_000)
+        #expect(displayed2)
+        for _ in 0..<7 {
+            engine2.append(reading: "ㄚ", value: "阿")
+            coordinator2.handleCompositionUpdated(isInputtingState: true) { _ in }
+        }
+        #expect(dismissals2 == 1)
+        #expect(!coordinator2.handleSuggestionKey(.accept))
+    }
+
+    // MARK: - 台灣近音補強、AI 專名白名單、前文語境與模式 C 手動校對測試
+
+    @Test("台灣常見近音規則涵蓋 ㄛㄡ、ㄝㄟ 與 ㄧㄩ")
+    func testExpandedTaiwanFuzzyPairsAreNearReadings() {
+        #expect(HomophoneCorrectionValidator.areNearReadings("ㄇㄛˋ", "ㄇㄡˋ", standardKeys: { _ in nil }))
+        #expect(HomophoneCorrectionValidator.areNearReadings("ㄌㄧㄝˋ", "ㄌㄧㄟˋ", standardKeys: { _ in nil }))
+        #expect(HomophoneCorrectionValidator.areNearReadings("ㄐㄧˋ", "ㄐㄩˋ", standardKeys: { _ in nil }))
+    }
+
+    @Test("AI 專名白名單可硬性禁止替換與詞內插字，同時保留同句其他修正")
+    @MainActor
+    func testProtectedTermsPreventReplacementAndInsertion() {
+        let positions = makePositions([
+            ("ㄐㄧㄢˋ", "健", false), ("ㄩˇ", "宇", false),
+            ("ㄨㄣˊ", "文", false), ("ㄐㄧㄢˋ", "見", false),
+        ])
+        let engine = MockHomophoneEngine()
+        engine.dictionary = [
+            "ㄐㄧㄢˋ": ["健", "建", "件", "見"],
+            "ㄩˇ": ["宇"],
+            "ㄐㄧㄢˋ-ㄩˇ": ["健宇", "建宇"],
+            "ㄨㄣˊ": ["文"],
+            "ㄨㄣˊ-ㄐㄧㄢˋ": ["文件"],
+        ]
+        let plan = HomophoneCorrectionValidator.plan(
+            segment: HomophoneSegment(positions: positions),
+            correctedText: "建宇文件",
+            protectedTerms: ["健宇"],
+            candidateReadings: engine.candidateReadings,
+            candidateValues: engine.validCandidateValues,
+            standardKeys: { _ in nil })
+        #expect(plan?.tier == .automatic)
+        #expect(plan?.correctedText == "健宇文件")
+
+        let gapPositions = makePositions([("ㄓ", "知", false), ("ㄧㄣ", "音", false)])
+        let gapEngine = MockHomophoneEngine()
+        gapEngine.dictionary = ["ㄇㄧㄥˊ": ["名"], "ㄓ-ㄇㄧㄥˊ": ["知名"], "ㄇㄧㄥˊ-ㄧㄣ": ["名音"]]
+        let blockedGap = HomophoneCorrectionValidator.plan(
+            segment: HomophoneSegment(positions: gapPositions),
+            correctedText: "知名音",
+            protectedTerms: ["知音"],
+            candidateReadings: gapEngine.candidateReadings,
+            candidateValues: gapEngine.validCandidateValues,
+            standardKeys: { _ in nil })
+        #expect(blockedGap == nil)
+    }
+
+    @Test("Prompt 會帶入前文參考與僅命中的白名詞，且能剝除模型重複的前文")
+    func testBuildPromptIncludesPrecedingContextAndMatchedProtectedTerms() {
+        #if canImport(FoundationModels)
+            if #available(macOS 26.0, *) {
+                let request = HomophoneCorrectionRequest(
+                    text: "知音很聰明",
+                    readings: ["ㄓ", "ㄧㄣ", "ㄏㄣˇ", "ㄘㄨㄥ", "ㄇㄧㄥˊ"],
+                    precedingContext: "昨天開會討論，",
+                    protectedTerms: ["知音", "王小明"])
+                let prompt = AppleFoundationHomophoneModel.buildPrompt(
+                    for: request, spellingHints: [])
+                #expect(prompt.contains("前文參考（僅供語意理解，勿重複輸出）：昨天開會討論，"))
+                #expect(prompt.contains("保留專名（不得改寫）：知音"))
+                #expect(!prompt.contains("王小明"))
+                #expect(
+                    AppleFoundationHomophoneModel.normalizeResponse(
+                        "昨天開會討論，知音很聰明", precedingContext: "昨天開會討論，")
+                        == "知音很聰明")
+                #expect(
+                    AppleFoundationHomophoneModel.normalizeResponse(
+                        "昨天開會討論，", precedingContext: "昨天開會討論，")
+                        == "昨天開會討論，")
+            }
+        #endif
+    }
+
+    @Test("模式 C 可跨標點擷取完整組字區，且能擷取有限長度的前文脈絡")
+    func testExtractManualSegmentCrossesPunctuationAndExtractsPrecedingContext() throws {
+        let positions = makePositions([
+            ("ㄐㄧㄣ", "今", false), ("ㄊㄧㄢ", "天", false),
+            ("_punctuation", "，", false),
+            ("ㄇㄧㄥˊ", "明", false), ("ㄊㄧㄢ", "天", false),
+        ])
+        let trailing = try #require(
+            HomophoneCorrectionValidator.extractTrailingSegment(
+                positions: positions, alreadyCorrectedUpTo: 3, minimumLength: 2))
+        #expect(trailing.text == "明天")
+
+        let manual = try #require(
+            HomophoneCorrectionValidator.extractManualSegment(positions: positions))
+        #expect(manual.text == "今天，明天")
+
+        #expect(
+            HomophoneCorrectionValidator.extractPrecedingContext(
+                positions: positions, before: 3, maxLength: 2) == "天，")
+        #expect(
+            HomophoneCorrectionValidator.extractPrecedingContext(
+                positions: positions, before: 0, maxLength: 24) == "")
+    }
+
+    @Test("模式 C 手動觸發可跨標點校對整段組字區並精確回報結果狀態")
+    @MainActor
+    func testManualCorrectionTriggersFullBufferAndReportsOutcomes() async {
+        // 1. 跨標點自動修正前後兩段，同時驗證自動模式仍會帶入前文參考
+        let engine = MockHomophoneEngine()
+        engine.dictionary = [
+            "ㄨㄣˊ": ["文"], "ㄐㄧㄢˋ": ["見", "件"], "ㄨㄣˊ-ㄐㄧㄢˋ": ["文件"],
+            "ㄐㄧㄣ": ["今"], "ㄊㄧㄢ": ["天"],
+        ]
+        var capturedRequests: [HomophoneCorrectionRequest] = []
+        let model = MockHomophoneModel { request in
+            capturedRequests.append(request)
+            return request.text.replacingOccurrences(of: "文見", with: "文件")
+        }
+        var outcomes: [HomophoneCorrectionCoordinator.ManualCorrectionOutcome] = []
+        var applied: String?
+        let coordinator = HomophoneCorrectionCoordinator(
+            model: model, engine: engine,
+            isEnabledProvider: { true },
+            protectedTermsProvider: { ["知音"] })
+
+        engine.append(reading: "ㄨㄣˊ", value: "文")
+        engine.append(reading: "ㄐㄧㄢˋ", value: "見")
+        coordinator.handleCompositionUpdated(isInputtingState: true) { _ in }
+        engine.append(reading: "_punctuation", value: "，")
+        coordinator.handleCompositionUpdated(isInputtingState: true) { _ in }
+        try? await Task.sleep(nanoseconds: 40_000_000)
+        // 第一段修正為「文件，」並把 correctedUpToIndex 推進到標點後
+        #expect(engine.snapshots.map(\.currentValue).joined() == "文件，")
+
+        // 後續在標點後輸入「今天」，並把前面故意放一個未修到的錯字情境透過第二組引擎測模式 C 跨標點
+        engine.append(reading: "ㄐㄧㄣ", value: "今")
+        engine.append(reading: "ㄊㄧㄢ", value: "天")
+        coordinator.handleCompositionUpdated(isInputtingState: true) { _ in }
+        engine.append(reading: "_punctuation", value: "，")
+        coordinator.handleCompositionUpdated(isInputtingState: true) { _ in }
+        try? await Task.sleep(nanoseconds: 40_000_000)
+        #expect(capturedRequests.last?.precedingContext == "文件，")
+
+        let manualEngine = MockHomophoneEngine()
+        manualEngine.dictionary = engine.dictionary
+        manualEngine.append(reading: "ㄨㄣˊ", value: "文")
+        manualEngine.append(reading: "ㄐㄧㄢˋ", value: "見")
+        manualEngine.append(reading: "_punctuation", value: "，")
+        manualEngine.append(reading: "ㄨㄣˊ", value: "文")
+        manualEngine.append(reading: "ㄐㄧㄢˋ", value: "見")
+        let manualCoordinator = HomophoneCorrectionCoordinator(
+            model: model, engine: manualEngine, isEnabledProvider: { true })
+        #expect(
+            manualCoordinator.triggerManualCorrection(
+                isInputtingState: true,
+                onApply: { applied = $0.composingBuffer },
+                onOutcome: { outcomes.append($0) }))
+        try? await Task.sleep(nanoseconds: 40_000_000)
+        #expect(applied == "文件，文件")
+        #expect(outcomes == [.applied])
+
+        // 2. 無須修改時回報 .noChange
+        outcomes.removeAll()
+        #expect(
+            manualCoordinator.triggerManualCorrection(
+                isInputtingState: true,
+                onApply: { _ in },
+                onOutcome: { outcomes.append($0) }))
+        try? await Task.sleep(nanoseconds: 40_000_000)
+        #expect(outcomes == [.noChange])
+
+        // 3. 建議模式回報 .suggestionShown
+        let suggestEngine = MockHomophoneEngine()
+        suggestEngine.dictionary = ["ㄕㄨ": ["書"], "ㄎㄞ-ㄕㄨ": ["開書"]]
+        suggestEngine.append(reading: "ㄎㄞ", value: "開")
+        suggestEngine.append(reading: "ㄇㄣˊ", value: "門")
+        var suggestOutcomes: [HomophoneCorrectionCoordinator.ManualCorrectionOutcome] = []
+        let suggestCoordinator = HomophoneCorrectionCoordinator(
+            model: MockHomophoneModel { _ in "開書" }, engine: suggestEngine,
+            isEnabledProvider: { true })
+        #expect(
+            suggestCoordinator.triggerManualCorrection(
+                isInputtingState: true,
+                onSuggestion: { _ in true },
+                onApply: { _ in },
+                onOutcome: { suggestOutcomes.append($0) }))
+        try? await Task.sleep(nanoseconds: 40_000_000)
+        #expect(suggestOutcomes == [.suggestionShown])
+
+        // 4. 逾時回報 .timedOut
+        var timeoutOutcomes: [HomophoneCorrectionCoordinator.ManualCorrectionOutcome] = []
+        let slowCoordinator = HomophoneCorrectionCoordinator(
+            model: MockHomophoneModel { req in
+                try? await Task.sleep(nanoseconds: 80_000_000)
+                return req.text
+            },
+            engine: suggestEngine,
+            timeoutNanoseconds: 15_000_000,
+            isEnabledProvider: { true })
+        #expect(
+            slowCoordinator.triggerManualCorrection(
+                isInputtingState: true,
+                onApply: { _ in },
+                onOutcome: { timeoutOutcomes.append($0) }))
+        try? await Task.sleep(nanoseconds: 110_000_000)
+        #expect(timeoutOutcomes == [.timedOut])
+    }
+
+    @Test("analysisUTF16Range 能正確換算中英混打、Emoji 與中後段區段的 UTF-16 範圍")
+    func testAnalysisUTF16RangeComputesOffsetsWithEmojiAndASCII() throws {
+        // 前段「😀，」（UTF-16 長度 = 2 + 1 = 3）+ 後段「ab中」（UTF-16 長度 = 1 + 1 + 1 = 3）
+        let positions = makePositions([
+            ("_symbol", "😀", false),
+            ("_punctuation", "，", false),
+            ("_ascii_a", "a", false),
+            ("_ascii_b", "b", false),
+            ("ㄓㄨㄥ", "中", false),
+        ])
+        let fullSegment = HomophoneSegment(positions: positions)
+        #expect(
+            HomophoneCorrectionCoordinator.analysisUTF16Range(for: fullSegment, in: positions)
+                == NSRange(location: 0, length: 6))
+
+        let trailingSegment = HomophoneSegment(positions: Array(positions[2..<5]))
+        #expect(
+            HomophoneCorrectionCoordinator.analysisUTF16Range(for: trailingSegment, in: positions)
+                == NSRange(location: 3, length: 3))
+    }
+
+    @Test("AICorrectionWaveLayout 覆蓋單行、跨行折行、終端機降級、直排與螢幕夾取情境")
+    func testWaveLayoutResolvesPlacementsAndFallbacks() throws {
+        // 1. 單行橫排完整覆蓋
+        let singleLine = try #require(
+            AICorrectionWaveLayout.resolvePlacement(
+                utf16Range: NSRange(location: 0, length: 4),
+                bufferUTF16Length: 4,
+                usesVerticalText: false,
+                screenVisibleFrame: NSRect(x: 0, y: 0, width: 1440, height: 900)
+            ) { index in
+                NSRect(x: 100 + CGFloat(index) * 18, y: 200, width: 18, height: 20)
+            })
+        #expect(singleLine.isFallbackIndicator == false)
+        #expect(singleLine.usesVerticalText == false)
+        #expect(singleLine.frame.minX == 100)
+        #expect(singleLine.frame.width == 72)
+        #expect(singleLine.frame.minY == 200 - AICorrectionWaveLayout.horizontalBottomOffset)
+
+        // 2. 跨行折行：索引 0~1 在前一行 (y = 200)，索引 2~4 在第二行 (y = 176)，只覆蓋最後一行
+        let wrapped = try #require(
+            AICorrectionWaveLayout.resolvePlacement(
+                utf16Range: NSRange(location: 0, length: 5),
+                bufferUTF16Length: 5,
+                usesVerticalText: false,
+                screenVisibleFrame: nil
+            ) { index in
+                if index < 2 {
+                    return NSRect(x: 500 + CGFloat(index) * 20, y: 200, width: 20, height: 20)
+                }
+                return NSRect(x: 120 + CGFloat(index - 2) * 20, y: 176, width: 20, height: 20)
+            })
+        #expect(wrapped.isFallbackIndicator == false)
+        #expect(wrapped.frame.minX == 120)
+        #expect(wrapped.frame.width == 60)
+        #expect(wrapped.frame.minY == 176 - AICorrectionWaveLayout.horizontalBottomOffset)
+
+        // 3. 終端機零寬度游標回報時降級為 36pt 短波浪
+        let terminalFallback = try #require(
+            AICorrectionWaveLayout.resolvePlacement(
+                utf16Range: NSRange(location: 0, length: 4),
+                bufferUTF16Length: 4,
+                usesVerticalText: false,
+                screenVisibleFrame: nil
+            ) { _ in
+                NSRect(x: 320, y: 240, width: 0, height: 18)
+            })
+        #expect(terminalFallback.isFallbackIndicator == true)
+        #expect(terminalFallback.frame.width == AICorrectionWaveLayout.fallbackLength)
+        #expect(terminalFallback.frame.height == AICorrectionWaveLayout.bandThickness)
+
+        // 4. 直排文字定位於字元右側
+        let vertical = try #require(
+            AICorrectionWaveLayout.resolvePlacement(
+                utf16Range: NSRange(location: 0, length: 3),
+                bufferUTF16Length: 3,
+                usesVerticalText: true,
+                screenVisibleFrame: nil
+            ) { index in
+                NSRect(x: 600, y: 400 - CGFloat(index) * 20, width: 22, height: 20)
+            })
+        #expect(vertical.isFallbackIndicator == false)
+        #expect(vertical.usesVerticalText == true)
+        #expect(vertical.frame.minX == 622 - AICorrectionWaveLayout.verticalLeadingOffset)
+        #expect(vertical.frame.height == 60)
+
+        // 5. 超出螢幕邊界時夾進 visibleFrame
+        let clamped = try #require(
+            AICorrectionWaveLayout.resolvePlacement(
+                utf16Range: NSRange(location: 0, length: 2),
+                bufferUTF16Length: 2,
+                usesVerticalText: false,
+                screenVisibleFrame: NSRect(x: 0, y: 0, width: 500, height: 400)
+            ) { index in
+                NSRect(x: 480 + CGFloat(index) * 20, y: 2, width: 20, height: 18)
+            })
+        #expect(clamped.frame.minY == 0)
+        #expect(clamped.frame.maxX <= 500)
+
+        // 6. 完全無有效矩形時回傳 nil
+        let missing = AICorrectionWaveLayout.resolvePlacement(
+            utf16Range: NSRange(location: 0, length: 2),
+            bufferUTF16Length: 2,
+            usesVerticalText: false,
+            screenVisibleFrame: nil
+        ) { _ in nil }
+        #expect(missing == nil)
+    }
+
+    @Test("HomophoneCorrectionCoordinator 分析狀態回呼能正確配對開始、完成、逾時、取消與覆蓋")
+    @MainActor
+    func testCoordinatorEmitsAnalysisScopeLifecycleEvents() async {
+        // 1. 停頓觸發：收到 [scope, nil] 且 isManual == false
+        let idleEngine = MockHomophoneEngine()
+        idleEngine.dictionary = ["ㄐㄧㄣ": ["今"], "ㄊㄧㄢ": ["天"], "ㄏㄠˇ": ["好"], "ㄇㄚ": ["嗎"]]
+        idleEngine.append(reading: "ㄐㄧㄣ", value: "今")
+        idleEngine.append(reading: "ㄊㄧㄢ", value: "天")
+        idleEngine.append(reading: "ㄏㄠˇ", value: "好")
+        idleEngine.append(reading: "ㄇㄚ", value: "嗎")
+        var idleEvents: [AICorrectionAnalysisScope?] = []
+        let idleCoordinator = HomophoneCorrectionCoordinator(
+            model: MockHomophoneModel { req in
+                try? await Task.sleep(nanoseconds: 25_000_000)
+                return req.text
+            },
+            engine: idleEngine,
+            idleDebounceNanoseconds: 10_000_000,
+            isEnabledProvider: { true },
+            onAnalysisStateChanged: { idleEvents.append($0) })
+        idleCoordinator.handleCompositionUpdated(isInputtingState: true) { _ in }
+        try? await Task.sleep(nanoseconds: 70_000_000)
+        #expect(idleEvents.count == 2)
+        #expect(idleEvents[0] == AICorrectionAnalysisScope(utf16Range: NSRange(location: 0, length: 4), isManual: false))
+        #expect(idleEvents[1] == nil)
+
+        // 2. 手動觸發與逾時：先收到 isManual == true 的 scope，逾時後收到 nil
+        let manualEngine = MockHomophoneEngine()
+        manualEngine.dictionary = idleEngine.dictionary
+        manualEngine.append(reading: "ㄐㄧㄣ", value: "今")
+        manualEngine.append(reading: "ㄊㄧㄢ", value: "天")
+        var timeoutEvents: [AICorrectionAnalysisScope?] = []
+        let timeoutCoordinator = HomophoneCorrectionCoordinator(
+            model: MockHomophoneModel { req in
+                try? await Task.sleep(nanoseconds: 80_000_000)
+                return req.text
+            },
+            engine: manualEngine,
+            timeoutNanoseconds: 15_000_000,
+            isEnabledProvider: { true },
+            onAnalysisStateChanged: { timeoutEvents.append($0) })
+        #expect(
+            timeoutCoordinator.triggerManualCorrection(
+                isInputtingState: true,
+                onApply: { _ in }))
+        try? await Task.sleep(nanoseconds: 100_000_000)
+        #expect(timeoutEvents == [
+            AICorrectionAnalysisScope(utf16Range: NSRange(location: 0, length: 2), isManual: true),
+            nil,
+        ])
+
+        // 3. 中途取消／重設：立即收到 nil
+        var cancelEvents: [AICorrectionAnalysisScope?] = []
+        let cancelCoordinator = HomophoneCorrectionCoordinator(
+            model: MockHomophoneModel { req in
+                try? await Task.sleep(nanoseconds: 80_000_000)
+                return req.text
+            },
+            engine: manualEngine,
+            isEnabledProvider: { true },
+            onAnalysisStateChanged: { cancelEvents.append($0) })
+        #expect(
+            cancelCoordinator.triggerManualCorrection(
+                isInputtingState: true,
+                onApply: { _ in }))
+        cancelCoordinator.cancelPendingCorrection()
+        #expect(cancelEvents == [
+            AICorrectionAnalysisScope(utf16Range: NSRange(location: 0, length: 2), isManual: true),
+            nil,
+        ])
+
+        // 4. 推論進行中改寫正在分析的片段：即時取消推論並收到 nil
+        let editEngine = MockHomophoneEngine()
+        editEngine.dictionary = ["ㄐㄧㄣ": ["今", "金"], "ㄊㄧㄢ": ["天"]]
+        editEngine.append(reading: "ㄐㄧㄣ", value: "今")
+        editEngine.append(reading: "ㄊㄧㄢ", value: "天")
+        var editEvents: [AICorrectionAnalysisScope?] = []
+        let editCoordinator = HomophoneCorrectionCoordinator(
+            model: MockHomophoneModel { req in
+                try? await Task.sleep(nanoseconds: 80_000_000)
+                return req.text
+            },
+            engine: editEngine,
+            isEnabledProvider: { true },
+            onAnalysisStateChanged: { editEvents.append($0) })
+        #expect(
+            editCoordinator.triggerManualCorrection(
+                isInputtingState: true,
+                onApply: { _ in }))
+        editEngine.snapshots[0] = HomophonePositionSnapshot(
+            gridIndex: 0, reading: "ㄐㄧㄣ", currentValue: "金", isOverridden: true,
+            nodeStartIndex: 0, nodeSpanningLength: 1, nodeReading: "ㄐㄧㄣ",
+            nodeValue: "金", isSingleCodePointPerReading: true)
+        editCoordinator.handleCompositionUpdated(isInputtingState: true) { _ in }
+        #expect(editEvents == [
+            AICorrectionAnalysisScope(utf16Range: NSRange(location: 0, length: 2), isManual: true),
+            nil,
+        ])
+
+        // 5. 連續新請求覆蓋進行中請求：直接切換至新 scope，結束時收一次 nil
+        let overlapEngine = MockHomophoneEngine()
+        overlapEngine.dictionary = ["ㄐㄧㄣ": ["今"], "ㄊㄧㄢ": ["天"], "ㄏㄠˇ": ["好"]]
+        overlapEngine.append(reading: "ㄐㄧㄣ", value: "今")
+        overlapEngine.append(reading: "ㄊㄧㄢ", value: "天")
+        var overlapEvents: [AICorrectionAnalysisScope?] = []
+        let overlapCoordinator = HomophoneCorrectionCoordinator(
+            model: MockHomophoneModel { req in
+                try? await Task.sleep(nanoseconds: 40_000_000)
+                return req.text
+            },
+            engine: overlapEngine,
+            isEnabledProvider: { true },
+            onAnalysisStateChanged: { overlapEvents.append($0) })
+        #expect(
+            overlapCoordinator.triggerManualCorrection(
+                isInputtingState: true,
+                onApply: { _ in }))
+        overlapEngine.append(reading: "ㄏㄠˇ", value: "好")
+        overlapCoordinator.handleCompositionUpdated(isInputtingState: true) { _ in }
+        #expect(
+            overlapCoordinator.triggerManualCorrection(
+                isInputtingState: true,
+                onApply: { _ in }))
+        try? await Task.sleep(nanoseconds: 80_000_000)
+        #expect(overlapEvents == [
+            AICorrectionAnalysisScope(utf16Range: NSRange(location: 0, length: 2), isManual: true),
+            AICorrectionAnalysisScope(utf16Range: NSRange(location: 0, length: 3), isManual: true),
+            nil,
+        ])
+    }
 }

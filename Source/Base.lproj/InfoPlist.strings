@@ -1,5 +1,5 @@
 CFBundleName = "ArchCross Attune";
 CFBundleDisplayName = "ArchCross Attune";
-NSHumanReadableCopyright = "Copyright © 2011-2026 Mengjuei Hsieh et al.\nAll Rights Reserved.";
+NSHumanReadableCopyright = "Copyright © 2026 ArchCross.\nAll Rights Reserved.";
 "com.archcross.inputmethod.Attune.Bopomofo" = "ArchCross Attune";
 "com.archcross.inputmethod.Attune.PlainBopomofo" = "ArchCross Attune (Plain Bopomofo)";

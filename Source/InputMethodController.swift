@@ -98,11 +98,15 @@ class McBopomofoInputMethodController: IMKInputController {
     private let aiSuggestionTapDetector = ModifierTapDetector(modifier: .option)
     private var aiDefaultsObserver: NSObjectProtocol?
     private let aiSuggestionTooltipController = TooltipController()
+    private let aiAnalysisWaveController = AICorrectionWaveOverlayController()
     private var aiSuggestionAnchor: AICorrectionFieldAnchor?
+    private var activeAIAnalysisScope: AICorrectionAnalysisScope?
+    private var isManualAICheckTooltipShowing = false
     private(set) lazy var homophoneCorrectionCoordinator = HomophoneCorrectionCoordinator(
         model: HomophoneCorrectionModelFactory.makeDefaultModel(),
         engine: KeyHandlerHomophoneEngine(keyHandler: keyHandler),
-        onSuggestionDismissed: { [weak self] in self?.hideAISuggestion() }
+        onSuggestionDismissed: { [weak self] in self?.hideAISuggestion() },
+        onAnalysisStateChanged: { [weak self] scope in self?.handleAIAnalysisStateChanged(scope) }
     )
 
     // Share the stored issues, so a set of issues is shown as notification only once.
@@ -263,6 +267,9 @@ class McBopomofoInputMethodController: IMKInputController {
         currentClient = nil
         shiftToggleDetector.reset()
         aiSuggestionTapDetector.cancel()
+        isManualAICheckTooltipShowing = false
+        activeAIAnalysisScope = nil
+        hideAIAnalysisWave()
         McBopomofoInputMethodController.modeTooltipController.hide()
         McBopomofoInputMethodController.aiCorrectionTooltipController.hide()
         homophoneCorrectionCoordinator.reset()
@@ -294,6 +301,8 @@ class McBopomofoInputMethodController: IMKInputController {
     // MARK: - IMKServerInput protocol methods
 
     override func commitComposition(_ client: Any!) {
+        activeAIAnalysisScope = nil
+        hideAIAnalysisWave()
         homophoneCorrectionCoordinator.reset()
         keyHandler.handleForceCommit(stateCallback: { newState in
             self.handle(state: newState, client: client)
@@ -375,18 +384,46 @@ class McBopomofoInputMethodController: IMKInputController {
         if event.type == .keyDown {
             shiftToggleDetector.cancel()
             aiSuggestionTapDetector.cancel()
+            hideManualAICheckTooltipIfNeeded()
             let correction = homophoneCorrectionCoordinator
             if InputModeStateManager.shared.effectiveEnglishMode {
                 correction.cancelPendingCorrection()
                 return false
             }
-            if canHandleAISuggestion(client: client),
-                correction.handleSuggestionKey(
-                    AICorrectionSuggestionKeyAction(keyCode: event.keyCode, modifierFlags: event.modifierFlags))
+            if Self.isManualAICorrectionKeyDown(event),
+                let originClient = client as? IMKTextInput,
+                correction.triggerManualCorrection(
+                    isInputtingState: state is InputState.Inputting,
+                    canApply: { [weak self] in self?.isActiveAIClient(originClient) == true },
+                    onSuggestion: { [weak self] text in
+                        self?.showAISuggestion(text, client: originClient) == true
+                    },
+                    onApply: { [weak self] updatedState in
+                        guard let self, self.isActiveAIClient(originClient) else { return }
+                        self.handle(state: updatedState, client: originClient)
+                        self.showAICorrectionIndicator(client: originClient)
+                    },
+                    onOutcome: { [weak self] outcome in
+                        self?.handleManualAICorrectionOutcome(outcome, client: originClient)
+                    })
             {
+                if !aiAnalysisWaveController.isVisible {
+                    showManualAICheckTooltip(
+                        key: "AI Checking…", autoHideAfter: 3.2, isChecking: true, client: originClient)
+                }
                 return true
             }
-            correction.beginInput()
+            if canHandleAISuggestion(client: client) {
+                let action = AICorrectionSuggestionKeyAction(
+                    keyCode: event.keyCode, modifierFlags: event.modifierFlags)
+                if action != .passThrough || Self.shouldDismissAISuggestionOnKeyDown(event) {
+                    if correction.handleSuggestionKey(action) {
+                        return true
+                    }
+                }
+            } else {
+                correction.beginInput()
+            }
             if let textToCommit = ShiftEnterNewlineHandler.composingTextToCommit(
                 event: event,
                 state: state,
@@ -525,6 +562,31 @@ class McBopomofoInputMethodController: IMKInputController {
         return aiSuggestionAnchor == AICorrectionFieldAnchor(client: textInput)
     }
 
+    private static func isManualAICorrectionKeyDown(_ event: NSEvent) -> Bool {
+        let keyCode = Int(event.keyCode)
+        guard keyCode == kVK_Return || keyCode == kVK_ANSI_KeypadEnter else {
+            return false
+        }
+        let modifiers = event.modifierFlags.intersection([.option, .command, .shift, .control, .function])
+        return modifiers == [.control, .option]
+    }
+
+    private static func shouldDismissAISuggestionOnKeyDown(_ event: NSEvent) -> Bool {
+        let modifiers = event.modifierFlags.intersection([.command, .control])
+        if !modifiers.isEmpty {
+            return true
+        }
+        switch Int(event.keyCode) {
+        case kVK_Return, kVK_ANSI_KeypadEnter, kVK_Tab, kVK_Escape,
+            kVK_LeftArrow, kVK_RightArrow, kVK_UpArrow, kVK_DownArrow,
+            kVK_Home, kVK_End, kVK_PageUp, kVK_PageDown,
+            kVK_Delete, kVK_ForwardDelete:
+            return true
+        default:
+            return false
+        }
+    }
+
     private func showAISuggestion(_ text: String, client: IMKTextInput) -> Bool {
         guard isActiveAIClient(client), let inputting = state as? InputState.Inputting else { return false }
         let anchor = AICorrectionFieldAnchor(client: client)
@@ -548,6 +610,73 @@ class McBopomofoInputMethodController: IMKInputController {
         aiSuggestionTooltipController.hide()
     }
 
+    private func handleAIAnalysisStateChanged(_ scope: AICorrectionAnalysisScope?) {
+        activeAIAnalysisScope = scope
+        guard let scope, let client = currentClient as? IMKTextInput else {
+            hideAIAnalysisWave()
+            return
+        }
+        updateAIAnalysisWave(scope: scope, client: client)
+    }
+
+    private func updateAIAnalysisWave(scope: AICorrectionAnalysisScope, client: IMKTextInput) {
+        guard isActiveAIClient(client), let inputting = state as? InputState.Inputting else {
+            hideAIAnalysisWave()
+            return
+        }
+        let bufferLength = inputting.composingBuffer.utf16.count
+        guard bufferLength > 0 else {
+            hideAIAnalysisWave()
+            return
+        }
+
+        let tailIndex = max(0, min(bufferLength - 1, scope.utf16Range.location + max(0, scope.utf16Range.length - 1)))
+        let headIndex = max(0, min(bufferLength - 1, scope.utf16Range.location))
+        let cursorFallback = max(0, min(bufferLength - 1, Int(inputting.cursorIndex)))
+        let anchorInfo = [tailIndex, headIndex, cursorFallback, 0]
+            .compactMap { candidateTextFrameWithOrientation(at: $0, client: client) }
+            .first
+        guard let anchorInfo else {
+            hideAIAnalysisWave()
+            return
+        }
+
+        let anchorPoint = anchorInfo.rect.origin
+        let screenVisibleFrame =
+            NSScreen.screens.first { $0.frame.contains(anchorPoint) }?.visibleFrame
+            ?? NSScreen.main?.visibleFrame
+
+        guard let placement = AICorrectionWaveLayout.resolvePlacement(
+            utf16Range: scope.utf16Range,
+            bufferUTF16Length: bufferLength,
+            usesVerticalText: anchorInfo.usesVerticalText,
+            screenVisibleFrame: screenVisibleFrame,
+            frameProvider: { [weak self] index in
+                self?.candidateTextFrame(at: index, client: client)
+            }
+        ) else {
+            hideAIAnalysisWave()
+            return
+        }
+        aiAnalysisWaveController.show(placement: placement)
+    }
+
+    private func hideAIAnalysisWave() {
+        aiAnalysisWaveController.hide()
+    }
+
+    private func candidateTextFrameWithOrientation(
+        at index: Int, client: IMKTextInput
+    ) -> (rect: NSRect, usesVerticalText: Bool)? {
+        var frame = NSRect.zero
+        let attributes = client.attributes(forCharacterIndex: index, lineHeightRectangle: &frame)
+        guard frame != .zero, frame.origin != .zero else {
+            return nil
+        }
+        let usesVerticalText = (attributes?["IMKTextOrientation"] as? NSNumber)?.intValue == 0
+        return (frame, usesVerticalText)
+    }
+
     private func aiCursorOrigin(for client: IMKTextInput, inputting: InputState.Inputting) -> NSPoint? {
         let end = inputting.composingBuffer.utf16.count
         let cursor = min(Int(inputting.cursorIndex), end)
@@ -560,6 +689,7 @@ class McBopomofoInputMethodController: IMKInputController {
     }
 
     private func showAICorrectionIndicator(client: Any?) {
+        isManualAICheckTooltipShowing = false
         guard let client = client as? IMKTextInput, let inputting = state as? InputState.Inputting,
             let origin = aiCursorOrigin(for: client, inputting: inputting)
         else { return }
@@ -567,6 +697,43 @@ class McBopomofoInputMethodController: IMKInputController {
             tooltip: NSLocalizedString("AI Corrected", comment: ""),
             at: origin,
             autoHideAfter: 0.8)
+    }
+
+    private func showManualAICheckTooltip(
+        key: String, autoHideAfter: TimeInterval, isChecking: Bool, client: IMKTextInput
+    ) {
+        guard isActiveAIClient(client), let inputting = state as? InputState.Inputting,
+            let origin = aiCursorOrigin(for: client, inputting: inputting)
+        else { return }
+        isManualAICheckTooltipShowing = isChecking
+        McBopomofoInputMethodController.aiCorrectionTooltipController.show(
+            tooltip: NSLocalizedString(key, comment: ""),
+            at: origin,
+            autoHideAfter: autoHideAfter)
+    }
+
+    private func hideManualAICheckTooltipIfNeeded() {
+        guard isManualAICheckTooltipShowing else { return }
+        isManualAICheckTooltipShowing = false
+        McBopomofoInputMethodController.aiCorrectionTooltipController.hide()
+    }
+
+    private func handleManualAICorrectionOutcome(
+        _ outcome: HomophoneCorrectionCoordinator.ManualCorrectionOutcome,
+        client: IMKTextInput
+    ) {
+        switch outcome {
+        case .applied, .suggestionShown:
+            isManualAICheckTooltipShowing = false
+        case .noChange:
+            showManualAICheckTooltip(
+                key: "AI No Changes Needed", autoHideAfter: 0.9, isChecking: false, client: client)
+        case .timedOut:
+            showManualAICheckTooltip(
+                key: "AI Check Timed Out", autoHideAfter: 1.0, isChecking: false, client: client)
+        case .unavailable:
+            hideManualAICheckTooltipIfNeeded()
+        }
     }
 
     @objc override func showPreferences(_ sender: Any?) {
@@ -690,6 +857,7 @@ extension McBopomofoInputMethodController {
         state = newState
         if !(newState is InputState.Inputting) {
             homophoneCorrectionCoordinator.cancelPendingCorrection()
+            hideAIAnalysisWave()
         }
 
         switch newState {
@@ -858,6 +1026,9 @@ extension McBopomofoInputMethodController {
             show(
                 tooltip: state.tooltip, composingBuffer: state.composingBuffer,
                 cursorIndex: state.cursorIndex, client: client)
+        }
+        if let scope = activeAIAnalysisScope, isActiveAIClient(client) {
+            updateAIAnalysisWave(scope: scope, client: client)
         }
     }
 

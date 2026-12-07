@@ -702,6 +702,27 @@ private struct AdvancedPreferencesView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
 
+            PreferenceRow(localized("AI Protected Terms:")) {
+                TextField(
+                    localized("Comma or newline separated (e.g. names, terms)"),
+                    text: $preferences.aiProtectedTermsText
+                )
+                .textFieldStyle(.roundedBorder)
+                .frame(width: 232)
+            }
+
+            PreferenceRow {
+                Text(
+                    localized(
+                        "Protected terms will not be modified by AI. Press ⌃⌥↩ while composing to check the full buffer."
+                    )
+                )
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .frame(width: 232, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
+            }
+
             Divider()
                 .padding(.vertical, 5)
 

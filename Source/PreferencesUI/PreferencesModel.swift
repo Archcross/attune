@@ -300,6 +300,14 @@ final class PreferencesViewModel: NSObject, ObservableObject {
     @Published private(set) var isAIHomophoneCorrectionAvailable: Bool = false
     @Published private(set) var aiHomophoneCorrectionStatusMessage: String = ""
 
+    var aiProtectedTermsText: String {
+        get { Preferences.formatAIProtectedTerms(Preferences.aiProtectedTerms) }
+        set {
+            objectWillChange.send()
+            Preferences.aiProtectedTerms = Preferences.parseAIProtectedTerms(from: newValue)
+        }
+    }
+
     @Published private(set) var latestSystemReport = ""
 
     var effectiveUserPhraseLocation: String {

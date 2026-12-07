@@ -1,5 +1,5 @@
 CFBundleName = "知音";
 CFBundleDisplayName = "知音";
-NSHumanReadableCopyright = "Copyright © 2011-2026 Mengjuei Hsieh et al.\nAll Rights Reserved.";
+NSHumanReadableCopyright = "著作權所有 © 2026 ArchCross。";
 "com.archcross.inputmethod.Attune.Bopomofo" = "知音";
 "com.archcross.inputmethod.Attune.PlainBopomofo" = "知音（傳統注音）";

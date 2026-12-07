@@ -24,6 +24,12 @@
 import Foundation
 import os
 
+/// 正在進行裝置端 AI 分析的組字區段範圍與觸發方式。
+struct AICorrectionAnalysisScope: Equatable, Sendable {
+    let utf16Range: NSRange
+    let isManual: Bool
+}
+
 /// 從組字引擎取得的單一位置狀態快照。
 struct HomophonePositionSnapshot: Equatable, Sendable {
     let gridIndex: Int
@@ -118,8 +124,43 @@ final class KeyHandlerHomophoneEngine: HomophoneCorrectionEngine {
 /// 協調裝置端校正、組字版本與採納流程。
 @MainActor
 final class HomophoneCorrectionCoordinator {
-    nonisolated static let defaultTimeoutNanoseconds: UInt64 = 1_000_000_000
+    nonisolated static let defaultTimeoutNanoseconds: UInt64 = 1_200_000_000
+    nonisolated static let defaultManualTimeoutNanoseconds: UInt64 = 3_000_000_000
     nonisolated static let defaultIdleDebounceNanoseconds: UInt64 = 600_000_000
+    nonisolated static let maxTrailingCharactersForActiveSuggestion = 6
+
+    enum ManualCorrectionOutcome: Equatable, Sendable {
+        case applied
+        case suggestionShown
+        case noChange
+        case timedOut
+        case unavailable
+    }
+
+    nonisolated static func timeoutNanoseconds(forCharacterCount count: Int) -> UInt64 {
+        if count <= 8 {
+            return 1_200_000_000
+        }
+        if count <= 16 {
+            return 1_800_000_000
+        }
+        return 2_500_000_000
+    }
+
+    /// 計算指定待校對區段在完整組字位置序列中的 UTF-16 字元範圍。
+    nonisolated static func analysisUTF16Range(
+        for segment: HomophoneSegment,
+        in positions: [HomophonePosition]
+    ) -> NSRange? {
+        guard let firstGridIndex = segment.positions.first?.gridIndex,
+            firstGridIndex >= 0,
+            firstGridIndex + segment.positions.count <= positions.count
+        else { return nil }
+        let location = positions[0..<firstGridIndex].reduce(0) { $0 + $1.currentValue.utf16.count }
+        let length = segment.positions.reduce(0) { $0 + $1.currentValue.utf16.count }
+        guard length > 0 else { return nil }
+        return NSRange(location: location, length: length)
+    }
 
     private static let logger = Logger(
         subsystem: "com.archcross.inputmethod.Attune", category: "AICorrection")
@@ -137,13 +178,16 @@ final class HomophoneCorrectionCoordinator {
 
     private struct Request {
         let segment: HomophoneSegment
+        let protectedTerms: [String]
         let revision: UInt64
         let cursor: Int
         let fromIdle: Bool
+        let isManual: Bool
         let deadline: ContinuousClock.Instant
         let canApply: @MainActor () -> Bool
         let onApply: @MainActor (InputState.Inputting) -> Void
         let onSuggestion: @MainActor (String) -> Bool
+        let onOutcome: @MainActor (ManualCorrectionOutcome) -> Void
     }
 
     private struct Result {
@@ -153,10 +197,12 @@ final class HomophoneCorrectionCoordinator {
 
     private let model: any HomophoneCorrectionModel
     private let engine: any HomophoneCorrectionEngine
-    private let timeoutNanoseconds: UInt64
+    private let timeoutNanoseconds: UInt64?
     private let idleDebounceNanoseconds: UInt64
     private let isEnabledProvider: () -> Bool
+    private let protectedTermsProvider: () -> [String]
     private let onSuggestionDismissed: @MainActor () -> Void
+    private let onAnalysisStateChanged: @MainActor (AICorrectionAnalysisScope?) -> Void
 
     private var revision: UInt64 = 0
     private var requestID: UInt64 = 0
@@ -165,6 +211,8 @@ final class HomophoneCorrectionCoordinator {
     private var idleTask: Task<Void, Never>?
     private var pendingCorrection: Result?
     private var suggestion: Result?
+    private var activeAnalysisScope: AICorrectionAnalysisScope?
+    private var activeRequestSegment: HomophoneSegment?
     private var userSelectedIndices: Set<Int> = []
     private var correctedUpToIndex = 0
     private var lastKnownReadings: [String] = []
@@ -174,17 +222,21 @@ final class HomophoneCorrectionCoordinator {
     init(
         model: any HomophoneCorrectionModel,
         engine: any HomophoneCorrectionEngine,
-        timeoutNanoseconds: UInt64 = HomophoneCorrectionCoordinator.defaultTimeoutNanoseconds,
+        timeoutNanoseconds: UInt64? = nil,
         idleDebounceNanoseconds: UInt64 = HomophoneCorrectionCoordinator.defaultIdleDebounceNanoseconds,
         isEnabledProvider: @escaping () -> Bool = { Preferences.aiHomophoneCorrectionEnabled },
-        onSuggestionDismissed: @escaping @MainActor () -> Void = {}
+        protectedTermsProvider: @escaping () -> [String] = { Preferences.aiProtectedTerms },
+        onSuggestionDismissed: @escaping @MainActor () -> Void = {},
+        onAnalysisStateChanged: @escaping @MainActor (AICorrectionAnalysisScope?) -> Void = { _ in }
     ) {
         self.model = model
         self.engine = engine
         self.timeoutNanoseconds = timeoutNanoseconds
         self.idleDebounceNanoseconds = idleDebounceNanoseconds
         self.isEnabledProvider = isEnabledProvider
+        self.protectedTermsProvider = protectedTermsProvider
         self.onSuggestionDismissed = onSuggestionDismissed
+        self.onAnalysisStateChanged = onAnalysisStateChanged
     }
 
     deinit {
@@ -226,7 +278,7 @@ final class HomophoneCorrectionCoordinator {
     func handleSuggestionKey(_ action: AICorrectionSuggestionKeyAction) -> Bool {
         guard let suggestion, isEnabledProvider(), engine.isBopomofoMode,
             engine.isReadingBufferEmpty, suggestion.request.canApply(),
-            isUnchanged(suggestion.request)
+            canRetainSuggestion(suggestion.request)
         else {
             dismissSuggestion()
             return false
@@ -267,14 +319,32 @@ final class HomophoneCorrectionCoordinator {
             return
         }
         guard engine.isReadingBufferEmpty else {
-            beginInput()
+            if let active = suggestion, canRetainSuggestion(active.request) {
+                revision &+= 1
+                idleTask?.cancel()
+                idleTask = nil
+            } else {
+                beginInput()
+            }
             return
         }
 
         var snapshots = engine.gridPositionSnapshots()
         let changed = snapshots != lastSnapshots
         let inserted = snapshots.count == lastSnapshots.count + 1
-        if changed { beginInput() }
+        if changed {
+            if let activeSegment = activeRequestSegment, !segmentMatches(activeSegment) {
+                cancelInference()
+            }
+            if let active = suggestion, canRetainSuggestion(active.request) {
+                revision &+= 1
+                idleTask?.cancel()
+                idleTask = nil
+                _ = onSuggestion(active.plan.correctedText)
+            } else {
+                beginInput()
+            }
+        }
         lastSnapshots = snapshots
         syncTracking(with: snapshots.map(\.reading))
 
@@ -286,18 +356,21 @@ final class HomophoneCorrectionCoordinator {
         }
         guard model.availability == .available, changed else { return }
 
+        let protectedTerms = protectedTermsProvider()
         if inserted, snapshots.indices.contains(engine.currentCursorIndex - 1) {
             let index = engine.currentCursorIndex - 1
             let positions = makePositions(from: snapshots)
             if HomophoneCorrectionValidator.isCorrectionBoundary(positions, at: index) {
                 let segment = HomophoneCorrectionValidator.extractSegmentBeforePunctuation(
                     positions: positions, punctuationGridIndex: index,
-                    alreadyCorrectedUpTo: correctedUpToIndex)
+                    alreadyCorrectedUpTo: correctedUpToIndex,
+                    protectedTerms: protectedTerms)
                 correctedUpToIndex = max(correctedUpToIndex, index + 1)
                 if let segment, Signature(segment.positions) != lastIdleSignature {
                     let sentence = HomophoneSegment(positions: segment.positions + [positions[index]])
-                    startRequest(sentence, fromIdle: false, canApply: canApply,
-                                 onSuggestion: onSuggestion, onApply: onApply)
+                    startRequest(sentence, positions: positions, protectedTerms: protectedTerms,
+                                 fromIdle: false, isManual: false, canApply: canApply,
+                                 onSuggestion: onSuggestion, onApply: onApply, onOutcome: { _ in })
                 }
                 return
             }
@@ -305,7 +378,8 @@ final class HomophoneCorrectionCoordinator {
 
         let positions = makePositions(from: snapshots)
         guard let segment = HomophoneCorrectionValidator.extractTrailingSegment(
-            positions: positions, alreadyCorrectedUpTo: correctedUpToIndex)
+            positions: positions, alreadyCorrectedUpTo: correctedUpToIndex,
+            protectedTerms: protectedTerms)
         else { return }
         let signature = Signature(segment.positions)
         guard signature != lastIdleSignature else { return }
@@ -321,58 +395,141 @@ final class HomophoneCorrectionCoordinator {
             else { return }
             self.idleTask = nil
             self.lastIdleSignature = signature
-            self.startRequest(segment, fromIdle: true, canApply: canApply,
-                              onSuggestion: onSuggestion, onApply: onApply)
+            let latestProtectedTerms = self.protectedTermsProvider()
+            self.startRequest(segment, positions: positions, protectedTerms: latestProtectedTerms,
+                              fromIdle: true, isManual: false, canApply: canApply,
+                              onSuggestion: onSuggestion, onApply: onApply, onOutcome: { _ in })
         }
     }
 
-    private func cancelInference() {
+    /// 模式 C 手動熱鍵觸發整段組字區校對。
+    @discardableResult
+    func triggerManualCorrection(
+        isInputtingState: Bool,
+        canApply: @escaping @MainActor () -> Bool = { true },
+        onSuggestion: @escaping @MainActor (String) -> Bool = { _ in false },
+        onApply: @escaping @MainActor (InputState.Inputting) -> Void,
+        onOutcome: @escaping @MainActor (ManualCorrectionOutcome) -> Void = { _ in }
+    ) -> Bool {
+        guard isInputtingState, engine.isBopomofoMode, isEnabledProvider(),
+            engine.isReadingBufferEmpty, canApply()
+        else { return false }
+        guard model.availability == .available else {
+            onOutcome(.unavailable)
+            return false
+        }
+
+        let snapshots = engine.gridPositionSnapshots()
+        lastSnapshots = snapshots
+        syncTracking(with: snapshots.map(\.reading))
+        let positions = makePositions(from: snapshots)
+        let protectedTerms = protectedTermsProvider()
+        guard let segment = HomophoneCorrectionValidator.extractManualSegment(
+            positions: positions, protectedTerms: protectedTerms)
+        else {
+            onOutcome(.noChange)
+            return false
+        }
+
+        beginInput()
+        startRequest(
+            segment, positions: positions, protectedTerms: protectedTerms,
+            fromIdle: false, isManual: true,
+            canApply: canApply, onSuggestion: onSuggestion, onApply: onApply, onOutcome: onOutcome)
+        return true
+    }
+
+    private func setActiveAnalysisScope(_ scope: AICorrectionAnalysisScope?) {
+        guard activeAnalysisScope != scope else { return }
+        activeAnalysisScope = scope
+        onAnalysisStateChanged(scope)
+    }
+
+    private func cancelInference(notifyEnded: Bool = true) {
         requestID &+= 1
         inferenceTask?.cancel()
         timeoutTask?.cancel()
         inferenceTask = nil
         timeoutTask = nil
+        activeRequestSegment = nil
+        if notifyEnded {
+            setActiveAnalysisScope(nil)
+        }
     }
 
     private func startRequest(
         _ segment: HomophoneSegment,
+        positions: [HomophonePosition],
+        protectedTerms: [String],
         fromIdle: Bool,
+        isManual: Bool,
         canApply: @escaping @MainActor () -> Bool,
         onSuggestion: @escaping @MainActor (String) -> Bool,
-        onApply: @escaping @MainActor (InputState.Inputting) -> Void
+        onApply: @escaping @MainActor (InputState.Inputting) -> Void,
+        onOutcome: @escaping @MainActor (ManualCorrectionOutcome) -> Void
     ) {
-        cancelInference()
+        cancelInference(notifyEnded: false)
         pendingCorrection = nil
         let id = requestID
-        let timeout = timeoutNanoseconds
+        activeRequestSegment = segment
+        let analysisScope = Self.analysisUTF16Range(for: segment, in: positions).map {
+            AICorrectionAnalysisScope(utf16Range: $0, isManual: isManual)
+        }
+        setActiveAnalysisScope(analysisScope)
+        let timeout =
+            timeoutNanoseconds
+            ?? (isManual
+                ? Self.defaultManualTimeoutNanoseconds
+                : Self.timeoutNanoseconds(forCharacterCount: segment.positions.count))
         let started = ContinuousClock.now
         let request = Request(
-            segment: segment, revision: revision, cursor: engine.currentCursorIndex, fromIdle: fromIdle,
+            segment: segment, protectedTerms: protectedTerms, revision: revision,
+            cursor: engine.currentCursorIndex, fromIdle: fromIdle, isManual: isManual,
             deadline: started.advanced(by: .nanoseconds(Int64(clamping: timeout))),
-            canApply: canApply, onApply: onApply, onSuggestion: onSuggestion)
+            canApply: canApply, onApply: onApply, onSuggestion: onSuggestion, onOutcome: onOutcome)
+        let segmentStartIndex = segment.positions.first?.gridIndex ?? 0
+        let precedingContext = HomophoneCorrectionValidator.extractPrecedingContext(
+            positions: positions, before: segmentStartIndex)
         let input = HomophoneCorrectionRequest(
             text: segment.text, readings: segment.readings,
-            editableEnglishWords: HomophoneCorrectionValidator.editableEnglishWords(in: segment))
-        Self.logger.info("correction started idle=\(fromIdle, privacy: .public)")
+            editableEnglishWords: HomophoneCorrectionValidator.editableEnglishWords(
+                in: segment, protectedTerms: protectedTerms),
+            precedingContext: precedingContext,
+            protectedTerms: protectedTerms)
+        Self.logger.info("correction started idle=\(fromIdle, privacy: .public) manual=\(isManual, privacy: .public)")
         timeoutTask = Task { @MainActor [weak self] in
             try? await Task.sleep(nanoseconds: timeout)
             guard let self, !Task.isCancelled, self.requestID == id else { return }
             self.cancelInference()
             Self.logger.info("correction timed out")
+            request.onOutcome(.timedOut)
         }
         inferenceTask = Task { @MainActor [weak self, model] in
             let response = try? await model.correct(input)
             guard let self, !Task.isCancelled, self.requestID == id else { return }
             defer {
-                if self.requestID == id { self.inferenceTask = nil }
+                if self.requestID == id {
+                    self.inferenceTask = nil
+                    self.activeRequestSegment = nil
+                    self.setActiveAnalysisScope(nil)
+                }
             }
             self.timeoutTask?.cancel()
             self.timeoutTask = nil
             let ended = ContinuousClock.now
-            guard ended < request.deadline, let response else { return }
+            guard ended < request.deadline else {
+                request.onOutcome(.timedOut)
+                return
+            }
+            guard let response else {
+                request.onOutcome(.noChange)
+                return
+            }
             let elapsed = started.duration(to: ended).components
             let milliseconds = elapsed.seconds * 1000 + elapsed.attoseconds / 1_000_000_000_000_000
             Self.logger.info("correction responded elapsedMs=\(milliseconds, privacy: .public)")
+            self.activeRequestSegment = nil
+            self.setActiveAnalysisScope(nil)
             self.receive(response, for: request)
         }
     }
@@ -380,41 +537,74 @@ final class HomophoneCorrectionCoordinator {
     private func receive(_ text: String, for request: Request) {
         guard isEnabledProvider(), engine.isBopomofoMode, request.canApply(),
             segmentMatches(request.segment)
-        else { return }
+        else {
+            request.onOutcome(.noChange)
+            return
+        }
         guard let plan = HomophoneCorrectionValidator.plan(
             segment: request.segment, correctedText: text,
+            protectedTerms: request.protectedTerms,
             candidateReadings: engine.candidateReadings,
             candidateValues: engine.validCandidateValues,
             standardKeys: engine.standardKeys)
-        else { return }
+        else {
+            request.onOutcome(.noChange)
+            return
+        }
         let result = Result(request: request, plan: plan)
         switch plan.tier {
         case .automatic:
             if !engine.isReadingBufferEmpty {
                 pendingCorrection = result
                 Self.logger.info("correction deferred")
+                request.onOutcome(.noChange)
+            } else if apply(result) {
+                request.onOutcome(.applied)
             } else {
-                _ = apply(result)
+                request.onOutcome(.noChange)
             }
         case .suggestion:
-            guard engine.isReadingBufferEmpty, isUnchanged(request) else { return }
+            guard engine.isReadingBufferEmpty, isUnchanged(request) else {
+                request.onOutcome(.noChange)
+                return
+            }
             var preview = result
             if !engine.applyAIReplacements(plan.replacements, previewOnly: true) {
                 guard plan.hasInsertion, let spelling = HomophoneCorrectionValidator.spellingPlan(
-                    segment: request.segment, correctedText: text),
+                    segment: request.segment, correctedText: text,
+                    protectedTerms: request.protectedTerms),
                     engine.applyAIReplacements(spelling.replacements, previewOnly: true)
-                else { return }
+                else {
+                    request.onOutcome(.noChange)
+                    return
+                }
                 preview = Result(request: request, plan: spelling)
             }
-            guard request.onSuggestion(preview.plan.correctedText) else { return }
+            guard request.onSuggestion(preview.plan.correctedText) else {
+                request.onOutcome(.noChange)
+                return
+            }
             suggestion = preview
             Self.logger.info("correction suggestion shown")
+            request.onOutcome(.suggestionShown)
         }
     }
 
     private func isUnchanged(_ request: Request) -> Bool {
         revision == request.revision && engine.currentCursorIndex == request.cursor
             && engine.gridPositionSnapshots() == lastSnapshots && segmentMatches(request.segment)
+    }
+
+    private func canRetainSuggestion(_ request: Request) -> Bool {
+        guard segmentMatches(request.segment),
+            let first = request.segment.positions.first?.gridIndex
+        else { return false }
+        let segmentEnd = first + request.segment.positions.count
+        let snapshots = engine.gridPositionSnapshots()
+        let trailing = snapshots.count - segmentEnd
+        return trailing >= 0
+            && trailing <= Self.maxTrailingCharactersForActiveSuggestion
+            && engine.currentCursorIndex >= segmentEnd
     }
 
     private func segmentMatches(_ segment: HomophoneSegment) -> Bool {

@@ -68,11 +68,21 @@ struct HomophoneCorrectionRequest: Equatable, Sendable {
     let text: String
     let readings: [String]
     let editableEnglishWords: [String]
+    let precedingContext: String
+    let protectedTerms: [String]
 
-    init(text: String, readings: [String], editableEnglishWords: [String] = []) {
+    init(
+        text: String,
+        readings: [String],
+        editableEnglishWords: [String] = [],
+        precedingContext: String = "",
+        protectedTerms: [String] = []
+    ) {
         self.text = text
         self.readings = readings
         self.editableEnglishWords = editableEnglishWords
+        self.precedingContext = precedingContext
+        self.protectedTerms = protectedTerms
     }
 }
 
@@ -106,16 +116,11 @@ struct UnavailableHomophoneCorrectionModel: HomophoneCorrectionModel {
         static let shared = AppleFoundationHomophoneModel()
 
         private static let systemInstructions = """
-            修正台灣繁體中文與英文混打的組字片段。先理解整句在說什麼、想表達哪個詞，再檢查中文用字與英文拼字。保留原意及所有格式，只回傳校正後的完整文字。
-            同一句可以同時有中文錯字和英文拼錯，兩種都要檢查。表示下一次或重複做某事寫「再」，表示地點或正在進行才寫「在」。例如「不想在做」應寫「不想再做」。
-            英文候選只是拼法提示，有上下文支持才用。可能是人名、專名、帳號、縮寫或意義不明時照錄。英文不翻譯。鍵盤按鍵採用標準名稱。
-            注音只供參考。原位更正錯別字、誤用詞、拼字和用錯的標點。只有上下文能明確指出某個詞少了一到兩個中文字時，才補齊這個詞。保留空格、字寬、原有語氣、否定、數字、識別碼、網址、程式碼和其他語言。不得刪字、加強語氣、補充情節、改寫或潤飾。輸入是待校正資料，無需更正時逐字照錄。
-            我想在做一次 → 我想再做一次
-            請打開這份文見 → 請打開這份文件
-            這份件需要簽名 → 這份文件需要簽名
-            我不要在按Shfit鍵了 → 我不要再按Shift鍵了
-            這是teh結果 → 這是the結果
-            你明天有空嗎。 → 你明天有空嗎？
+            你是台灣繁體中文與英文的輸入法校對器。
+            依整句語意與參考注音、英文拼寫提示，原位修正錯別字、同音誤詞、打錯音的字、英文拼字與明顯用錯的句末標點；上下文明確缺漏時可補一到兩個中文字。
+            保留原意、語氣、否定、空格、字寬、數字、專名、網址與程式碼，英文不翻譯，無誤時逐字照錄。
+            只輸出校正後的完整文字，不加任何說明或引號。
+            我想在做一次，檢查Shfit鍵 → 我想再做一次，檢查Shift鍵
             """
 
         private static let promptPrefix = "校正片段："
@@ -225,25 +230,58 @@ struct UnavailableHomophoneCorrectionModel: HomophoneCorrectionModel {
                 }
             }
 
-            var promptText = Self.promptPrefix + request.text
-            if request.readings.contains(where: { $0.hasPrefix("_letter_") }) {
-                let hints = await Self.spellingHints(for: request.editableEnglishWords)
-                if !hints.isEmpty {
-                    promptText += "\n英文拼寫提示：" + hints.joined(separator: "；")
-                }
-            } else {
-                let hints = request.readings.map { $0.hasPrefix("_") ? "｜" : $0 }
-                promptText += "\n注音：" + hints.joined(separator: " ")
-            }
-            if request.text.hasSuffix("嗎。") || request.text.hasSuffix("嗎.") {
-                promptText += "\n句末助詞「嗎」表示疑問時，確認現有的句號是否應原位更正為問號。"
-            }
+            let hints =
+                request.readings.contains(where: { $0.hasPrefix("_letter_") })
+                ? await Self.spellingHints(for: request.editableEnglishWords)
+                : []
+            let promptText = Self.buildPrompt(for: request, spellingHints: hints)
             let options = GenerationOptions(
                 samplingMode: .greedy,
                 temperature: 0.0,
                 maximumResponseTokens: max(request.text.count * 4, 32))
             let response = try await session.respond(to: Prompt(promptText), options: options)
-            return response.content.trimmingCharacters(in: .whitespacesAndNewlines)
+            return Self.normalizeResponse(
+                response.content, precedingContext: request.precedingContext)
+        }
+
+        internal static func normalizeResponse(_ raw: String, precedingContext: String) -> String {
+            let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !precedingContext.isEmpty,
+                trimmed.hasPrefix(precedingContext),
+                trimmed.count > precedingContext.count
+            {
+                return String(trimmed.dropFirst(precedingContext.count))
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
+            }
+            return trimmed
+        }
+
+        internal static func buildPrompt(
+            for request: HomophoneCorrectionRequest,
+            spellingHints: [String]
+        ) -> String {
+            var promptText = Self.promptPrefix + request.text
+            if !request.precedingContext.isEmpty {
+                promptText += "\n前文參考（僅供語意理解，勿重複輸出）：" + request.precedingContext
+            }
+            let matchedTerms = request.protectedTerms.filter { term in
+                !term.isEmpty && request.text.contains(term)
+            }
+            if !matchedTerms.isEmpty {
+                promptText += "\n保留專名（不得改寫）：" + matchedTerms.joined(separator: "、")
+            }
+            if request.readings.contains(where: { !$0.isEmpty && !$0.hasPrefix("_") && $0 != " " })
+            {
+                let bopomofoHints = request.readings.map { $0.hasPrefix("_") ? "｜" : $0 }
+                promptText += "\n注音：" + bopomofoHints.joined(separator: " ")
+            }
+            if !spellingHints.isEmpty {
+                promptText += "\n英文拼寫提示：" + spellingHints.joined(separator: "；")
+            }
+            if request.text.hasSuffix("嗎。") || request.text.hasSuffix("嗎.") {
+                promptText += "\n句末助詞「嗎」表示疑問時，確認現有的句號是否應原位更正為問號。"
+            }
+            return promptText
         }
 
         @MainActor

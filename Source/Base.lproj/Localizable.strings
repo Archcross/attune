@@ -287,3 +287,9 @@
 "Uses Apple’s on-device model to correct typos and suggest wording or spelling changes. All text stays on your Mac." = "Uses Apple’s on-device model to correct typos and suggest wording or spelling changes. All text stays on your Mac.";
 "AI suggestion: %@ (⌥ Return)" = "AI suggestion: %@ (⌥ Return to accept)";
 "AI suggestion: %@ (tap ⌥)" = "AI suggestion: %@ (tap ⌥ to accept)";
+"AI Protected Terms:" = "AI Protected Terms:";
+"Comma or newline separated (e.g. names, terms)" = "Comma or newline separated (e.g. names, terms)";
+"Protected terms will not be modified by AI. Press ⌃⌥↩ while composing to check the full buffer.";
+"AI Checking…" = "AI Checking…";
+"AI No Changes Needed" = "AI No Changes Needed";
+"AI Check Timed Out" = "AI Check Timed Out";

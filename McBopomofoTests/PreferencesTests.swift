@@ -264,6 +264,24 @@ final class PreferencesTests {
         #expect(Preferences.createReport().contains("AI Homophone Correction:"))
     }
 
+    @Test("AI 專名白名單解析、去重與系統報告隱私保護")
+    func testAIProtectedTermsPreferenceParsingAndPrivacy() {
+        #expect(Preferences.allKeys.contains("AIProtectedTerms"))
+        #expect(Preferences.aiProtectedTerms == [])
+
+        let parsed = Preferences.parseAIProtectedTerms(
+            from: "知音, 小麥、王小明；ArchCross\n知音\n  ")
+        #expect(parsed == ["知音", "小麥", "王小明", "ArchCross"])
+        #expect(Preferences.formatAIProtectedTerms(parsed) == "知音、小麥、王小明、ArchCross")
+
+        Preferences.aiProtectedTerms = ["機密專名"]
+        #expect(Preferences.aiProtectedTerms == ["機密專名"])
+
+        let report = Preferences.createReport()
+        #expect(report.contains("AI Protected Terms Count: 1"))
+        #expect(!report.contains("機密專名"))
+    }
+
 }
 
 final class CandidateKeyValidationTests {
