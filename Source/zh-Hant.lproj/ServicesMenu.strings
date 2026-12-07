@@ -7,3 +7,4 @@
 "Convert Text to ASCII Taiwanese Braille" = "將中文轉換成 ASCII 台灣點字";
 "Convert Unicode Taiwanese Braille to Text" = "將 Unicode 台灣點字轉換成中文";
 "Convert ASCII Taiwanese Braille to Text" = "將 ASCII 台灣點字轉換成中文";
+"Add Variant Annotation (Need BPMF IVS Font Support)" = "加上破音字標記（需要使用注音字型）";

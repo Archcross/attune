@@ -314,6 +314,7 @@ final class PreferencesViewModel: NSObject, ObservableObject {
     }
 
     var learnedWordCount: Int { LanguageModelManager.learnedWordCount }
+    var learnedWords: [String] { LanguageModelManager.learnedWords }
 
     func clearPersonalLearning() {
         let alert = NSAlert()

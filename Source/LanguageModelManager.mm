@@ -552,6 +552,18 @@ static void LTLoadVariantAnnotatorData()
     return (NSInteger)gPersonalModel.wordCount();
 }
 
++ (NSArray<NSString *> *)learnedWords
+{
+    NSMutableArray<NSString *> *words = [NSMutableArray array];
+    for (const auto& word : gPersonalModel.wordsByWeight()) {
+        NSString *value = [NSString stringWithUTF8String:word.c_str()];
+        if (value != nil) {
+            [words addObject:value];
+        }
+    }
+    return words;
+}
+
 + (Attune::VariantAnnotator *)variantAnnotator
 {
     return &gVariantAnnotator;

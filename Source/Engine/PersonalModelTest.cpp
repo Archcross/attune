@@ -96,6 +96,18 @@ TEST(PersonalModelTest, OldWordsDisappear) {
   EXPECT_EQ(model.wordCount(), 1);
 }
 
+TEST(PersonalModelTest, ListsWordsByWeight) {
+  PersonalModel model;
+  EXPECT_TRUE(model.wordsByWeight().empty());
+  model.observe({{"我"}, {"丙", true}});
+  model.observe({{"乙", true}});
+  model.observe({{"甲", true}, {"乙", true}});
+  // 只列選過的詞，前後接的詞不算。分量相同時依字碼排序。
+  EXPECT_EQ(model.wordsByWeight(),
+            (std::vector<std::string>{"乙", "丙", "甲"}));
+  EXPECT_EQ(model.wordsByWeight().size(), model.wordCount());
+}
+
 TEST(PersonalModelTest, SerializationRoundTrip) {
   PersonalModel model;
   model.observe({{"小"}, {"翊", true, "易"}, {"說"}});

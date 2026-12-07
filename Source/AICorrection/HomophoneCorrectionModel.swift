@@ -42,7 +42,7 @@ enum HomophoneModelAvailability: Equatable, Sendable {
         switch self {
         case .available:
             return NSLocalizedString(
-                "Uses Apple’s on-device model to correct typos and suggest wording or spelling changes. All text stays on your Mac.",
+                "Also suggests wording and spelling changes. Tap Option (⌥) to accept.",
                 comment: "")
         case .unsupportedOS:
             return NSLocalizedString(

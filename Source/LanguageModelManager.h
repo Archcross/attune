@@ -51,6 +51,8 @@ NS_ASSUME_NONNULL_BEGIN
 /// 刪除所有學習結果與檔案。
 + (BOOL)clearPersonalLearning;
 @property (class, readonly, nonatomic) NSInteger learnedWordCount;
+/// 學過的詞，常用的在前。
+@property (class, readonly, nonatomic) NSArray<NSString *> *learnedWords;
 
 @property (class, readonly, nonatomic) NSString *dataFolderPath;
 @property (class, readonly, nonatomic) NSString *userPhrasesDataPathAttune;

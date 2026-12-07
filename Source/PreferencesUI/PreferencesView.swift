@@ -376,6 +376,9 @@ private struct WindowToolbarConfigurator: NSViewRepresentable {
                 forContentRect: NSRect(origin: .zero, size: targetContentSize))
             frame.origin.x = window.frame.origin.x
             frame.origin.y = window.frame.maxY - frame.height
+            if let visibleFrame = window.screen?.visibleFrame {
+                frame.origin.y = max(frame.origin.y, visibleFrame.minY)
+            }
             guard animate else {
                 window.setFrame(frame, display: true, animate: false)
                 completion()
@@ -548,11 +551,113 @@ private struct CandidatePreferencesView: View {
     }
 }
 
+/// 圖示旁一定附上鍵名：單看 ↩ 容易誤認成「返回」。
+private struct KeyCap: View {
+    let symbol: String
+    let name: String
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Image(systemName: symbol)
+                .accessibilityHidden(true)
+            Text(verbatim: name)
+        }
+        .font(.callout)
+        .foregroundStyle(.primary)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 3)
+        .background(.quaternary, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+    }
+}
+
+private struct TechnologyRow: View {
+    let symbol: String
+    let title: String
+    let detail: String
+
+    var body: some View {
+        Label {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(localized(title))
+                Text(localized(detail))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        } icon: {
+            Image(systemName: symbol)
+                .foregroundStyle(.tint)
+                .frame(width: 22)
+                .accessibilityHidden(true)
+        }
+    }
+}
+
+struct LearnedWordsView: View {
+    let words: [String]
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(String(format: localized("%ld words learned"), words.count))
+                    .font(.headline)
+                Text(localized("Most used first."))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            List(words, id: \.self) { word in
+                Text(verbatim: word)
+                    .textSelection(.enabled)
+            }
+            .listStyle(.inset(alternatesRowBackgrounds: true))
+            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            HStack {
+                Spacer()
+                Button(localized("Done")) { dismiss() }
+                    .keyboardShortcut(.defaultAction)
+            }
+        }
+        .padding(20)
+        .frame(width: 320, height: 420)
+    }
+}
+
 private struct AIAndLearningPreferencesView: View {
+    private static let sourceURL = URL(string: "https://github.com/Archcross/attune")!
+
     @EnvironmentObject private var preferences: PreferencesViewModel
+    @State private var showsLearnedWords = false
 
     var body: some View {
         PreferencesForm {
+            // 這裡的每一句都要和程式實際行為一致，改動 AI 或儲存方式時一併更新。
+            Section(localized("AI Technology")) {
+                TechnologyRow(
+                    symbol: "cpu", title: "Apple’s On-Device Model",
+                    detail:
+                        "AI correction uses Apple Foundation Models, built into macOS. It runs entirely on this Mac and works offline."
+                )
+                TechnologyRow(
+                    symbol: "lock.shield", title: "Your Text Stays on This Mac",
+                    detail:
+                        "No cloud AI and no account. Text checked by AI is never uploaded, saved, or used to train AI."
+                )
+                TechnologyRow(
+                    symbol: "checkmark.seal", title: "Verified Before Any Change",
+                    detail:
+                        "AI changes are checked against the keys you typed and the dictionary before they are applied. When unsure, Attune only shows a suggestion and you decide."
+                )
+                LabeledContent {
+                    Link(localized("View Source"), destination: Self.sourceURL)
+                } label: {
+                    TechnologyRow(
+                        symbol: "chevron.left.forwardslash.chevron.right",
+                        title: "Open Source",
+                        detail: "The code is public, so anyone can check how this works.")
+                }
+            }
+
             Section(rowTitle("AI Text Correction:")) {
                 // The setting is on by default, but reads as off where the model cannot run.
                 Toggle(
@@ -569,6 +674,21 @@ private struct AIAndLearningPreferencesView: View {
                 }
                 .disabled(!preferences.isAIHomophoneCorrectionAvailable)
 
+                LabeledContent {
+                    HStack(spacing: 4) {
+                        KeyCap(symbol: "option", name: "Option")
+                        Text(verbatim: "+")
+                        KeyCap(symbol: "return", name: "Enter")
+                    }
+                    .accessibilityElement(children: .combine)
+                } label: {
+                    Text(localized("Check the Whole Sentence Now"))
+                    Text(
+                        localized(
+                            "Press while composing and AI checks everything you have not sent yet."
+                        ))
+                }
+
                 VStack(alignment: .leading, spacing: 6) {
                     Text(rowTitle("AI Protected Terms:"))
                     TextField(
@@ -579,17 +699,17 @@ private struct AIAndLearningPreferencesView: View {
                     .labelsHidden()
                     .textFieldStyle(.roundedBorder)
                     FormCaption(
-                        "Protected terms will not be modified by AI. Press ⌥↩ while composing to check the full buffer."
+                        "Protected terms will not be modified by AI."
                     )
                 }
             }
 
-            Section(rowTitle("Personal Learning:")) {
+            Section(localized("AI Personal Vocabulary Learning")) {
                 Toggle(isOn: $preferences.personalLearningEnabled) {
                     Text(localized("Learn from the words I choose"))
                     Text(
                         localized(
-                            "Remembers words you pick or accept with ⌥, along with their neighboring words and counts. Whole sentences are never saved, and nothing leaves this Mac. AI will not change learned words without asking."
+                            "Each time you pick a word or accept a suggestion, Attune remembers it and the words around it, then puts your choice first in similar sentences. Frequent choices count more and unused ones fade. Only words are saved, never whole sentences, and they stay on this Mac."
                         ))
                 }
 
@@ -598,12 +718,20 @@ private struct AIAndLearningPreferencesView: View {
                         format: NSLocalizedString("%ld words learned", comment: ""),
                         preferences.learnedWordCount)
                 ) {
-                    Button(localized("Clear Learned Words…")) {
-                        preferences.clearPersonalLearning()
+                    HStack {
+                        Button(localized("View Learned Words…")) {
+                            showsLearnedWords = true
+                        }
+                        Button(localized("Clear Learned Words…")) {
+                            preferences.clearPersonalLearning()
+                        }
                     }
                     .disabled(preferences.learnedWordCount == 0)
                 }
             }
+        }
+        .sheet(isPresented: $showsLearnedWords) {
+            LearnedWordsView(words: preferences.learnedWords)
         }
         .onAppear {
             preferences.refreshAIHomophoneCorrectionAvailability()
@@ -743,11 +871,35 @@ private struct PreferencesForm<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
-        Form {
-            content
+        ScreenHeightLimit {
+            Form {
+                content
+            }
+            .formStyle(.grouped)
         }
-        .formStyle(.grouped)
-        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// 頁面依內容決定高度。螢幕放不下時縮到放得下，由表單自己捲動。
+private struct ScreenHeightLimit: Layout {
+    /// 標題列、工具列與視窗上下的空間。
+    private static let reservedHeight: CGFloat = 130
+
+    private var maximumHeight: CGFloat {
+        let screenHeight = NSScreen.screens.map(\.visibleFrame.height).min() ?? .infinity
+        return max(screenHeight - Self.reservedHeight, 300)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let content = subviews.first else { return .zero }
+        let size = content.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil))
+        return CGSize(width: size.width, height: min(size.height, maximumHeight))
+    }
+
+    func placeSubviews(
+        in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+    ) {
+        subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
     }
 }
 

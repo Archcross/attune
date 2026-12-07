@@ -186,6 +186,21 @@ bool PersonalModel::isConfirmed(const std::string& previous,
   return pair != it->second.entries.end() && pair->second.confirmations > 0;
 }
 
+std::vector<std::string> PersonalModel::wordsByWeight() const {
+  std::vector<std::string> result;
+  result.reserve(words_.size());
+  for (const auto& [word, entry] : words_) {
+    result.push_back(word);
+  }
+  std::sort(result.begin(), result.end(),
+            [this](const std::string& a, const std::string& b) {
+              const double left = words_.at(a).weight;
+              const double right = words_.at(b).weight;
+              return left != right ? left > right : a < b;
+            });
+  return result;
+}
+
 void PersonalModel::clear() {
   words_.clear();
   followers_.clear();

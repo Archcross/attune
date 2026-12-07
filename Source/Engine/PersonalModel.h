@@ -63,6 +63,8 @@ class PersonalModel {
 
   [[nodiscard]] bool isEmpty() const { return words_.empty(); }
   [[nodiscard]] size_t wordCount() const { return words_.size(); }
+  // 學過的所有詞，分量高的在前。分量相同時依字碼排序，讓每次的順序一致。
+  [[nodiscard]] std::vector<std::string> wordsByWeight() const;
   void clear();
 
   // 純文字格式，方便使用者自行檢視。load 會取代現有內容，格式不符的行略過。
