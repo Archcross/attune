@@ -37,7 +37,7 @@
 #endif
 
 #include "Mandarin/Mandarin.h"
-#include "McBopomofoLM.h"
+#include "AttuneLM.h"
 #include "gramambular2/reading_grid.h"
 
 namespace {
@@ -45,7 +45,7 @@ namespace {
 using Formosa::Gramambular2::ReadingGrid;
 using Formosa::Mandarin::BopomofoKeyboardLayout;
 using Formosa::Mandarin::BopomofoReadingBuffer;
-using McBopomofo::McBopomofoLM;
+using Attune::AttuneLM;
 
 // Prevent the compiler from optimizing away the workload result.
 template <typename T>
@@ -73,8 +73,8 @@ const std::vector<ProfilingScenario>& ProfilingScenarios() {
       },
       {
           "medium",
-          {"vul3", "a94", "5j4", "up", "gj", "bj4", "z83"},
-          "小麥注音輸入法",
+          {"5", "up", "gj", "bj4", "z83"},
+          "知音輸入法",
       },
       {
           "long",
@@ -89,7 +89,7 @@ const std::vector<ProfilingScenario>& ProfilingScenarios() {
 #if defined(__APPLE__)
 os_log_t ProfilingLog() {
   static os_log_t log =
-      os_log_create("org.openvanilla.McBopomofo.EngineProfile",
+      os_log_create("com.archcross.Attune.EngineProfile",
                     OS_LOG_CATEGORY_POINTS_OF_INTEREST);
   return log;
 }
@@ -122,7 +122,7 @@ class EngineProfilingWorkload {
  public:
   explicit EngineProfilingWorkload(
       const std::filesystem::path& languageModelPath)
-      : languageModel_(std::make_shared<McBopomofoLM>()),
+      : languageModel_(std::make_shared<AttuneLM>()),
         grid_(languageModel_),
         readingBuffer_(BopomofoKeyboardLayout::StandardLayout()) {
     languageModel_->loadLanguageModel(languageModelPath.c_str());
@@ -154,7 +154,7 @@ class EngineProfilingWorkload {
   }
 
  private:
-  std::shared_ptr<McBopomofoLM> languageModel_;
+  std::shared_ptr<AttuneLM> languageModel_;
   ReadingGrid grid_;
   BopomofoReadingBuffer readingBuffer_;
 };

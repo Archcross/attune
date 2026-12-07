@@ -4,7 +4,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 SOURCE_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-BUILD_DIR="${BUILD_DIR:-/tmp/McBopomofoEngineProfilerBuild}"
+BUILD_DIR="${BUILD_DIR:-/tmp/AttuneEngineProfilerBuild}"
 NEON_BUILD_DIR="${NEON_BUILD_DIR:-$BUILD_DIR-NEON}"
 OUTPUT_DIR="${OUTPUT_DIR:-$SOURCE_DIR/Engine/Report}"
 PYTHON="${PYTHON:-python3}"

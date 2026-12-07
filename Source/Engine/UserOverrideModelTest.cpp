@@ -27,7 +27,7 @@
 #include "gramambular2/reading_grid.h"
 #include "gtest/gtest.h"
 
-namespace McBopomofo {
+namespace Attune {
 
 namespace {
 constexpr double kFakeNow = 1657772432;
@@ -275,4 +275,4 @@ TEST(UserOverrideModelTest, WalkResultSnapshotTest) {
   ASSERT_EQ(suggestion.candidate, "機油");
 }
 
-}  // namespace McBopomofo
+}  // namespace Attune

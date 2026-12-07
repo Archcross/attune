@@ -104,9 +104,9 @@
 	<key>InputMethodConnectionName</key>
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)_Connection</string>
 	<key>InputMethodServerControllerClass</key>
-	<string>McBopomofoInputMethodController</string>
+	<string>AttuneInputMethodController</string>
 	<key>InputMethodServerDelegateClass</key>
-	<string>McBopomofoInputMethodController</string>
+	<string>AttuneInputMethodController</string>
 	<key>InputMethodServerPreferencesWindowControllerClass</key>
 	<string>PreferencesWindowController</string>
 	<key>LSApplicationCategoryType</key>
@@ -129,7 +129,7 @@
 			<key>NSMenuItem</key>
 			<dict>
 				<key>default</key>
-				<string>Add to McBopomofo User Phrases</string>
+				<string>Add to ArchCross Attune User Phrases</string>
 			</dict>
 			<key>NSMessage</key>
 			<string>addUserPhrase</string>

@@ -30,7 +30,7 @@
 #include "ByteBlockBackedDictionary.h"
 #include "MemoryMappedFile.h"
 
-namespace McBopomofo {
+namespace Attune {
 
 class PhraseReplacementMap {
  public:
@@ -60,6 +60,6 @@ class PhraseReplacementMap {
   MemoryMappedFile mmapedFile_;
 };
 
-}  // namespace McBopomofo
+}  // namespace Attune
 
 #endif  // SRC_ENGINE_PHRASEREPLACEMENTMAP_H_

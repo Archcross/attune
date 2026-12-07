@@ -27,7 +27,7 @@ import InputMethodKit
 import NotifierUI
 import SystemCharacterInfo
 
-extension McBopomofoInputMethodController: @MainActor CandidateControllerDelegate {
+extension AttuneInputMethodController: @MainActor CandidateControllerDelegate {
 
     func candidateCountForController(_ controller: CandidateController) -> UInt {
         if let state = state as? CandidateProvider {
@@ -207,7 +207,7 @@ extension McBopomofoInputMethodController: @MainActor CandidateControllerDelegat
             return nil
         }
 
-        func getMcbopomofoExplanation(for candidate: String, reading: String) -> String? {
+        func getAttuneExplanation(for candidate: String, reading: String) -> String? {
             let state = keyHandler
                 .buildAssociatedPhrasePlainState(
                     withReading: reading,
@@ -239,7 +239,7 @@ extension McBopomofoInputMethodController: @MainActor CandidateControllerDelegat
             return nil
         }
 
-        if let singleExplan = getMcbopomofoExplanation(for: candidate, reading: reading) {
+        if let singleExplan = getAttuneExplanation(for: candidate, reading: reading) {
             return singleExplan
         }
         if !checkIfSystemCharacterInfoReady() {

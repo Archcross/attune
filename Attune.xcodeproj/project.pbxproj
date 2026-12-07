@@ -48,7 +48,7 @@
 		D402D66D3002779000CF3746 /* PreferencesModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D402D6663002779000CF3746 /* PreferencesModel.swift */; };
 		D40EFFA22EB669F900C1728A /* InfoCollector in Frameworks */ = {isa = PBXBuildFile; productRef = D40EFFA12EB669F900C1728A /* InfoCollector */; };
 		D41355D8278D74B5005E5CBD /* LanguageModelManager.mm in Sources */ = {isa = PBXBuildFile; fileRef = D41355D7278D7409005E5CBD /* LanguageModelManager.mm */; };
-		D41355DB278E6D17005E5CBD /* McBopomofoLM.cpp in Sources */ = {isa = PBXBuildFile; fileRef = D41355D9278E6D17005E5CBD /* McBopomofoLM.cpp */; };
+		D41355DB278E6D17005E5CBD /* AttuneLM.cpp in Sources */ = {isa = PBXBuildFile; fileRef = D41355D9278E6D17005E5CBD /* AttuneLM.cpp */; };
 		D41355DE278EA3ED005E5CBD /* UserPhrasesLM.cpp in Sources */ = {isa = PBXBuildFile; fileRef = D41355DC278EA3ED005E5CBD /* UserPhrasesLM.cpp */; };
 		D41B626C2B86EAE900583148 /* BopomofoBraille in Frameworks */ = {isa = PBXBuildFile; productRef = D41B626B2B86EAE900583148 /* BopomofoBraille */; };
 		D41B626F2B87B5C100583148 /* ServiceProviderInputHelper.mm in Sources */ = {isa = PBXBuildFile; fileRef = D41B626E2B87B5C100583148 /* ServiceProviderInputHelper.mm */; };
@@ -128,14 +128,14 @@
 			containerPortal = 6A0D4E9415FC0CFA00ABF4B3 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = 6A0D4EA115FC0D2D00ABF4B3;
-			remoteInfo = McBopomofo;
+			remoteInfo = Attune;
 		};
 		D485D3BA2796A8A000657FF3 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 6A0D4E9415FC0CFA00ABF4B3 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = 6A0D4EA115FC0D2D00ABF4B3;
-			remoteInfo = McBopomofo;
+			remoteInfo = Attune;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -143,8 +143,8 @@
 		6A0D4EA215FC0D2D00ABF4B3 /* Attune.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Attune.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		6A0D4EEF15FC0DA600ABF4B3 /* Bopomofo.tiff */ = {isa = PBXFileReference; lastKnownFileType = image.tiff; path = Bopomofo.tiff; sourceTree = "<group>"; };
 		6A0D4EF015FC0DA600ABF4B3 /* Bopomofo@2x.tiff */ = {isa = PBXFileReference; lastKnownFileType = image.tiff; path = "Bopomofo@2x.tiff"; sourceTree = "<group>"; };
-		6A0D4EF515FC0DA600ABF4B3 /* McBopomofo-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "McBopomofo-Info.plist"; sourceTree = "<group>"; };
-		6A0D4EF615FC0DA600ABF4B3 /* McBopomofo-Prefix.pch */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "McBopomofo-Prefix.pch"; sourceTree = "<group>"; };
+		6A0D4EF515FC0DA600ABF4B3 /* Attune-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "Attune-Info.plist"; sourceTree = "<group>"; };
+		6A0D4EF615FC0DA600ABF4B3 /* Attune-Prefix.pch */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "Attune-Prefix.pch"; sourceTree = "<group>"; };
 		6A0D4F2015FC0EB100ABF4B3 /* Mandarin.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = Mandarin.cpp; sourceTree = "<group>"; };
 		6A0D4F2115FC0EB100ABF4B3 /* Mandarin.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = Mandarin.h; sourceTree = "<group>"; };
 		6A15B32421A51F2300B92CD3 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/MainMenu.xib; sourceTree = "<group>"; };
@@ -173,7 +173,7 @@
 		6A833E4B2F0A0F7F0086AD0C /* bpmfvs-variants.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "bpmfvs-variants.txt"; sourceTree = "<group>"; };
 		6A833E502F0A0FB30086AD0C /* VariantAnnotator.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VariantAnnotator.h; sourceTree = "<group>"; };
 		6A833E512F0A0FB30086AD0C /* VariantAnnotator.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = VariantAnnotator.cpp; sourceTree = "<group>"; };
-		6A93050C279877FF00D370DA /* McBopomofoInstaller-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "McBopomofoInstaller-Bridging-Header.h"; sourceTree = "<group>"; };
+		6A93050C279877FF00D370DA /* AttuneInstaller-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "AttuneInstaller-Bridging-Header.h"; sourceTree = "<group>"; };
 		6ACA41CB15FC1D7500935EF6 /* AttuneInstaller.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AttuneInstaller.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		6ACA41EB15FC1D9000935EF6 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		6ACA41ED15FC1D9000935EF6 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.rtf; name = en; path = en.lproj/License.rtf; sourceTree = "<group>"; };
@@ -207,14 +207,14 @@
 		D40EFFA02EB669BB00C1728A /* InfoCollector */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = InfoCollector; path = Packages/InfoCollector; sourceTree = "<group>"; };
 		D41355D6278D7409005E5CBD /* LanguageModelManager.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = LanguageModelManager.h; sourceTree = "<group>"; };
 		D41355D7278D7409005E5CBD /* LanguageModelManager.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = LanguageModelManager.mm; sourceTree = "<group>"; };
-		D41355D9278E6D17005E5CBD /* McBopomofoLM.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = McBopomofoLM.cpp; sourceTree = "<group>"; };
-		D41355DA278E6D17005E5CBD /* McBopomofoLM.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = McBopomofoLM.h; sourceTree = "<group>"; };
+		D41355D9278E6D17005E5CBD /* AttuneLM.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = AttuneLM.cpp; sourceTree = "<group>"; };
+		D41355DA278E6D17005E5CBD /* AttuneLM.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AttuneLM.h; sourceTree = "<group>"; };
 		D41355DC278EA3ED005E5CBD /* UserPhrasesLM.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = UserPhrasesLM.cpp; sourceTree = "<group>"; };
 		D41355DD278EA3ED005E5CBD /* UserPhrasesLM.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = UserPhrasesLM.h; sourceTree = "<group>"; };
 		D41B626A2B86EAD400583148 /* BopomofoBraille */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = BopomofoBraille; path = Packages/BopomofoBraille; sourceTree = "<group>"; };
 		D41B626D2B87B5C100583148 /* ServiceProviderInputHelper.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ServiceProviderInputHelper.h; sourceTree = "<group>"; };
 		D41B626E2B87B5C100583148 /* ServiceProviderInputHelper.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = ServiceProviderInputHelper.mm; sourceTree = "<group>"; };
-		D427A9BF25ED28CC005D43E0 /* McBopomofo-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "McBopomofo-Bridging-Header.h"; sourceTree = "<group>"; };
+		D427A9BF25ED28CC005D43E0 /* Attune-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Attune-Bridging-Header.h"; sourceTree = "<group>"; };
 		D427F76B278CA1BA004A2160 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		D427F77AEFBEAC26503AA661 /* CandidateKit */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = CandidateKit; path = Packages/CandidateKit; sourceTree = "<group>"; };
 		D427F7A727905E43004A2160 /* TooltipUI */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = TooltipUI; path = Packages/TooltipUI; sourceTree = "<group>"; };
@@ -241,7 +241,7 @@
 		D47F7DCF278C0897002F9DD7 /* NonModalAlertWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NonModalAlertWindowController.swift; sourceTree = "<group>"; };
 		D47F7DD1278C1263002F9DD7 /* UserOverrideModel.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = UserOverrideModel.h; sourceTree = "<group>"; };
 		D47F7DD2278C1263002F9DD7 /* UserOverrideModel.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = UserOverrideModel.cpp; sourceTree = "<group>"; };
-		D485D3B62796A8A000657FF3 /* McBopomofoTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = McBopomofoTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D485D3B62796A8A000657FF3 /* AttuneTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AttuneTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10000012F00000100000002 /* AttuneBrandingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttuneBrandingTests.swift; sourceTree = "<group>"; };
 		A10000022F00000100000006 /* ShiftModeToggleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShiftModeToggleTests.swift; sourceTree = "<group>"; };
 		A10000032F00000100000004 /* ShiftEnterNewlineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShiftEnterNewlineTests.swift; sourceTree = "<group>"; };
@@ -260,7 +260,7 @@
 		D495583A27A5C6C4006ADE1C /* LanguageModelManager+Privates.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "LanguageModelManager+Privates.h"; sourceTree = "<group>"; };
 		D4A13D5927A59D5C003BE359 /* InputMethodController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InputMethodController.swift; sourceTree = "<group>"; };
 		D4A8E43527A9E982002F7A07 /* KeyHandlerPlainBopomofoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyHandlerPlainBopomofoTests.swift; sourceTree = "<group>"; };
-		D4C2A9852B4309D600113711 /* McBopomofoTests-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "McBopomofoTests-Bridging-Header.h"; sourceTree = "<group>"; };
+		D4C2A9852B4309D600113711 /* AttuneTests-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "AttuneTests-Bridging-Header.h"; sourceTree = "<group>"; };
 		D4C2A9862B4309D700113711 /* UTF8HelperTest.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = UTF8HelperTest.mm; sourceTree = "<group>"; };
 		D4C9CAAF27AAC8EC0058DFEA /* NSStringUtils */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = NSStringUtils; path = Packages/NSStringUtils; sourceTree = "<group>"; };
 		D4CB1A5A2B3891FB006EA984 /* DictionaryService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictionaryService.swift; sourceTree = "<group>"; };
@@ -330,7 +330,7 @@
 			children = (
 				D427F766278C9CBD004A2160 /* Packages */,
 				6A0D4EC215FC0D3C00ABF4B3 /* Source */,
-				D485D3B72796A8A000657FF3 /* McBopomofoTests */,
+				D485D3B72796A8A000657FF3 /* AttuneTests */,
 				6A0D4EA315FC0D2D00ABF4B3 /* Products */,
 				D47D73C127A7200500255A50 /* Frameworks */,
 			);
@@ -341,7 +341,7 @@
 			children = (
 				6A0D4EA215FC0D2D00ABF4B3 /* Attune.app */,
 				6ACA41CB15FC1D7500935EF6 /* AttuneInstaller.app */,
-				D485D3B62796A8A000657FF3 /* McBopomofoTests.xctest */,
+				D485D3B62796A8A000657FF3 /* AttuneTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -378,8 +378,8 @@
 				D41B626E2B87B5C100583148 /* ServiceProviderInputHelper.mm */,
 				B058C5262AC9DF51002EDD66 /* ServiceProvider.swift */,
 				D47B92BF27972AC800458394 /* main.swift */,
-				6A0D4EF615FC0DA600ABF4B3 /* McBopomofo-Prefix.pch */,
-				D427A9BF25ED28CC005D43E0 /* McBopomofo-Bridging-Header.h */,
+				6A0D4EF615FC0DA600ABF4B3 /* Attune-Prefix.pch */,
+				D427A9BF25ED28CC005D43E0 /* Attune-Bridging-Header.h */,
 			);
 			path = Source;
 			sourceTree = "<group>";
@@ -405,8 +405,8 @@
 				6ADF5B182BA513E000577D98 /* AssociatedPhrasesV2.h */,
 				6A660A6F2EAF371000D53D7B /* ByteBlockBackedDictionary.cpp */,
 				6A660A6E2EAF371000D53D7B /* ByteBlockBackedDictionary.h */,
-				D41355D9278E6D17005E5CBD /* McBopomofoLM.cpp */,
-				D41355DA278E6D17005E5CBD /* McBopomofoLM.h */,
+				D41355D9278E6D17005E5CBD /* AttuneLM.cpp */,
+				D41355DA278E6D17005E5CBD /* AttuneLM.h */,
 				6ADF5B152BA513E000577D98 /* MemoryMappedFile.cpp */,
 				6ADF5B142BA513E000577D98 /* MemoryMappedFile.h */,
 				6ACC3D422793701600F1B140 /* ParselessLM.cpp */,
@@ -444,7 +444,7 @@
 				6A6ED162279764CD0012872E /* Custom Phrase Templates */,
 				6AFF97F0253B299E007F1C49 /* NonModalAlertWindowController.xib */,
 				6A0D4EEE15FC0DA600ABF4B3 /* Images */,
-				6A0D4EF515FC0DA600ABF4B3 /* McBopomofo-Info.plist */,
+				6A0D4EF515FC0DA600ABF4B3 /* Attune-Info.plist */,
 				D4E33D8D27A838F0006DB1CF /* InfoPlist.strings */,
 				D4E33D8827A838CF006DB1CF /* Localizable.strings */,
 				B0781B372ACA2655003D9F75 /* ServicesMenu.strings */,
@@ -499,7 +499,7 @@
 				6ACA41F015FC1D9000935EF6 /* MainMenu.xib */,
 				6ACA41F215FC1D9000935EF6 /* Installer-Info.plist */,
 				6ACA41F315FC1D9000935EF6 /* Installer-Prefix.pch */,
-				6A93050C279877FF00D370DA /* McBopomofoInstaller-Bridging-Header.h */,
+				6A93050C279877FF00D370DA /* AttuneInstaller-Bridging-Header.h */,
 				D4F0BBE2279B08900071253C /* BundleTranslocate.h */,
 				D4F0BBE3279B08900071253C /* BundleTranslocate.m */,
 				6A68C1C12EC7F2C0005284A0 /* Localizable.stringsdict */,
@@ -555,7 +555,7 @@
 			name = Frameworks;
 			sourceTree = "<group>";
 		};
-		D485D3B72796A8A000657FF3 /* McBopomofoTests */ = {
+		D485D3B72796A8A000657FF3 /* AttuneTests */ = {
 			isa = PBXGroup;
 			children = (
 				D436E23E2CD20B9E00C6155D /* AssociatedPhrasesTests.swift */,
@@ -572,9 +572,9 @@
 				D449AD602B39506D000C5812 /* ServiceProviderTests.swift */,
 				D4EE67572B39685F00F062DE /* DictionaryServiceTests.swift */,
 				D4C2A9862B4309D700113711 /* UTF8HelperTest.mm */,
-				D4C2A9852B4309D600113711 /* McBopomofoTests-Bridging-Header.h */,
+				D4C2A9852B4309D600113711 /* AttuneTests-Bridging-Header.h */,
 			);
-			path = McBopomofoTests;
+			path = AttuneTests;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -597,9 +597,9 @@
 /* End PBXLegacyTarget section */
 
 /* Begin PBXNativeTarget section */
-		6A0D4EA115FC0D2D00ABF4B3 /* McBopomofo */ = {
+		6A0D4EA115FC0D2D00ABF4B3 /* Attune */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 6A0D4EC015FC0D2E00ABF4B3 /* Build configuration list for PBXNativeTarget "McBopomofo" */;
+			buildConfigurationList = 6A0D4EC015FC0D2E00ABF4B3 /* Build configuration list for PBXNativeTarget "Attune" */;
 			buildPhases = (
 				6A0D4E9E15FC0D2D00ABF4B3 /* Sources */,
 				6A0D4E9F15FC0D2D00ABF4B3 /* Frameworks */,
@@ -610,7 +610,7 @@
 			dependencies = (
 				6A38BC2615FC131100A8A51F /* PBXTargetDependency */,
 			);
-			name = McBopomofo;
+			name = Attune;
 			packageProductDependencies = (
 				E6DD753B963D16D71FE37A0B /* CandidateKit */,
 				D427F7A827905E90004A2160 /* TooltipUI */,
@@ -629,9 +629,9 @@
 			productReference = 6A0D4EA215FC0D2D00ABF4B3 /* Attune.app */;
 			productType = "com.apple.product-type.application";
 		};
-		6ACA41CA15FC1D7500935EF6 /* McBopomofoInstaller */ = {
+		6ACA41CA15FC1D7500935EF6 /* AttuneInstaller */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 6ACA41E415FC1D7600935EF6 /* Build configuration list for PBXNativeTarget "McBopomofoInstaller" */;
+			buildConfigurationList = 6ACA41E415FC1D7600935EF6 /* Build configuration list for PBXNativeTarget "AttuneInstaller" */;
 			buildPhases = (
 				6ACA41C715FC1D7500935EF6 /* Sources */,
 				6ACA41C815FC1D7500935EF6 /* Frameworks */,
@@ -642,7 +642,7 @@
 			dependencies = (
 				6ACA420115FC1DCC00935EF6 /* PBXTargetDependency */,
 			);
-			name = McBopomofoInstaller;
+			name = AttuneInstaller;
 			packageProductDependencies = (
 				D427F7B5279086F6004A2160 /* InputSourceHelper */,
 			);
@@ -650,9 +650,9 @@
 			productReference = 6ACA41CB15FC1D7500935EF6 /* AttuneInstaller.app */;
 			productType = "com.apple.product-type.application";
 		};
-		D485D3B52796A8A000657FF3 /* McBopomofoTests */ = {
+		D485D3B52796A8A000657FF3 /* AttuneTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = D485D3BE2796A8A000657FF3 /* Build configuration list for PBXNativeTarget "McBopomofoTests" */;
+			buildConfigurationList = D485D3BE2796A8A000657FF3 /* Build configuration list for PBXNativeTarget "AttuneTests" */;
 			buildPhases = (
 				D485D3B22796A8A000657FF3 /* Sources */,
 				D485D3B32796A8A000657FF3 /* Frameworks */,
@@ -663,9 +663,9 @@
 			dependencies = (
 				D485D3BB2796A8A000657FF3 /* PBXTargetDependency */,
 			);
-			name = McBopomofoTests;
-			productName = McBopomofoTests;
-			productReference = D485D3B62796A8A000657FF3 /* McBopomofoTests.xctest */;
+			name = AttuneTests;
+			productName = AttuneTests;
+			productReference = D485D3B62796A8A000657FF3 /* AttuneTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
@@ -691,7 +691,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 6A0D4E9715FC0CFA00ABF4B3 /* Build configuration list for PBXProject "McBopomofo" */;
+			buildConfigurationList = 6A0D4E9715FC0CFA00ABF4B3 /* Build configuration list for PBXProject "Attune" */;
 			compatibilityVersion = "Xcode 3.2";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -707,10 +707,10 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				6A0D4EA115FC0D2D00ABF4B3 /* McBopomofo */,
-				6ACA41CA15FC1D7500935EF6 /* McBopomofoInstaller */,
+				6A0D4EA115FC0D2D00ABF4B3 /* Attune */,
+				6ACA41CA15FC1D7500935EF6 /* AttuneInstaller */,
 				6A38BC2115FC12FD00A8A51F /* Data */,
-				D485D3B52796A8A000657FF3 /* McBopomofoTests */,
+				D485D3B52796A8A000657FF3 /* AttuneTests */,
 			);
 		};
 /* End PBXProject section */
@@ -803,7 +803,7 @@
 				6A4F5F982879E838008C4307 /* reading_grid.cpp in Sources */,
 				D47F7DD0278C0897002F9DD7 /* NonModalAlertWindowController.swift in Sources */,
 				D456576E279E4F7B00DF6BC9 /* KeyHandlerInput.swift in Sources */,
-				D41355DB278E6D17005E5CBD /* McBopomofoLM.cpp in Sources */,
+				D41355DB278E6D17005E5CBD /* AttuneLM.cpp in Sources */,
 				D47F7DD3278C1263002F9DD7 /* UserOverrideModel.cpp in Sources */,
 				6A0D4F4515FC0EB100ABF4B3 /* Mandarin.cpp in Sources */,
 				6ACC3D452793701600F1B140 /* ParselessLM.cpp in Sources */,
@@ -863,12 +863,12 @@
 		};
 		6ACA420115FC1DCC00935EF6 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 6A0D4EA115FC0D2D00ABF4B3 /* McBopomofo */;
+			target = 6A0D4EA115FC0D2D00ABF4B3 /* Attune */;
 			targetProxy = 6ACA420015FC1DCC00935EF6 /* PBXContainerItemProxy */;
 		};
 		D485D3BB2796A8A000657FF3 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 6A0D4EA115FC0D2D00ABF4B3 /* McBopomofo */;
+			target = 6A0D4EA115FC0D2D00ABF4B3 /* Attune */;
 			targetProxy = D485D3BA2796A8A000657FF3 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
@@ -1131,7 +1131,7 @@
 				GCC_ENABLE_OBJC_EXCEPTIONS = YES;
 				GCC_OPTIMIZATION_LEVEL = 0;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
-				GCC_PREFIX_HEADER = "Source/McBopomofo-Prefix.pch";
+				GCC_PREFIX_HEADER = "Source/Attune-Prefix.pch";
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"DEBUG=1",
 					"$(inherited)",
@@ -1152,7 +1152,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_LABEL = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				INFOPLIST_FILE = "Source/McBopomofo-Info.plist";
+				INFOPLIST_FILE = "Source/Attune-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -1160,10 +1160,10 @@
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.archcross.inputmethod.Attune;
-				PRODUCT_MODULE_NAME = McBopomofo;
+				PRODUCT_MODULE_NAME = Attune;
 				PRODUCT_NAME = Attune;
 				SDKROOT = macosx;
-				SWIFT_OBJC_BRIDGING_HEADER = "Source/McBopomofo-Bridging-Header.h";
+				SWIFT_OBJC_BRIDGING_HEADER = "Source/Attune-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				WRAPPER_EXTENSION = app;
@@ -1192,7 +1192,7 @@
 				GCC_C_LANGUAGE_STANDARD = gnu99;
 				GCC_ENABLE_OBJC_EXCEPTIONS = YES;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
-				GCC_PREFIX_HEADER = "Source/McBopomofo-Prefix.pch";
+				GCC_PREFIX_HEADER = "Source/Attune-Prefix.pch";
 				GCC_TREAT_WARNINGS_AS_ERRORS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
 				GCC_WARN_ABOUT_MISSING_FIELD_INITIALIZERS = YES;
@@ -1208,17 +1208,17 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_LABEL = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				INFOPLIST_FILE = "Source/McBopomofo-Info.plist";
+				INFOPLIST_FILE = "Source/Attune-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.archcross.inputmethod.Attune;
-				PRODUCT_MODULE_NAME = McBopomofo;
+				PRODUCT_MODULE_NAME = Attune;
 				PRODUCT_NAME = Attune;
 				SDKROOT = macosx;
-				SWIFT_OBJC_BRIDGING_HEADER = "Source/McBopomofo-Bridging-Header.h";
+				SWIFT_OBJC_BRIDGING_HEADER = "Source/Attune-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				WRAPPER_EXTENSION = app;
 			};
@@ -1324,7 +1324,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.archcross.AttuneInstaller;
 				PRODUCT_NAME = AttuneInstaller;
 				SDKROOT = macosx;
-				SWIFT_OBJC_BRIDGING_HEADER = "Source/Installer/McBopomofoInstaller-Bridging-Header.h";
+				SWIFT_OBJC_BRIDGING_HEADER = "Source/Installer/AttuneInstaller-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				WRAPPER_EXTENSION = app;
@@ -1365,7 +1365,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.archcross.AttuneInstaller;
 				PRODUCT_NAME = AttuneInstaller;
 				SDKROOT = macosx;
-				SWIFT_OBJC_BRIDGING_HEADER = "Source/Installer/McBopomofoInstaller-Bridging-Header.h";
+				SWIFT_OBJC_BRIDGING_HEADER = "Source/Installer/AttuneInstaller-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				WRAPPER_EXTENSION = app;
 			};
@@ -1417,7 +1417,7 @@
 				SDKROOT = macosx;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_OBJC_BRIDGING_HEADER = "McBopomofoTests/McBopomofoTests-Bridging-Header.h";
+				SWIFT_OBJC_BRIDGING_HEADER = "AttuneTests/AttuneTests-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Attune.app/Contents/MacOS/Attune";
@@ -1464,7 +1464,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
 				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_OBJC_BRIDGING_HEADER = "McBopomofoTests/McBopomofoTests-Bridging-Header.h";
+				SWIFT_OBJC_BRIDGING_HEADER = "AttuneTests/AttuneTests-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 5.0;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Attune.app/Contents/MacOS/Attune";
@@ -1474,7 +1474,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		6A0D4E9715FC0CFA00ABF4B3 /* Build configuration list for PBXProject "McBopomofo" */ = {
+		6A0D4E9715FC0CFA00ABF4B3 /* Build configuration list for PBXProject "Attune" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				6A0D4E9915FC0CFA00ABF4B3 /* Debug */,
@@ -1483,7 +1483,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		6A0D4EC015FC0D2E00ABF4B3 /* Build configuration list for PBXNativeTarget "McBopomofo" */ = {
+		6A0D4EC015FC0D2E00ABF4B3 /* Build configuration list for PBXNativeTarget "Attune" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				6A0D4EBE15FC0D2E00ABF4B3 /* Debug */,
@@ -1501,7 +1501,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		6ACA41E415FC1D7600935EF6 /* Build configuration list for PBXNativeTarget "McBopomofoInstaller" */ = {
+		6ACA41E415FC1D7600935EF6 /* Build configuration list for PBXNativeTarget "AttuneInstaller" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				6ACA41E515FC1D7600935EF6 /* Debug */,
@@ -1510,7 +1510,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		D485D3BE2796A8A000657FF3 /* Build configuration list for PBXNativeTarget "McBopomofoTests" */ = {
+		D485D3BE2796A8A000657FF3 /* Build configuration list for PBXNativeTarget "AttuneTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				D485D3BC2796A8A000657FF3 /* Debug */,

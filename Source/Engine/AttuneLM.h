@@ -21,8 +21,8 @@
 // FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 // OTHER DEALINGS IN THE SOFTWARE.
 
-#ifndef SRC_ENGINE_MCBOPOMOFOLM_H_
-#define SRC_ENGINE_MCBOPOMOFOLM_H_
+#ifndef SRC_ENGINE_ATTUNELM_H_
+#define SRC_ENGINE_ATTUNELM_H_
 
 #include <filesystem>
 #include <functional>
@@ -38,12 +38,12 @@
 #include "UserPhrasesLM.h"
 #include "gramambular2/language_model.h"
 
-namespace McBopomofo {
+namespace Attune {
 
-// McBopomofoLM manages the input method's language models and performs text
+// AttuneLM manages the input method's language models and performs text
 // and macro conversions.
 //
-// When the reading grid requests unigrams from McBopomofoLM, the LM combines
+// When the reading grid requests unigrams from AttuneLM, the LM combines
 // and transforms the unigrams from the primary language model and user phrases.
 // The process is
 //
@@ -53,18 +53,18 @@ namespace McBopomofo {
 // 4. Transform the unigram values with an external converter, if supplied.
 // 5. Remove any duplicates.
 //
-// McBopomofoLM itself is not responsible for reloading custom models (user
+// AttuneLM itself is not responsible for reloading custom models (user
 // phrases, excluded phrases, and replacement map). The LM's owner, usually the
 // input method controller, needs to take care of checking for updates and
-// telling McBopomofoLM to reload as needed.
-class McBopomofoLM : public Formosa::Gramambular2::LanguageModel {
+// telling AttuneLM to reload as needed.
+class AttuneLM : public Formosa::Gramambular2::LanguageModel {
  public:
-  McBopomofoLM() = default;
+  AttuneLM() = default;
 
-  McBopomofoLM(const McBopomofoLM&) = delete;
-  McBopomofoLM(McBopomofoLM&&) = delete;
-  McBopomofoLM& operator=(const McBopomofoLM&) = delete;
-  McBopomofoLM& operator=(McBopomofoLM&&) = delete;
+  AttuneLM(const AttuneLM&) = delete;
+  AttuneLM(AttuneLM&&) = delete;
+  AttuneLM& operator=(const AttuneLM&) = delete;
+  AttuneLM& operator=(AttuneLM&&) = delete;
 
   // Loads (or reloads, if already loaded) the primary language model data file.
   void loadLanguageModel(const char* languageModelDataPath);
@@ -179,6 +179,6 @@ class McBopomofoLM : public Formosa::Gramambular2::LanguageModel {
   std::function<std::string(const std::string&)> macroConverter_;
 };
 
-}  // namespace McBopomofo
+}  // namespace Attune
 
-#endif  // SRC_ENGINE_MCBOPOMOFOLM_H_
+#endif  // SRC_ENGINE_ATTUNELM_H_

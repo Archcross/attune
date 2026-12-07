@@ -76,12 +76,12 @@ class BenchmarkDataset {
         database_(rows_.data(), rows_.size()),
         queryKeys_(MakeQueryKeys()) {}
 
-  const McBopomofo::ParselessPhraseDB& database() const { return database_; }
+  const Attune::ParselessPhraseDB& database() const { return database_; }
   const std::vector<std::string>& queryKeys() const { return queryKeys_; }
 
  private:
   std::string rows_;
-  McBopomofo::ParselessPhraseDB database_;
+  Attune::ParselessPhraseDB database_;
   std::vector<std::string> queryKeys_;
 };
 

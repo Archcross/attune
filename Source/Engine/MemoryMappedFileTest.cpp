@@ -32,13 +32,13 @@
 #include "MemoryMappedFile.h"
 #include "gtest/gtest.h"
 
-namespace McBopomofo {
+namespace Attune {
 
 class TempFile {
  public:
   TempFile(const char* initData, size_t length) {
     std::filesystem::path p = std::filesystem::temp_directory_path() /
-                              "org.openvanilla.mcbopomofo.XXXXXX";
+                              "com.archcross.attune.XXXXXX";
     path_ = p.native();
 
     int fd = mkstemp(path_.data());
@@ -68,7 +68,7 @@ class TempDir {
  public:
   TempDir() {
     std::filesystem::path p = std::filesystem::temp_directory_path() /
-                              "org.openvanilla.mcbopomofo.XXXXXX";
+                              "com.archcross.attune.XXXXXX";
     path_ = p.native();
     char* result = mkdtemp(path_.data());
     assert(result != nullptr);
@@ -184,7 +184,7 @@ TEST(MemoryMappedFileTest, BasicFunctionalities) {
 TEST(MemoryMappedFileTest, OpenFailureOnEmptyFile) {
   std::filesystem::path tmp_file_path =
       std::filesystem::temp_directory_path() /
-      "org.openvanilla.mcbopomofo.memorymappedfiletest-empty-file";
+      "com.archcross.attune.memorymappedfiletest-empty-file";
   std::filesystem::remove(tmp_file_path);
   std::ofstream out(tmp_file_path, std::ios::binary);
   out.close();
@@ -217,4 +217,4 @@ TEST(MemoryMappedFileTest, OpenFailureOnDirectory) {
   EXPECT_FALSE(mf.isOpen());
 }
 
-}  // namespace McBopomofo
+}  // namespace Attune

@@ -35,7 +35,7 @@
 
 using StringViews = std::vector<std::string_view>;
 
-namespace McBopomofo {
+namespace Attune {
 
 static bool VectorsEqual(const std::vector<std::string_view>& a,
                          const std::vector<std::string>& b) {
@@ -255,4 +255,4 @@ TEST(ParselessPhraseDBTest, LookUpByValueWithLongRows) {
   EXPECT_TRUE(db.reverseFindRows("missing").empty());
 }
 
-}  // namespace McBopomofo
+}  // namespace Attune

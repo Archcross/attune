@@ -24,7 +24,7 @@
 import Foundation
 import Testing
 
-@testable import McBopomofo
+@testable import Attune
 
 @Suite("Attune Branding and Isolation Tests", .serialized)
 final class AttuneBrandingTests {
@@ -113,10 +113,10 @@ final class AttuneBrandingTests {
     @Test("Test localized UI strings use new branding without McBopomofo")
     func testLocalizedBrandingStrings() {
         let keys = [
-            "About McBopomofo…",
-            "McBopomofo Preferences",
-            "McBopomofo is up to date.",
-            "Check McBopomofo menu for user file issues",
+            "About ArchCross Attune…",
+            "ArchCross Attune Preferences",
+            "ArchCross Attune is up to date.",
+            "Check ArchCross Attune menu for user file issues",
         ]
         for key in keys {
             let localized = Bundle.main.localizedString(forKey: key, value: nil, table: nil)

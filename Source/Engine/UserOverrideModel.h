@@ -31,7 +31,7 @@
 
 #include "gramambular2/reading_grid.h"
 
-namespace McBopomofo {
+namespace Attune {
 
 class UserOverrideModel {
  public:
@@ -86,6 +86,6 @@ class UserOverrideModel {
   std::map<std::string, std::list<KeyObservationPair>::iterator> lruMap_;
 };
 
-}  // namespace McBopomofo
+}  // namespace Attune
 
 #endif  // SRC_ENGINE_USEROVERRIDEMODEL_H_

@@ -22,17 +22,17 @@
 // OTHER DEALINGS IN THE SOFTWARE.
 
 #import "LanguageModelManager.h"
-#import "McBopomofoLM.h"
+#import "AttuneLM.h"
 #import "UserOverrideModel.h"
 #import "VariantAnnotator.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
 @interface LanguageModelManager ()
-@property (class, readonly, nonatomic) McBopomofo::McBopomofoLM *languageModelMcBopomofo;
-@property (class, readonly, nonatomic) McBopomofo::McBopomofoLM *languageModelPlainBopomofo;
-@property (class, readonly, nonatomic) McBopomofo::UserOverrideModel *userOverrideModel;
-@property (class, readonly, nonatomic) McBopomofo::VariantAnnotator *variantAnnotator;
+@property (class, readonly, nonatomic) Attune::AttuneLM *languageModelAttune;
+@property (class, readonly, nonatomic) Attune::AttuneLM *languageModelPlainBopomofo;
+@property (class, readonly, nonatomic) Attune::UserOverrideModel *userOverrideModel;
+@property (class, readonly, nonatomic) Attune::VariantAnnotator *variantAnnotator;
 @end
 
 NS_ASSUME_NONNULL_END

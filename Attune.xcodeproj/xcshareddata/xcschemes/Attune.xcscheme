@@ -16,8 +16,8 @@
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "6A0D4EA115FC0D2D00ABF4B3"
                BuildableName = "Attune.app"
-               BlueprintName = "McBopomofo"
-               ReferencedContainer = "container:McBopomofo.xcodeproj">
+               BlueprintName = "Attune"
+               ReferencedContainer = "container:Attune.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -34,9 +34,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "D485D3B52796A8A000657FF3"
-               BuildableName = "McBopomofoTests.xctest"
-               BlueprintName = "McBopomofoTests"
-               ReferencedContainer = "container:McBopomofo.xcodeproj">
+               BuildableName = "AttuneTests.xctest"
+               BlueprintName = "AttuneTests"
+               ReferencedContainer = "container:Attune.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -57,8 +57,8 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "6A0D4EA115FC0D2D00ABF4B3"
             BuildableName = "Attune.app"
-            BlueprintName = "McBopomofo"
-            ReferencedContainer = "container:McBopomofo.xcodeproj">
+            BlueprintName = "Attune"
+            ReferencedContainer = "container:Attune.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -74,8 +74,8 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "6A0D4EA115FC0D2D00ABF4B3"
             BuildableName = "Attune.app"
-            BlueprintName = "McBopomofo"
-            ReferencedContainer = "container:McBopomofo.xcodeproj">
+            BlueprintName = "Attune"
+            ReferencedContainer = "container:Attune.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

@@ -41,11 +41,11 @@ NS_ASSUME_NONNULL_BEGIN
 + (nullable NSString *)readingFor:(NSString *)phrase;
 
 @property (class, readonly, nonatomic) NSString *dataFolderPath;
-@property (class, readonly, nonatomic) NSString *userPhrasesDataPathMcBopomofo;
+@property (class, readonly, nonatomic) NSString *userPhrasesDataPathAttune;
 @property (class, readonly, nonatomic) NSString *userPhrasesDataPathPlainBopomofo;
-@property (class, readonly, nonatomic) NSString *excludedPhrasesDataPathMcBopomofo;
+@property (class, readonly, nonatomic) NSString *excludedPhrasesDataPathAttune;
 @property (class, readonly, nonatomic) NSString *excludedPhrasesDataPathPlainBopomofo;
-@property (class, readonly, nonatomic) NSString *phraseReplacementDataPathMcBopomofo;
+@property (class, readonly, nonatomic) NSString *phraseReplacementDataPathAttune;
 @property (class, assign, nonatomic) BOOL phraseReplacementEnabled;
 
 @end

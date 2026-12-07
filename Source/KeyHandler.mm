@@ -24,8 +24,8 @@
 #import "KeyHandler.h"
 #import "LanguageModelManager+Privates.h"
 #import "Mandarin.h"
-#import "McBopomofo-Swift.h"
-#import "McBopomofoLM.h"
+#import "Attune-Swift.h"
+#import "AttuneLM.h"
 #import "UTF8Helper.h"
 #import "UserOverrideModel.h"
 #import "reading_grid.h"
@@ -69,10 +69,10 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
     Formosa::Mandarin::BopomofoReadingBuffer *_bpmfReadingBuffer;
 
     // language model
-    McBopomofo::McBopomofoLM *_languageModel;
+    Attune::AttuneLM *_languageModel;
 
     // user override model
-    McBopomofo::UserOverrideModel *_userOverrideModel;
+    Attune::UserOverrideModel *_userOverrideModel;
 
     Formosa::Gramambular2::ReadingGrid *_grid;
     Formosa::Gramambular2::ReadingGrid::WalkResult _latestWalk;
@@ -90,7 +90,7 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
 - (void)setInputMode:(NSString *)value
 {
     NSString *newInputMode;
-    McBopomofo::McBopomofoLM *newLanguageModel;
+    Attune::AttuneLM *newLanguageModel;
 
     if ([value isKindOfClass:[NSString class]] && [value isEqual:InputModePlainBopomofo]) {
         newInputMode = InputModePlainBopomofo;
@@ -98,7 +98,7 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
         newLanguageModel->setPhraseReplacementEnabled(false);
     } else {
         newInputMode = InputModeBopomofo;
-        newLanguageModel = [LanguageModelManager languageModelMcBopomofo];
+        newLanguageModel = [LanguageModelManager languageModelAttune];
         newLanguageModel->setPhraseReplacementEnabled(Preferences.phraseReplacementEnabled);
     }
     newLanguageModel->setExternalConverterEnabled(Preferences.chineseConversionStyle == ChineseConversionStyleModel);
@@ -139,7 +139,7 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
         _bpmfReadingBuffer = new Formosa::Mandarin::BopomofoReadingBuffer(Formosa::Mandarin::BopomofoKeyboardLayout::StandardLayout());
 
         // create the lattice builder
-        _languageModel = [LanguageModelManager languageModelMcBopomofo];
+        _languageModel = [LanguageModelManager languageModelAttune];
         _languageModel->setPhraseReplacementEnabled(Preferences.phraseReplacementEnabled);
         _userOverrideModel = [LanguageModelManager userOverrideModel];
 
@@ -247,7 +247,7 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
     // do the override, the nodes that represent A and D may not carry the same
     // values after the next walk, since the underlying reading is now a-bcef-d
     // and that does not necessary guarantee that A and D will be there.
-    std::vector<std::string> originalNodeValues = McBopomofo::Split((*nodeIter)->value());
+    std::vector<std::string> originalNodeValues = Attune::Split((*nodeIter)->value());
     if (originalNodeValues.size() == (*nodeIter)->spanningLength()) {
         // Only performs this if the condition is satisfied.
         size_t overrideIndex = accumulatedCursor - (*nodeIter)->spanningLength();
@@ -279,11 +279,11 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
 
     std::string associatedPhraseReading(phraseReading.UTF8String);
     std::string associatedPhraseValue(phraseValue.UTF8String);
-    std::vector<std::string> associatedPhraseValues = McBopomofo::Split(associatedPhraseValue);
+    std::vector<std::string> associatedPhraseValues = Attune::Split(associatedPhraseValue);
 
     // Compute how many more reading do we have to insert.
     size_t nodeSpanningLength = (*nodeIter)->spanningLength();
-    std::vector<std::string> splitReadings = McBopomofo::AssociatedPhrasesV2::SplitReadings(associatedPhraseReading);
+    std::vector<std::string> splitReadings = Attune::AssociatedPhrasesV2::SplitReadings(associatedPhraseReading);
     size_t splitReadingsSize = splitReadings.size();
     if (nodeSpanningLength >= splitReadingsSize) {
         // Shouldn't happen
@@ -343,7 +343,7 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
 {
     InputState *state = inState;
     UniChar charCode = input.charCode;
-    McBopomofoEmacsKey emacsKey = input.emacsKey;
+    AttuneEmacsKey emacsKey = input.emacsKey;
 
     // MARK: Handle Selecting Feature
     if ([state isKindOfClass:[InputStateSelectingFeature class]] ||
@@ -555,7 +555,7 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
 
         // get user override model suggestion
         if (_inputMode != InputModePlainBopomofo) {
-            McBopomofo::UserOverrideModel::Suggestion suggestion = _userOverrideModel->suggest(_latestWalk, self.actualCandidateCursorIndex, [NSDate date].timeIntervalSince1970);
+            Attune::UserOverrideModel::Suggestion suggestion = _userOverrideModel->suggest(_latestWalk, self.actualCandidateCursorIndex, [NSDate date].timeIntervalSince1970);
             if (!suggestion.empty()) {
                 Formosa::Gramambular2::ReadingGrid::Node::OverrideType type = suggestion.forceHighScoreOverride ? Formosa::Gramambular2::ReadingGrid::Node::OverrideType::kOverrideValueWithHighScore : Formosa::Gramambular2::ReadingGrid::Node::OverrideType::kOverrideValueWithScoreFromTopUnigram;
                 _grid->overrideCandidate(self.actualCandidateCursorIndex, suggestion.candidate, type);
@@ -641,7 +641,7 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
         size_t originalCursorIndex = _grid->cursor();
 
         // Note: When the cursor is at the end of the composing buffer and the
-        // preference that make McBopomofo be like MS Bopomofo are on, the
+        // preference that make Attune be like MS Bopomofo are on, the
         // cursor should be moved to the begin of the last character.
         if (originalCursorIndex == _grid->length() && Preferences.selectPhraseAfterCursorAsCandidate && Preferences.moveCursorAfterSelectingCandidate) {
             _grid->setCursor(originalCursorIndex - 1);
@@ -663,22 +663,22 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
     }
 
     // MARK: Cursor backward
-    if (input.isCursorBackward || emacsKey == McBopomofoEmacsKeyBackward) {
+    if (input.isCursorBackward || emacsKey == AttuneEmacsKeyBackward) {
         return [self _handleBackwardWithState:state input:input stateCallback:stateCallback errorCallback:errorCallback];
     }
 
     // MARK:  Cursor forward
-    if (input.isCursorForward || emacsKey == McBopomofoEmacsKeyForward) {
+    if (input.isCursorForward || emacsKey == AttuneEmacsKeyForward) {
         return [self _handleForwardWithState:state input:input stateCallback:stateCallback errorCallback:errorCallback];
     }
 
     // MARK: Home
-    if (input.isHome || emacsKey == McBopomofoEmacsKeyHome) {
+    if (input.isHome || emacsKey == AttuneEmacsKeyHome) {
         return [self _handleHomeWithState:state stateCallback:stateCallback errorCallback:errorCallback];
     }
 
     // MARK: End
-    if (input.isEnd || emacsKey == McBopomofoEmacsKeyEnd) {
+    if (input.isEnd || emacsKey == AttuneEmacsKeyEnd) {
         return [self _handleEndWithState:state stateCallback:stateCallback errorCallback:errorCallback];
     }
 
@@ -693,7 +693,7 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
     }
 
     // MARK: Delete
-    if (input.isDelete || emacsKey == McBopomofoEmacsKeyDelete) {
+    if (input.isDelete || emacsKey == AttuneEmacsKeyDelete) {
         return [self _handleDeleteWithState:state stateCallback:stateCallback errorCallback:errorCallback];
     }
 
@@ -1361,7 +1361,7 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
     }
 
     // Shift + left
-    if ((input.isCursorBackward || input.emacsKey == McBopomofoEmacsKeyBackward)
+    if ((input.isCursorBackward || input.emacsKey == AttuneEmacsKeyBackward)
         && (input.isShiftHold)) {
         NSUInteger index = state.markerIndex;
         if (index > 0) {
@@ -1383,7 +1383,7 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
     }
 
     // Shift + Right
-    if ((input.isCursorForward || input.emacsKey == McBopomofoEmacsKeyForward)
+    if ((input.isCursorForward || input.emacsKey == AttuneEmacsKeyForward)
         && (input.isShiftHold)) {
         NSUInteger index = state.markerIndex;
         if (index < state.composingBuffer.length) {
@@ -1788,7 +1788,7 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
         return YES;
     }
 
-    BOOL isPageDown = charCode == 32 || input.isPageDown || input.emacsKey == McBopomofoEmacsKeyNextPage;
+    BOOL isPageDown = charCode == 32 || input.isPageDown || input.emacsKey == AttuneEmacsKeyNextPage;
     BOOL isPageUp = input.isPageUp;
     switch (Preferences.allowMovingCursorWhenChoosingCandidates) {
     case MovingCursorKeyUseJK:
@@ -1830,7 +1830,7 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
         return YES;
     }
 
-    if (input.emacsKey == McBopomofoEmacsKeyBackward) {
+    if (input.emacsKey == AttuneEmacsKeyBackward) {
         BOOL updated = [gCurrentCandidateController highlightPreviousCandidate];
         if (!updated) {
             errorCallback();
@@ -1845,7 +1845,7 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
         return YES;
     }
 
-    if (input.emacsKey == McBopomofoEmacsKeyForward) {
+    if (input.emacsKey == AttuneEmacsKeyForward) {
         BOOL updated = [gCurrentCandidateController highlightNextCandidate];
         if (!updated) {
             errorCallback();
@@ -1867,7 +1867,7 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
         return YES;
     }
 
-    if (input.isHome || input.emacsKey == McBopomofoEmacsKeyHome) {
+    if (input.isHome || input.emacsKey == AttuneEmacsKeyHome) {
         if (![gCurrentCandidateController navigate:CKCandidateNavigationHome]) {
             errorCallback();
         }
@@ -1879,7 +1879,7 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
         return NO;
     }
 
-    if (input.isEnd || input.emacsKey == McBopomofoEmacsKeyEnd) {
+    if (input.isEnd || input.emacsKey == AttuneEmacsKeyEnd) {
         if (![gCurrentCandidateController navigate:CKCandidateNavigationEnd]) {
             errorCallback();
         }
@@ -2246,8 +2246,8 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
 
     // Validate that the value's codepoint count is the same as the number
     // of readings. This is a strict requirement for the associated phrases.
-    std::vector<std::string> codepoints = McBopomofo::Split((*nodePtrIt)->value());
-    std::vector<std::string> readings = McBopomofo::AssociatedPhrasesV2::SplitReadings((*nodePtrIt)->reading());
+    std::vector<std::string> codepoints = Attune::Split((*nodePtrIt)->value());
+    std::vector<std::string> readings = Attune::AssociatedPhrasesV2::SplitReadings((*nodePtrIt)->reading());
     if (codepoints.size() != readings.size()) {
         errorCallback();
         return YES;
@@ -2316,7 +2316,7 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
             value << cp;
         }
 
-        NSString *combinedReading = @(McBopomofo::AssociatedPhrasesV2::CombineReadings(rdSlice).c_str());
+        NSString *combinedReading = @(Attune::AssociatedPhrasesV2::CombineReadings(rdSlice).c_str());
         NSString *actualValue = @(value.str().c_str());
         BuildAssociatedPhraseParams *params = [[BuildAssociatedPhraseParams alloc] init];
         params.previousState = state;
@@ -2369,18 +2369,18 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
         size_t composedValueLength = value.length();
 
         bool nodeHasBopomofoAnnotation = false;
-        McBopomofo::VariantAnnotator::CombinedResult nodeAnnotationResult;
+        Attune::VariantAnnotator::CombinedResult nodeAnnotationResult;
         if (!Preferences.bopomofoFontAnnotationSupportEnabled || _inputMode == InputModePlainBopomofo) {
             composed += value;
         } else if (!LanguageModelManager.variantAnnotator->loaded()) {
             composed += value;
         } else {
-            size_t cpLen = McBopomofo::CodePointCount(value);
+            size_t cpLen = Attune::CodePointCount(value);
             if (cpLen != node->spanningLength()) {
                 composed += value;
             } else {
-                std::vector<std::string> characters = McBopomofo::Split(value);
-                std::vector<std::string> readings = McBopomofo::AssociatedPhrasesV2::SplitReadings(node->reading());
+                std::vector<std::string> characters = Attune::Split(value);
+                std::vector<std::string> readings = Attune::AssociatedPhrasesV2::SplitReadings(node->reading());
                 if (readings.size() != cpLen) {
                     composed += value;
                 } else {
@@ -2410,12 +2410,12 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
 
         // The builder cursor is in the middle of the node.
         size_t distance = builderCursor - runningCursor;
-        size_t valueCodePointCount = McBopomofo::CodePointCount(value);
+        size_t valueCodePointCount = Attune::CodePointCount(value);
 
         // The actual partial value's code point length is the shorter of the
         // distance and the value's code point count.
         size_t cpLen = std::min(distance, valueCodePointCount);
-        std::string actualValue = McBopomofo::SubstringToCodePoints(value, cpLen);
+        std::string actualValue = Attune::SubstringToCodePoints(value, cpLen);
 
         if (nodeHasBopomofoAnnotation) {
             composedCursor += nodeAnnotationResult.accumulatedStringLength[cpLen];
@@ -2564,9 +2564,9 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
     }
 
     std::string cppValue(actualValue.UTF8String);
-    std::vector<std::string> readings = McBopomofo::AssociatedPhrasesV2::SplitReadings(std::string(reading.UTF8String));
+    std::vector<std::string> readings = Attune::AssociatedPhrasesV2::SplitReadings(std::string(reading.UTF8String));
 
-    std::vector<McBopomofo::AssociatedPhrasesV2::Phrase> phrases = _languageModel->findAssociatedPhrasesV2(cppValue, readings);
+    std::vector<Attune::AssociatedPhrasesV2::Phrase> phrases = _languageModel->findAssociatedPhrasesV2(cppValue, readings);
     if (!phrases.empty()) {
         NSMutableArray<InputStateCandidate *> *array = [NSMutableArray array];
         for (const auto& phrase : phrases) {
@@ -2583,7 +2583,7 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
                 }
             }
             std::vector<std::string> readingsWithoutPrefix { readingIter, phrase.readings.cend() };
-            std::string combinedReading = McBopomofo::AssociatedPhrasesV2::CombineReadings(readingsWithoutPrefix);
+            std::string combinedReading = Attune::AssociatedPhrasesV2::CombineReadings(readingsWithoutPrefix);
 
             NSString *candidateReading = @(combinedReading.c_str());
             NSString *candidateValue = @(valueWithoutPrefix.c_str());
@@ -2600,14 +2600,14 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
 {
     BOOL scToTc = Preferences.chineseConversionEnabled && Preferences.chineseConversionStyle == ChineseConversionStyleModel;
 
-    std::vector<std::string> splitReadings = McBopomofo::AssociatedPhrasesV2::SplitReadings(std::string(params.reading.UTF8String));
+    std::vector<std::string> splitReadings = Attune::AssociatedPhrasesV2::SplitReadings(std::string(params.reading.UTF8String));
     NSString *actualValue = params.value;
     if (scToTc) {
         // The data is in Traditional Chinese, and so if ChineseConversionStyleModel is enabled, we need to convert the prefix back.
         actualValue = [[OpenCCBridge sharedInstance] convertToTraditional:actualValue];
     }
     std::string prefixValue(actualValue.UTF8String);
-    std::vector<McBopomofo::AssociatedPhrasesV2::Phrase> phrases = _languageModel->findAssociatedPhrasesV2(prefixValue, splitReadings);
+    std::vector<Attune::AssociatedPhrasesV2::Phrase> phrases = _languageModel->findAssociatedPhrasesV2(prefixValue, splitReadings);
 
     if (phrases.empty()) {
         return nil;
@@ -2615,7 +2615,7 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
 
     NSMutableArray<InputStateCandidate *> *array = [NSMutableArray array];
     for (const auto& phrase : phrases) {
-        std::string combinedReading = McBopomofo::AssociatedPhrasesV2::CombineReadings(phrase.readings);
+        std::string combinedReading = Attune::AssociatedPhrasesV2::CombineReadings(phrase.readings);
         NSString *candidateReading = @(combinedReading.c_str());
         NSString *candidateValue = @(phrase.value.c_str());
 
@@ -2640,18 +2640,18 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
 {
     NSMutableArray<NSString *> *array = [NSMutableArray array];
 
-    std::vector<McBopomofo::McBopomofoLM::UserFileIssue> issues = _languageModel->getUserFileIssues();
+    std::vector<Attune::AttuneLM::UserFileIssue> issues = _languageModel->getUserFileIssues();
     for (const auto& issue : issues) {
         NSMutableString *msg = [NSMutableString string];
 
         switch (issue.fileType) {
-        case McBopomofo::McBopomofoLM::UserFileType::USER_PHRASES:
+        case Attune::AttuneLM::UserFileType::USER_PHRASES:
             [msg appendString:NSLocalizedString(@"User phrase file", "")];
             break;
-        case McBopomofo::McBopomofoLM::UserFileType::EXCLUDED_PHRASES:
+        case Attune::AttuneLM::UserFileType::EXCLUDED_PHRASES:
             [msg appendString:NSLocalizedString(@"Excluded phrase file", "")];
             break;
-        case McBopomofo::McBopomofoLM::UserFileType::PHRASE_REPLACEMENT_MAP:
+        case Attune::AttuneLM::UserFileType::PHRASE_REPLACEMENT_MAP:
             [msg appendString:NSLocalizedString(@"Phrase replacement file", "")];
             break;
         default:
@@ -2664,13 +2664,13 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
         [msg appendFormat:NSLocalizedString(@"line %lu: ", ""), issue.lineNumber];
 
         switch (issue.issueType) {
-        case McBopomofo::McBopomofoLM::IssueType::MISSING_SECOND_COLUMN:
+        case Attune::AttuneLM::IssueType::MISSING_SECOND_COLUMN:
             [msg appendString:NSLocalizedString(@"Only one column was found.", "")];
             break;
-        case McBopomofo::McBopomofoLM::IssueType::NULL_CHARACTER_IN_TEXT:
+        case Attune::AttuneLM::IssueType::NULL_CHARACTER_IN_TEXT:
             [msg appendString:NSLocalizedString(@"Illegal NULL character was found.", "")];
             break;
-        case McBopomofo::McBopomofoLM::IssueType::NO_ISSUE:
+        case Attune::AttuneLM::IssueType::NO_ISSUE:
         default:
             // Shouldn't happen, and so the string is not localized.
             [msg appendString:@"Unknown issue."];
@@ -2711,7 +2711,7 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
 
         std::string nodeReadingStr = node->reading();
         std::string nodeValueStr = node->value();
-        std::vector<std::string> codepoints = McBopomofo::Split(nodeValueStr);
+        std::vector<std::string> codepoints = Attune::Split(nodeValueStr);
         BOOL isOneToOne = (codepoints.size() == spanLen);
         BOOL nodeIsOverridden = node->isOverridden();
         BOOL isUserPhrase = _languageModel->isUserPhrase(nodeReadingStr, nodeValueStr);
@@ -2776,7 +2776,7 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
     auto addIfValid = [&](NSString *key) {
         NSArray<NSString *> *parts = [key componentsSeparatedByString:@"-"];
         if (parts.count == 0 || parts.count > Formosa::Gramambular2::ReadingGrid::kMaximumSpanLength ||
-            parts.count != McBopomofo::Split(target).size() || [result containsObject:parts]) {
+            parts.count != Attune::Split(target).size() || [result containsObject:parts]) {
             return;
         }
         const auto unigrams = _languageModel->getUnigrams(key.UTF8String);
@@ -2904,7 +2904,7 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
         for (NSUInteger i = 0; i < edit.replacementValues.count; ++i) {
             NSArray<NSString *> *parts = edit.replacementReadings[i];
             std::string value(edit.replacementValues[i].UTF8String);
-            auto characters = McBopomofo::Split(value);
+            auto characters = Attune::Split(value);
             if (parts.count == 0 || parts.count != characters.size() ||
                 parts.count > Grid::kMaximumSpanLength) {
                 return NO;
@@ -3003,7 +3003,7 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
         size_t index = 0;
         for (const auto& node : walk.nodes) {
             const size_t length = node->spanningLength();
-            auto characters = McBopomofo::Split(node->value());
+            auto characters = Attune::Split(node->value());
             if (characters.size() != length) {
                 characters.assign(length, "");
                 characters.front() = node->value();

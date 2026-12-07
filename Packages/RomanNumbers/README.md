@@ -3,7 +3,7 @@
 Copyright (c) 2022 and onwards The McBopomofo Authors.
 
 RomanNumbers converts decimal integers into Roman numerals and exposes the API
-to both Swift and Objective-C callers. It powers McBopomofo features that
+to both Swift and Objective-C callers. It powers ArchCross Attune features that
 present formatted numerals inside the candidate window and user preferences.
 
 ## Requirements

@@ -25,7 +25,7 @@ import CandidateKit
 import Cocoa
 import InputMethodKit
 
-// CandidateKit integration added @MainActor to McBopomofoInputMethodController.
+// CandidateKit integration added @MainActor to AttuneInputMethodController.
 // Keep this helper at file scope so it does not inherit main actor isolation
 // as a nested function would. The background queue must be able to call it
 // synchronously because waitUntilExit() must not block the main thread.
@@ -58,7 +58,7 @@ private func runUserPhraseHookProcess(_ script: String, arguments: [String]) {
     #endif
 }
 
-extension McBopomofoInputMethodController: @MainActor KeyHandlerDelegate {
+extension AttuneInputMethodController: @MainActor KeyHandlerDelegate {
     func candidateController(for keyHandler: KeyHandler) -> Any {
         gCurrentCandidateController ?? .vertical
     }

@@ -32,7 +32,7 @@
 #include "MemoryMappedFile.h"
 #include "gramambular2/language_model.h"
 
-namespace McBopomofo {
+namespace Attune {
 
 class UserPhrasesLM : public Formosa::Gramambular2::LanguageModel {
  public:
@@ -70,6 +70,6 @@ class UserPhrasesLM : public Formosa::Gramambular2::LanguageModel {
   ByteBlockBackedDictionary dictionary_;
 };
 
-}  // namespace McBopomofo
+}  // namespace Attune
 
 #endif  // SRC_ENGINE_USERPHRASESLM_H_

@@ -89,7 +89,7 @@ to `handleKeyEvent(_:)` or use the navigation methods directly.
 
 ## Preview and tests
 
-Run these commands from the McBopomofo repository root. The preview is a
+Run these commands from the ArchCross Attune repository root. The preview is a
 standalone macOS application for inspecting candidate layouts and interactions;
 it does not install or run an input method.
 

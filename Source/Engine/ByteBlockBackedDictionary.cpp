@@ -46,7 +46,7 @@
 #include <algorithm>
 #include <string>
 
-namespace McBopomofo {
+namespace Attune {
 
 std::vector<std::string> ByteBlockBackedDictionary::keysForValue(
     std::string_view value) const {
@@ -728,4 +728,4 @@ std::vector<std::string_view> ByteBlockBackedDictionary::getValues(
   return it->second;
 }
 
-}  // namespace McBopomofo
+}  // namespace Attune

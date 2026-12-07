@@ -21,7 +21,7 @@
 // FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 // OTHER DEALINGS IN THE SOFTWARE.
 
-#include "McBopomofoLM.h"
+#include "AttuneLM.h"
 
 #include <algorithm>
 #include <iterator>
@@ -34,30 +34,30 @@
 
 #include "gramambular2/reading_grid.h"
 
-namespace McBopomofo {
+namespace Attune {
 
 static constexpr std::string_view kMacroPrefix = "MACRO@";
 static constexpr double kMacroScore = -8.0;
 
-void McBopomofoLM::loadLanguageModel(const char* languageModelDataPath) {
+void AttuneLM::loadLanguageModel(const char* languageModelDataPath) {
   if (languageModelDataPath) {
     languageModel_.close();
     languageModel_.open(languageModelDataPath);
   }
 }
 
-bool McBopomofoLM::isDataModelLoaded() const {
+bool AttuneLM::isDataModelLoaded() const {
   return languageModel_.isLoaded();
 }
 
-void McBopomofoLM::loadAssociatedPhrasesV2(const char* associatedPhrasesPath) {
+void AttuneLM::loadAssociatedPhrasesV2(const char* associatedPhrasesPath) {
   if (associatedPhrasesPath) {
     associatedPhrasesV2_.close();
     associatedPhrasesV2_.open(associatedPhrasesPath);
   }
 }
 
-void McBopomofoLM::loadUserPhrases(const char* userPhrasesDataPath,
+void AttuneLM::loadUserPhrases(const char* userPhrasesDataPath,
                                    const char* excludedPhrasesDataPath) {
   userPhrases_.close();
   excludedPhrases_.close();
@@ -77,11 +77,11 @@ void McBopomofoLM::loadUserPhrases(const char* userPhrasesDataPath,
   }
 }
 
-bool McBopomofoLM::isAssociatedPhrasesV2Loaded() const {
+bool AttuneLM::isAssociatedPhrasesV2Loaded() const {
   return associatedPhrasesV2_.isLoaded();
 }
 
-void McBopomofoLM::loadPhraseReplacementMap(const char* phraseReplacementPath) {
+void AttuneLM::loadPhraseReplacementMap(const char* phraseReplacementPath) {
   phraseReplacement_.close();
 
   if (phraseReplacementPath) {
@@ -92,26 +92,26 @@ void McBopomofoLM::loadPhraseReplacementMap(const char* phraseReplacementPath) {
   }
 }
 
-static McBopomofoLM::IssueType TranslateIssue(
+static AttuneLM::IssueType TranslateIssue(
     ByteBlockBackedDictionary::Issue::Type t) {
   switch (t) {
     case ByteBlockBackedDictionary::Issue::Type::MISSING_SECOND_COLUMN:
-      return McBopomofoLM::IssueType::MISSING_SECOND_COLUMN;
+      return AttuneLM::IssueType::MISSING_SECOND_COLUMN;
     case ByteBlockBackedDictionary::Issue::Type::NULL_CHARACTER_IN_TEXT:
-      return McBopomofoLM::IssueType::NULL_CHARACTER_IN_TEXT;
+      return AttuneLM::IssueType::NULL_CHARACTER_IN_TEXT;
     default:
       // should not happen
-      return McBopomofoLM::IssueType::NO_ISSUE;
+      return AttuneLM::IssueType::NO_ISSUE;
   }
 }
 
-std::vector<McBopomofoLM::UserFileIssue> McBopomofoLM::getUserFileIssues()
+std::vector<AttuneLM::UserFileIssue> AttuneLM::getUserFileIssues()
     const {
-  std::vector<McBopomofoLM::UserFileIssue> issues;
+  std::vector<AttuneLM::UserFileIssue> issues;
 
   if (userPhrasesDataPath_.has_value()) {
     for (const auto& issue : userPhrases_.getParsingIssues()) {
-      issues.emplace_back(McBopomofoLM::UserFileType::USER_PHRASES,
+      issues.emplace_back(AttuneLM::UserFileType::USER_PHRASES,
                           userPhrasesDataPath_.value(),
                           TranslateIssue(issue.type), issue.lineNumber);
     }
@@ -119,7 +119,7 @@ std::vector<McBopomofoLM::UserFileIssue> McBopomofoLM::getUserFileIssues()
 
   if (excludedPhrasesDataPath_.has_value()) {
     for (const auto& issue : excludedPhrases_.getParsingIssues()) {
-      issues.emplace_back(McBopomofoLM::UserFileType::EXCLUDED_PHRASES,
+      issues.emplace_back(AttuneLM::UserFileType::EXCLUDED_PHRASES,
                           excludedPhrasesDataPath_.value(),
                           TranslateIssue(issue.type), issue.lineNumber);
     }
@@ -127,7 +127,7 @@ std::vector<McBopomofoLM::UserFileIssue> McBopomofoLM::getUserFileIssues()
 
   if (phraseReplacementPath_.has_value()) {
     for (const auto& issue : phraseReplacement_.getParsingIssues()) {
-      issues.emplace_back(McBopomofoLM::UserFileType::PHRASE_REPLACEMENT_MAP,
+      issues.emplace_back(AttuneLM::UserFileType::PHRASE_REPLACEMENT_MAP,
                           phraseReplacementPath_.value(),
                           TranslateIssue(issue.type), issue.lineNumber);
     }
@@ -137,7 +137,7 @@ std::vector<McBopomofoLM::UserFileIssue> McBopomofoLM::getUserFileIssues()
 }
 
 std::vector<Formosa::Gramambular2::LanguageModel::Unigram>
-McBopomofoLM::getUnigrams(const std::string& key) {
+AttuneLM::getUnigrams(const std::string& key) {
   if (key == " ") {
     std::vector<Formosa::Gramambular2::LanguageModel::Unigram> spaceUnigrams;
     spaceUnigrams.emplace_back(" ", 0);
@@ -219,7 +219,7 @@ McBopomofoLM::getUnigrams(const std::string& key) {
   return allUnigrams;
 }
 
-bool McBopomofoLM::hasUnigrams(const std::string& key) {
+bool AttuneLM::hasUnigrams(const std::string& key) {
   if (key == " ") {
     return true;
   }
@@ -231,7 +231,7 @@ bool McBopomofoLM::hasUnigrams(const std::string& key) {
   return !getUnigrams(key).empty();
 }
 
-std::vector<std::string> McBopomofoLM::candidateReadingsForValue(
+std::vector<std::string> AttuneLM::candidateReadingsForValue(
     const std::string& value) const {
   std::vector<std::string> sourceValues{value};
   if (phraseReplacementEnabled_) {
@@ -261,7 +261,7 @@ std::vector<std::string> McBopomofoLM::candidateReadingsForValue(
   return readings;
 }
 
-bool McBopomofoLM::isUserPhrase(const std::string& reading,
+bool AttuneLM::isUserPhrase(const std::string& reading,
                                const std::string& value) {
   std::unordered_set<std::string> excluded;
   for (const auto& unigram : excludedPhrases_.getUnigrams(reading)) {
@@ -277,7 +277,7 @@ bool McBopomofoLM::isUserPhrase(const std::string& reading,
   return false;
 }
 
-std::string McBopomofoLM::getReading(const std::string& value) const {
+std::string AttuneLM::getReading(const std::string& value) const {
   std::vector<ParselessLM::FoundReading> foundReadings =
       languageModel_.getReadings(value);
   double topScore = std::numeric_limits<double>::lowest();
@@ -291,39 +291,39 @@ std::string McBopomofoLM::getReading(const std::string& value) const {
   return topValue;
 }
 
-std::vector<AssociatedPhrasesV2::Phrase> McBopomofoLM::findAssociatedPhrasesV2(
+std::vector<AssociatedPhrasesV2::Phrase> AttuneLM::findAssociatedPhrasesV2(
     const std::string& prefixValue,
     const std::vector<std::string>& prefixReadings) const {
   return associatedPhrasesV2_.findPhrases(prefixValue, prefixReadings);
 }
 
-void McBopomofoLM::setPhraseReplacementEnabled(bool enabled) {
+void AttuneLM::setPhraseReplacementEnabled(bool enabled) {
   phraseReplacementEnabled_ = enabled;
 }
 
-bool McBopomofoLM::phraseReplacementEnabled() const {
+bool AttuneLM::phraseReplacementEnabled() const {
   return phraseReplacementEnabled_;
 }
 
-void McBopomofoLM::setExternalConverterEnabled(bool enabled) {
+void AttuneLM::setExternalConverterEnabled(bool enabled) {
   externalConverterEnabled_ = enabled;
 }
 
-bool McBopomofoLM::externalConverterEnabled() const {
+bool AttuneLM::externalConverterEnabled() const {
   return externalConverterEnabled_;
 }
 
-void McBopomofoLM::setExternalConverter(
+void AttuneLM::setExternalConverter(
     std::function<std::string(const std::string&)> externalConverter) {
   externalConverter_ = std::move(externalConverter);
 }
 
-void McBopomofoLM::setMacroConverter(
+void AttuneLM::setMacroConverter(
     std::function<std::string(const std::string&)> macroConverter) {
   macroConverter_ = std::move(macroConverter);
 }
 
-std::string McBopomofoLM::convertMacro(const std::string& input) const {
+std::string AttuneLM::convertMacro(const std::string& input) const {
   if (macroConverter_ != nullptr) {
     return macroConverter_(input);
   }
@@ -331,7 +331,7 @@ std::string McBopomofoLM::convertMacro(const std::string& input) const {
 }
 
 std::vector<Formosa::Gramambular2::LanguageModel::Unigram>
-McBopomofoLM::filterAndTransformUnigrams(
+AttuneLM::filterAndTransformUnigrams(
     const std::vector<Formosa::Gramambular2::LanguageModel::Unigram>& unigrams,
     const std::unordered_set<std::string>& excludedValues,
     std::unordered_set<std::string>& insertedValues) const {
@@ -381,30 +381,30 @@ McBopomofoLM::filterAndTransformUnigrams(
   return results;
 }
 
-void McBopomofoLM::loadLanguageModel(std::unique_ptr<ParselessPhraseDB> db) {
+void AttuneLM::loadLanguageModel(std::unique_ptr<ParselessPhraseDB> db) {
   languageModel_.close();
   languageModel_.open(std::move(db));
 }
 
-void McBopomofoLM::loadAssociatedPhrasesV2(
+void AttuneLM::loadAssociatedPhrasesV2(
     std::unique_ptr<ParselessPhraseDB> db) {
   associatedPhrasesV2_.close();
   associatedPhrasesV2_.open(std::move(db));
 }
 
-void McBopomofoLM::loadUserPhrases(const char* data, size_t length) {
+void AttuneLM::loadUserPhrases(const char* data, size_t length) {
   userPhrases_.close();
   userPhrases_.load(data, length);
 }
 
-void McBopomofoLM::loadExcludedPhrases(const char* data, size_t length) {
+void AttuneLM::loadExcludedPhrases(const char* data, size_t length) {
   excludedPhrases_.close();
   excludedPhrases_.load(data, length);
 }
 
-void McBopomofoLM::loadPhraseReplacementMap(const char* data, size_t length) {
+void AttuneLM::loadPhraseReplacementMap(const char* data, size_t length) {
   phraseReplacement_.close();
   phraseReplacement_.load(data, length);
 }
 
-}  // namespace McBopomofo
+}  // namespace Attune

@@ -33,7 +33,7 @@
 
 #include "gramambular2/reading_grid.h"
 
-namespace McBopomofo {
+namespace Attune {
 
 // Fully decay after about 20 generations.
 static constexpr double kDecayThreshold = 1.0 / 1048576.0;
@@ -297,4 +297,4 @@ static std::string FormObservationKey(
   return anteriorStr + "-" + prevStr + "-" + headStr;
 }
 
-}  // namespace McBopomofo
+}  // namespace Attune

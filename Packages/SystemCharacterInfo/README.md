@@ -3,7 +3,7 @@
 Copyright (c) 2022 and onwards The McBopomofo Authors.
 
 SystemCharacterInfo reads character decomposition data from the macOS private
-CoreChineseEngine database. McBopomofo uses it to expose radical and exemplar
+CoreChineseEngine database. ArchCross Attune uses it to expose radical and exemplar
 information for Traditional Chinese characters inside the user interface.
 
 ## Requirements

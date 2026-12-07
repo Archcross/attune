@@ -26,7 +26,7 @@ import Cocoa
 import Testing
 import TooltipUI
 
-@testable import McBopomofo
+@testable import Attune
 
 @Suite("Shift Mode Toggle Tests", .serialized)
 final class ShiftModeToggleTests {

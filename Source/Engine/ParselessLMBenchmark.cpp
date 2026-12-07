@@ -33,7 +33,7 @@
 
 namespace {
 
-using ParselessLM = McBopomofo::ParselessLM;
+using ParselessLM = Attune::ParselessLM;
 
 static const char* kDataPath = "data.txt";
 static const char* kUnigramSearchKey = "ㄕˋ-ㄕˊ";

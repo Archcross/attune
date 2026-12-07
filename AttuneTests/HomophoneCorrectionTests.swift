@@ -26,7 +26,7 @@ import Testing
 import Carbon
 import Cocoa
 
-@testable import McBopomofo
+@testable import Attune
 
 private final class MockHomophoneModel: HomophoneCorrectionModel, @unchecked Sendable {
     let availability: HomophoneModelAvailability

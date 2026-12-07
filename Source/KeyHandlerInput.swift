@@ -50,7 +50,7 @@ class KeyHandlerInput: NSObject {
     private var extraChooseCandidateKey: KeyCode
     private var absorbedArrowKey: KeyCode
     private var verticalModeOnlyChooseCandidateKey: KeyCode
-    @objc private(set) var emacsKey: McBopomofoEmacsKey
+    @objc private(set) var emacsKey: AttuneEmacsKey
 
     @objc init(inputText: String?, keyCode: UInt16, charCode: UInt16, flags: NSEvent.ModifierFlags, isVerticalMode: Bool, inputTextIgnoringModifiers: String? = nil) {
         self.inputText = inputText
@@ -196,7 +196,7 @@ class KeyHandlerInput: NSObject {
 
 }
 
-@objc enum McBopomofoEmacsKey: UInt16 {
+@objc enum AttuneEmacsKey: UInt16 {
     case none = 0
     case forward = 6 // F
     case backward = 2 // B
@@ -207,9 +207,9 @@ class KeyHandlerInput: NSObject {
 }
 
 class EmacsKeyHelper: NSObject {
-    @objc static func detect(charCode: UniChar, flags: NSEvent.ModifierFlags) -> McBopomofoEmacsKey {
+    @objc static func detect(charCode: UniChar, flags: NSEvent.ModifierFlags) -> AttuneEmacsKey {
         if flags.contains(.control) {
-            return McBopomofoEmacsKey(rawValue: charCode) ?? .none
+            return AttuneEmacsKey(rawValue: charCode) ?? .none
         }
         return .none;
     }

@@ -34,15 +34,15 @@
 
 ## 建置與安裝
 
-1. 使用 Xcode 開啟 `McBopomofo.xcodeproj`，選擇 `McBopomofoInstaller`（Release）建置後執行產出的 `AttuneInstaller.app`。
+1. 使用 Xcode 開啟 `Attune.xcodeproj`，選擇 `AttuneInstaller`（Release）建置後執行產出的 `AttuneInstaller.app`。
 2. 或透過終端機執行建置與單元測試：
 
 ```bash
 # 建置 Release 安裝程式
-xcodebuild -project McBopomofo.xcodeproj -scheme McBopomofoInstaller -configuration Release -derivedDataPath /tmp/attune-derived-installer build
+xcodebuild -project Attune.xcodeproj -scheme AttuneInstaller -configuration Release -derivedDataPath /tmp/attune-derived-installer build
 
 # 執行單元測試
-xcodebuild -project McBopomofo.xcodeproj -scheme McBopomofo -configuration Debug -derivedDataPath /tmp/attune-derived test
+xcodebuild -project Attune.xcodeproj -scheme Attune -configuration Debug -derivedDataPath /tmp/attune-derived test
 ```
 
 > 提示：macOS 會限制同一次登入階段內強制終止輸入法進程的次數。若重複更新安裝後發現新版未生效，登出目前帳號再重新登入即可。

@@ -1,6 +1,6 @@
 # 手動刪詞資料檔
 #
-# 使用方式請參考 https://github.com/openvanilla/McBopomofo/wiki/使用手冊#手動刪詞
+# 使用方式請參考 https://github.com/Archcross/attune
 #
 # 如果將下面這行範例加入資料檔中，輸入 "ㄐㄧㄚ ㄘˊ" 時不會再看到「家祠」一詞：
 #

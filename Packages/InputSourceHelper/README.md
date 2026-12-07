@@ -4,7 +4,7 @@ Copyright (c) 2022 and onwards The McBopomofo Authors.
 
 InputSourceHelper wraps the Carbon Text Input Source (TIS) APIs in a small Swift
 utility so you can enumerate, enable, and disable keyboard input sources without
-dropping into Core Foundation manually. It is used by McBopomofo to ensure its
+dropping into Core Foundation manually. It is used by ArchCross Attune to ensure its
 input method bundle is registered and all input modes are enabled.
 
 ## Requirements
@@ -30,7 +30,7 @@ input method bundle is registered and all input modes are enabled.
 ```swift
 import InputSourceHelper
 
-let bundleID = "com.openvanilla.McBopomofo.McBopomofoIMK"
+let bundleID = "com.archcross.inputmethod.Attune"
 
 if InputSourceHelper.enableAllInputMode(for: bundleID) {
     print("All input modes are now enabled.")

@@ -26,10 +26,10 @@
 #include <string>
 #include <utility>
 
-#include "McBopomofoLM.h"
+#include "AttuneLM.h"
 #include "gtest/gtest.h"
 
-namespace McBopomofo {
+namespace Attune {
 
 constexpr char kPrimaryLMData[] = R"(
 # format org.openvanilla.mcbopomofo.sorted
@@ -73,8 +73,8 @@ constexpr char kPhreaseReplacementMapData[] = R"(
 澀谷 渋谷
 )";
 
-TEST(McBopomofoLMTest, PrimaryLanguageModel) {
-  McBopomofoLM lm;
+TEST(AttuneLMTest, PrimaryLanguageModel) {
+  AttuneLM lm;
   auto db = std::make_unique<ParselessPhraseDB>(kPrimaryLMData,
                                                 sizeof(kPrimaryLMData));
   lm.loadLanguageModel(std::move(db));
@@ -87,8 +87,8 @@ TEST(McBopomofoLMTest, PrimaryLanguageModel) {
   EXPECT_LT(unigrams[0].score(), 0);
 }
 
-TEST(McBopomofoLMTest, AssociatedPhrasesV2) {
-  McBopomofoLM lm;
+TEST(AttuneLMTest, AssociatedPhrasesV2) {
+  AttuneLM lm;
   auto db = std::make_unique<ParselessPhraseDB>(
       kAssociatedPhrasesV2Data, sizeof(kAssociatedPhrasesV2Data));
   lm.loadAssociatedPhrasesV2(std::move(db));
@@ -102,8 +102,8 @@ TEST(McBopomofoLMTest, AssociatedPhrasesV2) {
   EXPECT_TRUE(lm.findAssociatedPhrasesV2("銘", {"ㄇㄧㄥˊ"}).empty());
 }
 
-TEST(McBopomofoLMTest, UserPhrases) {
-  McBopomofoLM lm;
+TEST(AttuneLMTest, UserPhrases) {
+  AttuneLM lm;
   auto db = std::make_unique<ParselessPhraseDB>(kPrimaryLMData,
                                                 sizeof(kPrimaryLMData));
   lm.loadLanguageModel(std::move(db));
@@ -114,8 +114,8 @@ TEST(McBopomofoLMTest, UserPhrases) {
   EXPECT_EQ(unigrams[0].value(), "茗");
 }
 
-TEST(McBopomofoLMTest, ExcludedPhrases) {
-  McBopomofoLM lm;
+TEST(AttuneLMTest, ExcludedPhrases) {
+  AttuneLM lm;
   auto db = std::make_unique<ParselessPhraseDB>(kPrimaryLMData,
                                                 sizeof(kPrimaryLMData));
   lm.loadLanguageModel(std::move(db));
@@ -128,8 +128,8 @@ TEST(McBopomofoLMTest, ExcludedPhrases) {
   EXPECT_TRUE(unigrams.empty());
 }
 
-TEST(McBopomofoLMTest, PhraseReplacementMap) {
-  McBopomofoLM lm;
+TEST(AttuneLMTest, PhraseReplacementMap) {
+  AttuneLM lm;
   auto db = std::make_unique<ParselessPhraseDB>(kPrimaryLMData,
                                                 sizeof(kPrimaryLMData));
   lm.loadLanguageModel(std::move(db));
@@ -145,8 +145,8 @@ TEST(McBopomofoLMTest, PhraseReplacementMap) {
   EXPECT_EQ(unigrams[0].value(), "动作");
 }
 
-TEST(McBopomofoLMTest, PhraseReplacementMapDeduplicates) {
-  McBopomofoLM lm;
+TEST(AttuneLMTest, PhraseReplacementMapDeduplicates) {
+  AttuneLM lm;
   auto db = std::make_unique<ParselessPhraseDB>(kPrimaryLMData,
                                                 sizeof(kPrimaryLMData));
   lm.loadLanguageModel(std::move(db));
@@ -161,8 +161,8 @@ TEST(McBopomofoLMTest, PhraseReplacementMapDeduplicates) {
   EXPECT_EQ(unigrams[0].value(), "渋谷");
 }
 
-TEST(McBopomofoLMTest, UserPhrasesOverrideDefaultLanguageModelPhrases) {
-  McBopomofoLM lm;
+TEST(AttuneLMTest, UserPhrasesOverrideDefaultLanguageModelPhrases) {
+  AttuneLM lm;
   auto db = std::make_unique<ParselessPhraseDB>(kPrimaryLMData,
                                                 sizeof(kPrimaryLMData));
   lm.loadLanguageModel(std::move(db));
@@ -176,8 +176,8 @@ TEST(McBopomofoLMTest, UserPhrasesOverrideDefaultLanguageModelPhrases) {
   EXPECT_EQ(unigrams[0].value(), "程式");
 }
 
-TEST(McBopomofoLMTest, MonoSyllableUserPhrasesNeedRewrite) {
-  McBopomofoLM lm;
+TEST(AttuneLMTest, MonoSyllableUserPhrasesNeedRewrite) {
+  AttuneLM lm;
   auto db = std::make_unique<ParselessPhraseDB>(kPrimaryLMData,
                                                 sizeof(kPrimaryLMData));
   lm.loadLanguageModel(std::move(db));
@@ -193,8 +193,8 @@ TEST(McBopomofoLMTest, MonoSyllableUserPhrasesNeedRewrite) {
   EXPECT_LT(std::abs(unigrams[0].score() - unigrams[1].score()), 0.000001);
 }
 
-TEST(McBopomofoLMTest, MultipleSyllableUserPhrasesNeedNoRewrite) {
-  McBopomofoLM lm;
+TEST(AttuneLMTest, MultipleSyllableUserPhrasesNeedNoRewrite) {
+  AttuneLM lm;
   auto db = std::make_unique<ParselessPhraseDB>(kPrimaryLMData,
                                                 sizeof(kPrimaryLMData));
   lm.loadLanguageModel(std::move(db));
@@ -209,8 +209,8 @@ TEST(McBopomofoLMTest, MultipleSyllableUserPhrasesNeedNoRewrite) {
   EXPECT_LT(unigrams[1].score(), 0);
 }
 
-TEST(McBopomofoLMTest, ExternalConverterWhenNotSetThenEnablingItIsNoOp) {
-  McBopomofoLM lm;
+TEST(AttuneLMTest, ExternalConverterWhenNotSetThenEnablingItIsNoOp) {
+  AttuneLM lm;
   auto db = std::make_unique<ParselessPhraseDB>(kPrimaryLMData,
                                                 sizeof(kPrimaryLMData));
   lm.loadLanguageModel(std::move(db));
@@ -221,8 +221,8 @@ TEST(McBopomofoLMTest, ExternalConverterWhenNotSetThenEnablingItIsNoOp) {
   EXPECT_EQ(unigrams[0].value(), "名詞");
 }
 
-TEST(McBopomofoLMTest, ExternalConverter) {
-  McBopomofoLM lm;
+TEST(AttuneLMTest, ExternalConverter) {
+  AttuneLM lm;
   auto db = std::make_unique<ParselessPhraseDB>(kPrimaryLMData,
                                                 sizeof(kPrimaryLMData));
   lm.loadLanguageModel(std::move(db));
@@ -239,8 +239,8 @@ TEST(McBopomofoLMTest, ExternalConverter) {
   EXPECT_EQ(unigrams[0].value(), "名詞!");
 }
 
-TEST(McBopomofoLMTest, ExternalConverterConversionResultsAreDeduplicated) {
-  McBopomofoLM lm;
+TEST(AttuneLMTest, ExternalConverterConversionResultsAreDeduplicated) {
+  AttuneLM lm;
   auto db = std::make_unique<ParselessPhraseDB>(kPrimaryLMData,
                                                 sizeof(kPrimaryLMData));
   lm.loadLanguageModel(std::move(db));
@@ -256,8 +256,8 @@ TEST(McBopomofoLMTest, ExternalConverterConversionResultsAreDeduplicated) {
   EXPECT_EQ(unigrams[0].value(), "!");
 }
 
-TEST(McBopomofoLMTest, DefaultMacroConverterIsNoOp) {
-  McBopomofoLM lm;
+TEST(AttuneLMTest, DefaultMacroConverterIsNoOp) {
+  AttuneLM lm;
   auto db = std::make_unique<ParselessPhraseDB>(kPrimaryLMData,
                                                 sizeof(kPrimaryLMData));
   lm.loadLanguageModel(std::move(db));
@@ -266,8 +266,8 @@ TEST(McBopomofoLMTest, DefaultMacroConverterIsNoOp) {
             "MACRO@DATE_TODAY_SHORT");
 }
 
-TEST(McBopomofoLMTest, MacroValueNotRecognizedByMacroConverterIsFiltered) {
-  McBopomofoLM lm;
+TEST(AttuneLMTest, MacroValueNotRecognizedByMacroConverterIsFiltered) {
+  AttuneLM lm;
   auto db = std::make_unique<ParselessPhraseDB>(kPrimaryLMData,
                                                 sizeof(kPrimaryLMData));
   lm.loadLanguageModel(std::move(db));
@@ -285,4 +285,4 @@ TEST(McBopomofoLMTest, MacroValueNotRecognizedByMacroConverterIsFiltered) {
   EXPECT_EQ(unigrams[1].value(), "6/10/21");
 }
 
-}  // namespace McBopomofo
+}  // namespace Attune

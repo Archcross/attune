@@ -23,7 +23,7 @@
 
 #import "LanguageModelManager.h"
 #import "LanguageModelManager+Privates.h"
-#import "McBopomofo-Swift.h"
+#import "Attune-Swift.h"
 
 #include "UTF8Helper.h"
 #include "AssociatedPhrasesV2.h"
@@ -33,37 +33,37 @@
 static const int kUserOverrideModelCapacity = 500;
 static const double kObservedOverrideHalflife = 5400.0; // 1.5 hr.
 
-static McBopomofo::McBopomofoLM gLanguageModelMcBopomofo;
-static McBopomofo::McBopomofoLM gLanguageModelPlainBopomofo;
-static McBopomofo::UserOverrideModel gUserOverrideModel(kUserOverrideModelCapacity, kObservedOverrideHalflife);
-static McBopomofo::VariantAnnotator gVariantAnnotator;
+static Attune::AttuneLM gLanguageModelAttune;
+static Attune::AttuneLM gLanguageModelPlainBopomofo;
+static Attune::UserOverrideModel gUserOverrideModel(kUserOverrideModelCapacity, kObservedOverrideHalflife);
+static Attune::VariantAnnotator gVariantAnnotator;
 
 static NSString *const kUserDataTemplateName = @"template-data";
 static NSString *const kUserDataPlainBopomofoTemplateName = @"template-data-plain-bpmf";
-static NSString *const kExcludedPhrasesMcBopomofoTemplateName = @"template-exclude-phrases";
+static NSString *const kExcludedPhrasesAttuneTemplateName = @"template-exclude-phrases";
 static NSString *const kExcludedPhrasesPlainBopomofoTemplateName = @"template-exclude-phrases-plain-bpmf";
 static NSString *const kPhraseReplacementTemplateName = @"template-phrases-replacement";
 static NSString *const kTemplateExtension = @".txt";
 
 @implementation LanguageModelManager
 
-static void LTLoadLanguageModelFile(NSString *filenameWithoutExtension, McBopomofo::McBopomofoLM& lm)
+static void LTLoadLanguageModelFile(NSString *filenameWithoutExtension, Attune::AttuneLM& lm)
 {
-    Class cls = NSClassFromString(@"McBopomofoInputMethodController");
+    Class cls = NSClassFromString(@"AttuneInputMethodController");
     NSString *dataPath = [[NSBundle bundleForClass:cls] pathForResource:filenameWithoutExtension ofType:@"txt"];
     lm.loadLanguageModel(dataPath.UTF8String);
 }
 
-static void LTLoadAssociatedPhrases(McBopomofo::McBopomofoLM& lm)
+static void LTLoadAssociatedPhrases(Attune::AttuneLM& lm)
 {
-    Class cls = NSClassFromString(@"McBopomofoInputMethodController");
+    Class cls = NSClassFromString(@"AttuneInputMethodController");
     NSString *dataPath = [[NSBundle bundleForClass:cls] pathForResource:@"associated-phrases-v2" ofType:@"txt"];
     lm.loadAssociatedPhrasesV2(dataPath.UTF8String);
 }
 
 static void LTLoadVariantAnnotatorData()
 {
-    Class cls = NSClassFromString(@"McBopomofoInputMethodController");
+    Class cls = NSClassFromString(@"AttuneInputMethodController");
     NSString *puaDataPath = [[NSBundle bundleForClass:cls] pathForResource:@"bpmfvs-pua" ofType:@"txt"];
     if (puaDataPath == nil) {
         NSLog(@"Error: No PUA data found in bundle");
@@ -85,11 +85,11 @@ static void LTLoadVariantAnnotatorData()
 
 + (void)loadDataModels
 {
-    if (!gLanguageModelMcBopomofo.isDataModelLoaded()) {
-        LTLoadLanguageModelFile(@"data", gLanguageModelMcBopomofo);
+    if (!gLanguageModelAttune.isDataModelLoaded()) {
+        LTLoadLanguageModelFile(@"data", gLanguageModelAttune);
     }
-    if (!gLanguageModelMcBopomofo.isAssociatedPhrasesV2Loaded()) {
-        LTLoadAssociatedPhrases(gLanguageModelMcBopomofo);
+    if (!gLanguageModelAttune.isAssociatedPhrasesV2Loaded()) {
+        LTLoadAssociatedPhrases(gLanguageModelAttune);
     }
 
     if (!gLanguageModelPlainBopomofo.isDataModelLoaded()) {
@@ -106,11 +106,11 @@ static void LTLoadVariantAnnotatorData()
 + (void)loadDataModel:(InputMode)mode
 {
     if ([mode isEqualToString:InputModeBopomofo]) {
-        if (!gLanguageModelMcBopomofo.isDataModelLoaded()) {
-            LTLoadLanguageModelFile(@"data", gLanguageModelMcBopomofo);
+        if (!gLanguageModelAttune.isDataModelLoaded()) {
+            LTLoadLanguageModelFile(@"data", gLanguageModelAttune);
         }
-        if (!gLanguageModelMcBopomofo.isAssociatedPhrasesV2Loaded()) {
-            LTLoadAssociatedPhrases(gLanguageModelMcBopomofo);
+        if (!gLanguageModelAttune.isAssociatedPhrasesV2Loaded()) {
+            LTLoadAssociatedPhrases(gLanguageModelAttune);
         }
         if (!gVariantAnnotator.loaded()) {
             LTLoadVariantAnnotatorData();
@@ -132,14 +132,14 @@ static void LTLoadVariantAnnotatorData()
 
 + (void)loadUserPhrasesWithPlainBopomofoEnabled:(BOOL)userPhraseForPlainBopomofo
 {
-    gLanguageModelMcBopomofo.loadUserPhrases([self userPhrasesDataPathMcBopomofo].UTF8String, [self excludedPhrasesDataPathMcBopomofo].UTF8String);
+    gLanguageModelAttune.loadUserPhrases([self userPhrasesDataPathAttune].UTF8String, [self excludedPhrasesDataPathAttune].UTF8String);
     gLanguageModelPlainBopomofo.loadUserPhrases(userPhraseForPlainBopomofo ? [self userPhrasesDataPathPlainBopomofo].UTF8String : NULL,
         [self excludedPhrasesDataPathPlainBopomofo].UTF8String);
 }
 
 + (void)loadUserPhraseReplacement
 {
-    gLanguageModelMcBopomofo.loadPhraseReplacementMap([self phraseReplacementDataPathMcBopomofo].UTF8String);
+    gLanguageModelAttune.loadPhraseReplacementMap([self phraseReplacementDataPathAttune].UTF8String);
 }
 
 + (void)setupDataModelValueConverter
@@ -163,8 +163,8 @@ static void LTLoadVariantAnnotatorData()
         return std::string(text.UTF8String);
     };
 
-    gLanguageModelMcBopomofo.setMacroConverter(macroConverter);
-    gLanguageModelMcBopomofo.setExternalConverter(converter);
+    gLanguageModelAttune.setMacroConverter(macroConverter);
+    gLanguageModelAttune.setExternalConverter(converter);
     gLanguageModelPlainBopomofo.setExternalConverter(converter);
 }
 
@@ -219,19 +219,19 @@ static void LTLoadVariantAnnotatorData()
     if (![self checkIfUserDataFolderExists]) {
         return NO;
     }
-    if (![self ensureFileExists:[self userPhrasesDataPathMcBopomofo] populateWithTemplate:kUserDataTemplateName extension:kTemplateExtension]) {
+    if (![self ensureFileExists:[self userPhrasesDataPathAttune] populateWithTemplate:kUserDataTemplateName extension:kTemplateExtension]) {
         return NO;
     }
     if (![self ensureFileExists:[self userPhrasesDataPathPlainBopomofo] populateWithTemplate:kUserDataPlainBopomofoTemplateName extension:kTemplateExtension]) {
         return NO;
     }
-    if (![self ensureFileExists:[self excludedPhrasesDataPathMcBopomofo] populateWithTemplate:kExcludedPhrasesMcBopomofoTemplateName extension:kTemplateExtension]) {
+    if (![self ensureFileExists:[self excludedPhrasesDataPathAttune] populateWithTemplate:kExcludedPhrasesAttuneTemplateName extension:kTemplateExtension]) {
         return NO;
     }
     if (![self ensureFileExists:[self excludedPhrasesDataPathPlainBopomofo] populateWithTemplate:kExcludedPhrasesPlainBopomofoTemplateName extension:kTemplateExtension]) {
         return NO;
     }
-    if (![self ensureFileExists:[self phraseReplacementDataPathMcBopomofo] populateWithTemplate:kPhraseReplacementTemplateName extension:kTemplateExtension]) {
+    if (![self ensureFileExists:[self phraseReplacementDataPathAttune] populateWithTemplate:kPhraseReplacementTemplateName extension:kTemplateExtension]) {
         return NO;
     }
     return YES;
@@ -240,7 +240,7 @@ static void LTLoadVariantAnnotatorData()
 + (BOOL)checkIfUserPhraseExist:(NSString *)userPhrase key:(NSString *)key NS_SWIFT_NAME(checkIfExist(userPhrase:key:))
 {
     std::string unigramKey(key.UTF8String);
-    auto unigrams = gLanguageModelMcBopomofo.getUnigrams(unigramKey);
+    auto unigrams = gLanguageModelAttune.getUnigrams(unigramKey);
     std::string userPhraseString(userPhrase.UTF8String);
     for (const auto& unigram : unigrams) {
         if (unigram.value() == userPhraseString) {
@@ -380,10 +380,10 @@ static void LTLoadVariantAnnotatorData()
         return NO;
     }
 
-    NSString *excludePath = [self excludedPhrasesDataPathMcBopomofo];
+    NSString *excludePath = [self excludedPhrasesDataPathAttune];
     [self _removePhrase:userPhrase atPath:excludePath];
 
-    NSString *includePath = [self userPhrasesDataPathMcBopomofo];
+    NSString *includePath = [self userPhrasesDataPathAttune];
     if ([self _checkIfPhrase:userPhrase existAtPath:includePath]) {
         return NO;
     }
@@ -401,10 +401,10 @@ static void LTLoadVariantAnnotatorData()
         return NO;
     }
 
-    NSString *includePath = [self userPhrasesDataPathMcBopomofo];
+    NSString *includePath = [self userPhrasesDataPathAttune];
     [self _removePhrase:userPhrase atPath:includePath];
 
-    NSString *excludePath = [self excludedPhrasesDataPathMcBopomofo];
+    NSString *excludePath = [self excludedPhrasesDataPathAttune];
     if ([self _checkIfPhrase:userPhrase existAtPath:excludePath]) {
         return NO;
     }
@@ -425,7 +425,7 @@ static void LTLoadVariantAnnotatorData()
     return Preferences.customUserPhraseLocation;
 }
 
-+ (NSString *)userPhrasesDataPathMcBopomofo
++ (NSString *)userPhrasesDataPathAttune
 {
     return [[self dataFolderPath] stringByAppendingPathComponent:@"data.txt"];
 }
@@ -435,7 +435,7 @@ static void LTLoadVariantAnnotatorData()
     return [[self dataFolderPath] stringByAppendingPathComponent:@"data-plain-bpmf.txt"];
 }
 
-+ (NSString *)excludedPhrasesDataPathMcBopomofo
++ (NSString *)excludedPhrasesDataPathAttune
 {
     return [[self dataFolderPath] stringByAppendingPathComponent:@"exclude-phrases.txt"];
 }
@@ -445,64 +445,64 @@ static void LTLoadVariantAnnotatorData()
     return [[self dataFolderPath] stringByAppendingPathComponent:@"exclude-phrases-plain-bpmf.txt"];
 }
 
-+ (NSString *)phraseReplacementDataPathMcBopomofo
++ (NSString *)phraseReplacementDataPathAttune
 {
     return [[self dataFolderPath] stringByAppendingPathComponent:@"phrases-replacement.txt"];
 }
 
-+ (McBopomofo::McBopomofoLM *)languageModelMcBopomofo
++ (Attune::AttuneLM *)languageModelAttune
 {
-    return &gLanguageModelMcBopomofo;
+    return &gLanguageModelAttune;
 }
 
-+ (McBopomofo::McBopomofoLM *)languageModelPlainBopomofo
++ (Attune::AttuneLM *)languageModelPlainBopomofo
 {
     return &gLanguageModelPlainBopomofo;
 }
 
-+ (McBopomofo::UserOverrideModel *)userOverrideModel
++ (Attune::UserOverrideModel *)userOverrideModel
 {
     return &gUserOverrideModel;
 }
 
-+ (McBopomofo::VariantAnnotator *)variantAnnotator
++ (Attune::VariantAnnotator *)variantAnnotator
 {
     return &gVariantAnnotator;
 }
 
 + (BOOL)phraseReplacementEnabled
 {
-    return gLanguageModelMcBopomofo.phraseReplacementEnabled();
+    return gLanguageModelAttune.phraseReplacementEnabled();
 }
 
 + (void)setPhraseReplacementEnabled:(BOOL)phraseReplacementEnabled
 {
-    gLanguageModelMcBopomofo.setPhraseReplacementEnabled(phraseReplacementEnabled);
+    gLanguageModelAttune.setPhraseReplacementEnabled(phraseReplacementEnabled);
 }
 
 + (nullable NSString *)readingFor:(NSString *)phrase
 {
-    if (!gLanguageModelMcBopomofo.isDataModelLoaded()) {
+    if (!gLanguageModelAttune.isDataModelLoaded()) {
         [self loadDataModel:InputModeBopomofo];
     }
 
-    std::string reading = gLanguageModelMcBopomofo.getReading(phrase.UTF8String);
+    std::string reading = gLanguageModelAttune.getReading(phrase.UTF8String);
     return !reading.empty() ? @(reading.c_str()) : nil;
 }
 
 + (NSString *)annotateVariantForCharacters:(NSString *)inCharacters readings:(NSString *)inReadings
 {
-    McBopomofo::VariantAnnotator *annotator = LanguageModelManager.variantAnnotator;
+    Attune::VariantAnnotator *annotator = LanguageModelManager.variantAnnotator;
     if (!annotator || !annotator->loaded()) {
         return inCharacters;
     }
 
     std::string value(inCharacters.UTF8String);
     std::string readingString(inReadings.UTF8String);
-    std::vector<std::string> characters = McBopomofo::Split(value);
-    std::vector<std::string> readings = McBopomofo::AssociatedPhrasesV2::SplitReadings(readingString);
+    std::vector<std::string> characters = Attune::Split(value);
+    std::vector<std::string> readings = Attune::AssociatedPhrasesV2::SplitReadings(readingString);
 
-    McBopomofo::VariantAnnotator::CombinedResult result = LanguageModelManager.variantAnnotator->annotate(characters,
+    Attune::VariantAnnotator::CombinedResult result = LanguageModelManager.variantAnnotator->annotate(characters,
                                                                                                           readings);
     return [[NSString alloc] initWithUTF8String:result.annotatedString.c_str()];
 }

@@ -1,7 +1,7 @@
-# Top-level configuration for building McBopomofo's engine.
+# Top-level configuration for building Attune's engine.
 
 cmake_minimum_required(VERSION 3.12)
-project(McBopomofoCore VERSION 3.0)
+project(AttuneCore VERSION 3.0)
 
 option(ENABLE_TEST "Build Test" On)
 option(ENABLE_ENGINE_PROFILE "Build the engine profiling workload" Off)

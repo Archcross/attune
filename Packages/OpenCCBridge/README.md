@@ -4,7 +4,7 @@ Copyright (c) 2022 and onwards The McBopomofo Authors.
 
 OpenCCBridge exposes SwiftyOpenCC conversion utilities to Objective-C and
 Objective-C++ code by wrapping them in an `NSObject` subclass. The package
-provides a tiny bridging layer so the main McBopomofo app can convert between
+provides a tiny bridging layer so the main ArchCross Attune app can convert between
 Traditional and Simplified Chinese without reimplementing OpenCC bindings.
 
 ## Requirements

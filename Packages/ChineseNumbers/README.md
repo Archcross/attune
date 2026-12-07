@@ -3,7 +3,7 @@
 Copyright (c) 2022 and onwards The McBopomofo Authors.
 
 ChineseNumbers converts decimal numbers into Traditional Chinese numeral
-strings. It ships with the McBopomofo input method project and exposes `@objc`
+strings. It ships with the ArchCross Attune input method project and exposes `@objc`
 entry points so the same conversion logic works in Swift and Objective-C
 codebases.
 

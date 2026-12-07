@@ -22,8 +22,8 @@
 // OTHER DEALINGS IN THE SOFTWARE.
 
 #import "ServiceProviderInputHelper.h"
-#import "McBopomofo-Swift.h"
-#import "McBopomofoLM.h"
+#import "Attune-Swift.h"
+#import "AttuneLM.h"
 #import "Mandarin.h"
 #import "LanguageModelManager+Privates.h"
 
@@ -48,7 +48,7 @@
 {
     self = [super init];
     if (self) {
-        std::shared_ptr<Formosa::Gramambular2::LanguageModel> lm(_emptySharedPtr, [LanguageModelManager languageModelMcBopomofo]);
+        std::shared_ptr<Formosa::Gramambular2::LanguageModel> lm(_emptySharedPtr, [LanguageModelManager languageModelAttune]);
         _grid = new Formosa::Gramambular2::ReadingGrid(lm);
     }
     return self;

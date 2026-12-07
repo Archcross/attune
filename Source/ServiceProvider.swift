@@ -25,7 +25,7 @@ import AppKit
 import BopomofoBraille
 import OpenCCBridge
 
-/// Exposes macOS Services for text transformations powered by McBopomofo.
+/// Exposes macOS Services for text transformations powered by Attune.
 ///
 /// `ServiceProvider` is the bridge between AppKit's Services infrastructure and
 /// the input method's conversion logic. It reads text from the system

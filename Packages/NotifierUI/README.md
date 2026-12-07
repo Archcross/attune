@@ -3,7 +3,7 @@
 Copyright (c) 2022 and onwards The McBopomofo Authors.
 
 NotifierUI provides a lightweight popover-style notification window for macOS
-apps. It is used by McBopomofo to display short status messages (such as
+apps. It is used by ArchCross Attune to display short status messages (such as
 input-source changes) without relying on Notification Center.
 
 ## Requirements

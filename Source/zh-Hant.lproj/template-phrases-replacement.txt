@@ -1,6 +1,6 @@
 # 手動換詞資料檔
 #
-# 使用方式請參考 https://github.com/openvanilla/McBopomofo/wiki/使用手冊#手動換詞
+# 使用方式請參考 https://github.com/Archcross/attune
 #
 #
 # 這是進階功能。如果加入以下範例的換詞規則，「這個」會被替換成「呢個」：

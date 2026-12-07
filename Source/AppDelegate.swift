@@ -266,7 +266,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NonModalAlertWindowControlle
                     self.updateNextStepURL = report.siteUrl
                     let content = String(
                         format: NSLocalizedString(
-                            "You're currently using McBopomofo %@ (%@), a new version %@ (%@) is now available. Do you want to visit McBopomofo's website to download the version?%@",
+                            "You're currently using ArchCross Attune %@ (%@), a new version %@ (%@) is now available. Do you want to visit ArchCross Attune's website to download the version?%@",
                             comment: ""),
                         report.currentShortVersion,
                         report.currentVersion,
@@ -282,7 +282,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NonModalAlertWindowControlle
                 case .noNeedToUpdate:
                     NonModalAlertWindowController.shared.show(
                         title: NSLocalizedString("Check for Update Completed", comment: ""),
-                        content: NSLocalizedString("McBopomofo is up to date.", comment: ""),
+                        content: NSLocalizedString("ArchCross Attune is up to date.", comment: ""),
                         confirmButtonTitle: NSLocalizedString("OK", comment: ""),
                         cancelButtonTitle: nil, cancelAsDefault: false, delegate: self)
                 case .ignored:
@@ -354,7 +354,7 @@ extension AppDelegate {
     }
 
     @objc func openUserPhrases(_ sender: Any?) {
-        open(userFileAt: LanguageModelManager.userPhrasesDataPathMcBopomofo)
+        open(userFileAt: LanguageModelManager.userPhrasesDataPathAttune)
     }
 
     @objc func openUserPhrasesPlainBopomofo(_ sender: Any?) {
@@ -365,12 +365,12 @@ extension AppDelegate {
         open(userFileAt: LanguageModelManager.excludedPhrasesDataPathPlainBopomofo)
     }
 
-    @objc func openExcludedPhrasesMcBopomofo(_ sender: Any?) {
-        open(userFileAt: LanguageModelManager.excludedPhrasesDataPathMcBopomofo)
+    @objc func openExcludedPhrasesAttune(_ sender: Any?) {
+        open(userFileAt: LanguageModelManager.excludedPhrasesDataPathAttune)
     }
 
-    @objc func openPhraseReplacementMcBopomofo(_ sender: Any?) {
-        open(userFileAt: LanguageModelManager.phraseReplacementDataPathMcBopomofo)
+    @objc func openPhraseReplacementAttune(_ sender: Any?) {
+        open(userFileAt: LanguageModelManager.phraseReplacementDataPathAttune)
     }
 }
 

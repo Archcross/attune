@@ -24,7 +24,7 @@
 import CandidateKit
 import XCTest
 
-@testable import McBopomofo
+@testable import Attune
 
 @MainActor
 final class KeyHandlerCandidatePreferenceTests: XCTestCase {

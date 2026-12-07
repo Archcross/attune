@@ -116,8 +116,8 @@
 │   │   ├── Mandarin.cpp
 │   │   ├── Mandarin.h
 │   │   └── MandarinTest.cpp
-│   ├── McBopomofoLM.cpp
-│   ├── McBopomofoLM.h
+│   ├── AttuneLM.cpp
+│   ├── AttuneLM.h
 │   ├── ParselessLM.cpp
 │   ├── ParselessLM.h
 │   ├── ParselessLMBenchmark.cpp
@@ -165,7 +165,7 @@
 │   ├── BundleTranslocate.m
 │   ├── Installer-Info.plist
 │   ├── Installer-Prefix.pch
-│   ├── McBopomofoInstaller-Bridging-Header.h
+│   ├── AttuneInstaller-Bridging-Header.h
 │   ├── NotarizedArchives
 │   │   └── README.md
 │   ├── en.lproj
@@ -183,9 +183,9 @@
 ├── LanguageModelManager+Privates.h
 ├── LanguageModelManager.h
 ├── LanguageModelManager.mm
-├── McBopomofo-Bridging-Header.h
-├── McBopomofo-Info.plist
-├── McBopomofo-Prefix.pch
+├── Attune-Bridging-Header.h
+├── Attune-Info.plist
+├── Attune-Prefix.pch
 ├── NonModalAlertWindowController.swift
 ├── NonModalAlertWindowController.xib
 ├── Preferences.swift

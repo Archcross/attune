@@ -24,7 +24,7 @@
 #include "ByteBlockBackedDictionary.h"
 #include "gtest/gtest.h"
 
-namespace McBopomofo {
+namespace Attune {
 
 TEST(ByteBlockBackedDictionaryTest, EmptyCStringParseSuccessfully) {
   constexpr char data[] = "";
@@ -282,4 +282,4 @@ TEST(ByteBlockBackedDictionaryTest, ComplexEntriesValueThenKey) {
   ASSERT_EQ(dict.getValues("comment").at(0), "value1 \t key1  #");
 }
 
-}  // namespace McBopomofo
+}  // namespace Attune

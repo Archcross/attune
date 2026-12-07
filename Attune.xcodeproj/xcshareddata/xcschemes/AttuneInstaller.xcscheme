@@ -16,8 +16,8 @@
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "6ACA41CA15FC1D7500935EF6"
                BuildableName = "AttuneInstaller.app"
-               BlueprintName = "McBopomofoInstaller"
-               ReferencedContainer = "container:McBopomofo.xcodeproj">
+               BlueprintName = "AttuneInstaller"
+               ReferencedContainer = "container:Attune.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -46,8 +46,8 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "6ACA41CA15FC1D7500935EF6"
             BuildableName = "AttuneInstaller.app"
-            BlueprintName = "McBopomofoInstaller"
-            ReferencedContainer = "container:McBopomofo.xcodeproj">
+            BlueprintName = "AttuneInstaller"
+            ReferencedContainer = "container:Attune.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -63,8 +63,8 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "6ACA41CA15FC1D7500935EF6"
             BuildableName = "AttuneInstaller.app"
-            BlueprintName = "McBopomofoInstaller"
-            ReferencedContainer = "container:McBopomofo.xcodeproj">
+            BlueprintName = "AttuneInstaller"
+            ReferencedContainer = "container:Attune.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

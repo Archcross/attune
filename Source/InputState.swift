@@ -49,10 +49,10 @@ import SystemCharacterInfo
 /// create a new state object to replace the current state instead of modifying
 /// the existing one.
 ///
-/// McBopomofo's input controller has following possible states:
+/// Attune's input controller has following possible states:
 ///
-/// - Deactivated: The user is not using McBopomofo yet.
-/// - Empty: The user has switched to McBopomofo but did not input anything yet,
+/// - Deactivated: The user is not using Attune yet.
+/// - Empty: The user has switched to Attune but did not input anything yet,
 ///   or, he or she has committed text into the client apps and starts a new
 ///   input phase.
 /// - Committing: The input controller is sending text to the client apps.
@@ -353,7 +353,7 @@ class InputState: NSObject {
     @objc(InputStateMarking)
     class Marking: NotEmpty {
         private func validate(tooltip: inout String) -> Bool {
-            /// McBopomofo allows users to input a string whose length differs
+            /// Attune allows users to input a string whose length differs
             /// from the amount of Bopomofo readings. In this case, the range
             /// in the composing buffer and the readings could not match, so
             /// we disable the function to write user phrases in this case.

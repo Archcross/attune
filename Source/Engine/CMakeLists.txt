@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.12)
-project(McBopomofoLMLib)
+project(AttuneLMLib)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fPIC")
@@ -7,13 +7,13 @@ set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fPIC")
 add_subdirectory(gramambular2)
 add_subdirectory(Mandarin)
 
-add_library(McBopomofoLMLib
+add_library(AttuneLMLib
         AssociatedPhrasesV2.h
         AssociatedPhrasesV2.cpp
         ByteBlockBackedDictionary.h
         ByteBlockBackedDictionary.cpp
-        McBopomofoLM.cpp
-        McBopomofoLM.h
+        AttuneLM.cpp
+        AttuneLM.h
         MemoryMappedFile.h
         MemoryMappedFile.cpp
         ParselessPhraseDB.cpp
@@ -32,7 +32,7 @@ add_library(McBopomofoLMLib
         VariantAnnotator.cpp)
 
 if (ENABLE_CLANG_TIDY)
-    set_target_properties(McBopomofoLMLib PROPERTIES CXX_CLANG_TIDY "${CLANG_TIDY_COMMAND}")
+    set_target_properties(AttuneLMLib PROPERTIES CXX_CLANG_TIDY "${CLANG_TIDY_COMMAND}")
 endif ()
 
 if (ENABLE_EXPERIMENTAL_SIMD_SUPPORT_AVX512)
@@ -40,7 +40,7 @@ if (ENABLE_EXPERIMENTAL_SIMD_SUPPORT_AVX512)
     check_cxx_compiler_flag("-mavx512f" HAS_AVX512F)
     if(HAS_AVX512F)
         message(STATUS "AVX-512 support detected")
-        target_compile_options(McBopomofoLMLib PRIVATE -mavx512f -march=native -DENABLE_EXPERIMENTAL_SIMD_SUPPORT_AVX512=1)
+        target_compile_options(AttuneLMLib PRIVATE -mavx512f -march=native -DENABLE_EXPERIMENTAL_SIMD_SUPPORT_AVX512=1)
     else()
         message(FATAL_ERROR "AVX-512 not supported by the compiler")
     endif()
@@ -56,7 +56,7 @@ endif ()
 # endif ()
 
 if (ENABLE_EXPERIMENTAL_SIMD_SUPPORT_NEON)
-    target_compile_definitions(McBopomofoLMLib PRIVATE ENABLE_EXPERIMENTAL_SIMD_SUPPORT_NEON=1)
+    target_compile_definitions(AttuneLMLib PRIVATE ENABLE_EXPERIMENTAL_SIMD_SUPPORT_NEON=1)
 endif ()
 
 if (ENABLE_TEST)
@@ -66,10 +66,10 @@ if (ENABLE_TEST)
         endif()
 
         # Test target declarations.
-        add_executable(McBopomofoLMLibTest
+        add_executable(AttuneLMLibTest
                 AssociatedPhrasesV2Test.cpp
                 ByteBlockBackedDictionaryTest.cpp
-                McBopomofoLMTest.cpp
+                AttuneLMTest.cpp
                 MemoryMappedFileTest.cpp
                 ParselessLMTest.cpp
                 ParselessPhraseDBTest.cpp
@@ -78,15 +78,15 @@ if (ENABLE_TEST)
                 UserOverrideModelTest.cpp
                 UserPhrasesLMTest.cpp
                 VariantAnnotatorTest.cpp)
-        target_link_libraries(McBopomofoLMLibTest GTest::gtest_main McBopomofoLMLib gramambular2_lib)
+        target_link_libraries(AttuneLMLibTest GTest::gtest_main AttuneLMLib gramambular2_lib)
         include(GoogleTest)
-        gtest_discover_tests(McBopomofoLMLibTest)
+        gtest_discover_tests(AttuneLMLibTest)
 
         add_custom_target(
-                runMcBopomofoLMLibTest
-                COMMAND ${CMAKE_CURRENT_BINARY_DIR}/McBopomofoLMLibTest
+                runAttuneLMLibTest
+                COMMAND ${CMAKE_CURRENT_BINARY_DIR}/AttuneLMLibTest
         )
-        add_dependencies(runMcBopomofoLMLibTest McBopomofoLMLibTest)
+        add_dependencies(runAttuneLMLibTest AttuneLMLibTest)
 
         if (ENABLE_BENCHMARK)
             set(BENCHMARK_ENABLE_TESTING OFF CACHE BOOL "" FORCE)
@@ -102,7 +102,7 @@ if (ENABLE_TEST)
 
             add_executable(ByteBlockBackedDictionaryBenchmark
                     ByteBlockBackedDictionaryBenchmark.cpp)
-            target_link_libraries(ByteBlockBackedDictionaryBenchmark McBopomofoLMLib benchmark::benchmark)
+            target_link_libraries(ByteBlockBackedDictionaryBenchmark AttuneLMLib benchmark::benchmark)
 
             if (ENABLE_EXPERIMENTAL_SIMD_SUPPORT_NEON)
                 target_compile_definitions(ByteBlockBackedDictionaryBenchmark PRIVATE ENABLE_EXPERIMENTAL_SIMD_SUPPORT_NEON=1)
@@ -119,7 +119,7 @@ if (ENABLE_TEST)
 
             add_executable(ParselessLMBenchmark
                     ParselessLMBenchmark.cpp)
-            target_link_libraries(ParselessLMBenchmark McBopomofoLMLib benchmark::benchmark)
+            target_link_libraries(ParselessLMBenchmark AttuneLMLib benchmark::benchmark)
 
             add_custom_target(
                     runParselessLMBenchmark
@@ -129,7 +129,7 @@ if (ENABLE_TEST)
 
             add_executable(ParselessPhraseDBBenchmark
                     ParselessPhraseDBBenchmark.cpp)
-            target_link_libraries(ParselessPhraseDBBenchmark McBopomofoLMLib benchmark::benchmark)
+            target_link_libraries(ParselessPhraseDBBenchmark AttuneLMLib benchmark::benchmark)
 
             add_custom_target(
                     runParselessPhraseDBBenchmark
@@ -143,7 +143,7 @@ if (ENABLE_ENGINE_PROFILE)
         add_executable(EngineProfile
                 EngineProfile.cpp)
         target_link_libraries(EngineProfile
-                McBopomofoLMLib
+                AttuneLMLib
                 MandarinLib
                 gramambular2_lib)
 endif ()

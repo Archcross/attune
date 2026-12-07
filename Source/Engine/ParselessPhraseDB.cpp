@@ -38,7 +38,7 @@
 #endif
 #endif
 
-namespace McBopomofo {
+namespace Attune {
 
 namespace {
 
@@ -281,4 +281,4 @@ std::vector<std::string> ParselessPhraseDB::reverseFindRows(
   return rows;
 }
 
-}  // namespace McBopomofo
+}  // namespace Attune

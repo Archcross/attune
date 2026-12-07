@@ -1,6 +1,6 @@
 # Custom Characters (for Plain Bopomofo).
 #
-# See https://github.com/openvanilla/McBopomofo/wiki/使用手冊#手動加詞 for usage.
+# See https://github.com/Archcross/attune for usage.
 #
 # Add your characters and their respective Bopomofo reading below.
 #

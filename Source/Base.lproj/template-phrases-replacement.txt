@@ -1,6 +1,6 @@
 # Custom Replacements File.
 #
-# See https://github.com/openvanilla/McBopomofo/wiki/使用手冊#手動換詞 for usage.
+# See https://github.com/Archcross/attune for usage.
 #
 # This is an advanced feature. For example, if you add this line:
 #

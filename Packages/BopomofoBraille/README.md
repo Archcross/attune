@@ -4,7 +4,7 @@ Copyright (c) 2022 and onwards The McBopomofo Authors.
 
 BopomofoBraille is a Swift package that converts between Taiwanese Bopomofo (注
 音符號) and Taiwanese Braille (臺灣點字). It powers the Braille typing feature
-in McBopomofo’s Service menu and can also be embedded in standalone projects
+in ArchCross Attune’s Service menu and can also be embedded in standalone projects
 that need to translate between these two writing systems.
 
 ## Installation
@@ -23,7 +23,7 @@ targets: [
 ]
 ```
 
-When using the package outside of the McBopomofo repository, replace the local
+When using the package outside of the ArchCross Attune repository, replace the local
 path with the corresponding Git URL and version requirement.
 
 ## Usage

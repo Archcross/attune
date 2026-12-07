@@ -25,7 +25,7 @@ import Carbon
 import Cocoa
 import Testing
 
-@testable import McBopomofo
+@testable import Attune
 
 @Suite("Shift+Enter 組字換行測試", .serialized)
 final class ShiftEnterNewlineTests {

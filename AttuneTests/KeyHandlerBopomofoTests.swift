@@ -23,7 +23,7 @@
 
 import XCTest
 
-@testable import McBopomofo
+@testable import Attune
 
 func charCode(_ string: String) -> UInt16 {
     let scalars = string.unicodeScalars

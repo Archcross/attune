@@ -29,7 +29,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace McBopomofo {
+namespace Attune {
 
 // A dictionary backed by a block of bytes, usually read or mapped from a file
 // containing plaintext key-value pairs. Lines beginning with "#" are ignored
@@ -107,6 +107,6 @@ class ByteBlockBackedDictionary {
   std::unordered_map<std::string_view, std::vector<std::string_view>> dict_;
 };
 
-}  // namespace McBopomofo
+}  // namespace Attune
 
 #endif  // SRC_ENGINE_BYTEBLOCKBACKEDDICTIONARY_H_

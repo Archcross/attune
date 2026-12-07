@@ -2,7 +2,7 @@
 
 Copyright (c) 2022 and onwards The McBopomofo Authors.
 
-TooltipUI presents a non-activating tooltip window on macOS. McBopomofo uses it
+TooltipUI presents a non-activating tooltip window on macOS. ArchCross Attune uses it
 to explain candidate window actions and display quick hints while keeping the
 input method focused.
 

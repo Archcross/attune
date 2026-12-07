@@ -80,8 +80,8 @@ extension CandidateController {
 }
 
 @MainActor
-@objc(McBopomofoInputMethodController)
-class McBopomofoInputMethodController: IMKInputController {
+@objc(AttuneInputMethodController)
+class AttuneInputMethodController: IMKInputController {
 
     private static let tooltipController = TooltipController()
     private static let modeTooltipController = TooltipController()
@@ -207,11 +207,11 @@ class McBopomofoInputMethodController: IMKInputController {
                 action: #selector(openUserPhrases(_:)), keyEquivalent: "")
             menu.addItem(
                 withTitle: NSLocalizedString("Edit Excluded Phrases", comment: ""),
-                action: #selector(openExcludedPhrasesMcBopomofo(_:)), keyEquivalent: "")
+                action: #selector(openExcludedPhrasesAttune(_:)), keyEquivalent: "")
             if optionKeyPressed {
                 menu.addItem(
                     withTitle: NSLocalizedString("Edit Phrase Replacement Table", comment: ""),
-                    action: #selector(openPhraseReplacementMcBopomofo(_:)), keyEquivalent: "")
+                    action: #selector(openPhraseReplacementAttune(_:)), keyEquivalent: "")
             }
         }
 
@@ -219,7 +219,7 @@ class McBopomofoInputMethodController: IMKInputController {
             withTitle: NSLocalizedString("Reload User Phrases", comment: ""),
             action: #selector(reloadUserPhrases(_:)), keyEquivalent: "")
 
-        if !McBopomofoInputMethodController.latestUserFileIssues.isEmpty {
+        if !AttuneInputMethodController.latestUserFileIssues.isEmpty {
             // Setting menuItem.image does not work in input method menus even on macOS 26,
             // so we just use the alert emoji in the menu item title.
             let menuItem = NSMenuItem(
@@ -231,13 +231,13 @@ class McBopomofoInputMethodController: IMKInputController {
         menu.addItem(NSMenuItem.separator())
 
         menu.addItem(
-            withTitle: NSLocalizedString("McBopomofo Preferences", comment: ""),
+            withTitle: NSLocalizedString("ArchCross Attune Preferences", comment: ""),
             action: #selector(showPreferences(_:)), keyEquivalent: "")
         menu.addItem(
             withTitle: NSLocalizedString("Check for Updates…", comment: ""),
             action: #selector(checkForUpdate(_:)), keyEquivalent: "")
         menu.addItem(
-            withTitle: NSLocalizedString("About McBopomofo…", comment: ""),
+            withTitle: NSLocalizedString("About ArchCross Attune…", comment: ""),
             action: #selector(showAbout(_:)), keyEquivalent: "")
         return menu
     }
@@ -270,8 +270,8 @@ class McBopomofoInputMethodController: IMKInputController {
         isManualAICheckTooltipShowing = false
         activeAIAnalysisScope = nil
         hideAIAnalysisWave()
-        McBopomofoInputMethodController.modeTooltipController.hide()
-        McBopomofoInputMethodController.aiCorrectionTooltipController.hide()
+        AttuneInputMethodController.modeTooltipController.hide()
+        AttuneInputMethodController.aiCorrectionTooltipController.hide()
         homophoneCorrectionCoordinator.reset()
         keyHandler.clear()
         self.handle(state: .Deactivated(), client: client)
@@ -537,7 +537,7 @@ class McBopomofoInputMethodController: IMKInputController {
     private func showModeIndicator(isEnglishMode: Bool, client: Any?) {
         let label = isEnglishMode ? "英" : "中"
         if let origin = cursorOrigin(for: client) {
-            McBopomofoInputMethodController.modeTooltipController.show(
+            AttuneInputMethodController.modeTooltipController.show(
                 tooltip: label, at: origin, autoHideAfter: 0.8)
         } else {
             NotifierController.notify(message: label)
@@ -693,7 +693,7 @@ class McBopomofoInputMethodController: IMKInputController {
         guard let client = client as? IMKTextInput, let inputting = state as? InputState.Inputting,
             let origin = aiCursorOrigin(for: client, inputting: inputting)
         else { return }
-        McBopomofoInputMethodController.aiCorrectionTooltipController.show(
+        AttuneInputMethodController.aiCorrectionTooltipController.show(
             tooltip: NSLocalizedString("AI Corrected", comment: ""),
             at: origin,
             autoHideAfter: 0.8)
@@ -706,7 +706,7 @@ class McBopomofoInputMethodController: IMKInputController {
             let origin = aiCursorOrigin(for: client, inputting: inputting)
         else { return }
         isManualAICheckTooltipShowing = isChecking
-        McBopomofoInputMethodController.aiCorrectionTooltipController.show(
+        AttuneInputMethodController.aiCorrectionTooltipController.show(
             tooltip: NSLocalizedString(key, comment: ""),
             at: origin,
             autoHideAfter: autoHideAfter)
@@ -715,7 +715,7 @@ class McBopomofoInputMethodController: IMKInputController {
     private func hideManualAICheckTooltipIfNeeded() {
         guard isManualAICheckTooltipShowing else { return }
         isManualAICheckTooltipShowing = false
-        McBopomofoInputMethodController.aiCorrectionTooltipController.hide()
+        AttuneInputMethodController.aiCorrectionTooltipController.hide()
     }
 
     private func handleManualAICorrectionOutcome(
@@ -799,12 +799,12 @@ class McBopomofoInputMethodController: IMKInputController {
         (NSApp.delegate as? AppDelegate)?.openExcludedPhrasesPlainBopomofo(sender)
     }
 
-    @objc func openExcludedPhrasesMcBopomofo(_ sender: Any?) {
-        (NSApp.delegate as? AppDelegate)?.openExcludedPhrasesMcBopomofo(sender)
+    @objc func openExcludedPhrasesAttune(_ sender: Any?) {
+        (NSApp.delegate as? AppDelegate)?.openExcludedPhrasesAttune(sender)
     }
 
-    @objc func openPhraseReplacementMcBopomofo(_ sender: Any?) {
-        (NSApp.delegate as? AppDelegate)?.openPhraseReplacementMcBopomofo(sender)
+    @objc func openPhraseReplacementAttune(_ sender: Any?) {
+        (NSApp.delegate as? AppDelegate)?.openPhraseReplacementAttune(sender)
     }
 
     @objc func reloadUserPhrases(_ sender: Any?) {
@@ -814,7 +814,7 @@ class McBopomofoInputMethodController: IMKInputController {
 
         // Empty the issues so that if there are still the same issues, a
         // notification will be shown.
-        McBopomofoInputMethodController.latestUserFileIssues = []
+        AttuneInputMethodController.latestUserFileIssues = []
         checkUserFileIssues()
     }
 
@@ -823,7 +823,7 @@ class McBopomofoInputMethodController: IMKInputController {
             "Issues were found in the following user phrase files:", comment: "")
         let report =
             header + "\n\n"
-            + McBopomofoInputMethodController.latestUserFileIssues.joined(separator: "\n")
+            + AttuneInputMethodController.latestUserFileIssues.joined(separator: "\n")
         let tempDir = URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
         let now = Date()
         let formatter = DateFormatter()
@@ -850,7 +850,7 @@ class McBopomofoInputMethodController: IMKInputController {
 
 // MARK: - State Handling
 
-extension McBopomofoInputMethodController {
+extension AttuneInputMethodController {
 
     func handle(state newState: InputState, client: Any?) {
         let previous = state
@@ -1219,7 +1219,7 @@ extension McBopomofoInputMethodController {
 
 // MARK: -
 
-extension McBopomofoInputMethodController {
+extension AttuneInputMethodController {
     private func handleStateForCustomInput(
         composingBuffer: String, previous: InputState, client: Any?
     ) {
@@ -1489,26 +1489,26 @@ extension McBopomofoInputMethodController {
             lineHeightRect.origin.x += (lineHeightRect.size.width + 1.0)
         }
 
-        McBopomofoInputMethodController.tooltipController.show(
+        AttuneInputMethodController.tooltipController.show(
             tooltip: tooltip, at: lineHeightRect.origin)
     }
 
     private func hideTooltip() {
-        McBopomofoInputMethodController.tooltipController.hide()
+        AttuneInputMethodController.tooltipController.hide()
     }
 
     private func checkUserFileIssues() {
         let issues: [String] = keyHandler.collectUserFileIssues()
 
-        // McBopomofoLM caps the maximum number of issues collected, and so
+        // AttuneLM caps the maximum number of issues collected, and so
         // we'll just do this O(n) comparison since n is small.
-        if McBopomofoInputMethodController.latestUserFileIssues != issues {
-            McBopomofoInputMethodController.latestUserFileIssues = issues
+        if AttuneInputMethodController.latestUserFileIssues != issues {
+            AttuneInputMethodController.latestUserFileIssues = issues
 
-            if !McBopomofoInputMethodController.latestUserFileIssues.isEmpty {
+            if !AttuneInputMethodController.latestUserFileIssues.isEmpty {
                 NotifierController.notify(
                     message: NSLocalizedString(
-                        "Check McBopomofo menu for user file issues", comment: ""), stay: true)
+                        "Check ArchCross Attune menu for user file issues", comment: ""), stay: true)
             }
         }
     }

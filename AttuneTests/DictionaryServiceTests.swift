@@ -23,7 +23,7 @@
 
 import Testing
 
-@testable import McBopomofo
+@testable import Attune
 
 @Suite("Dictionary Service Tests")
 final class DictionaryServiceTests {

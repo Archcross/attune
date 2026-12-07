@@ -3,7 +3,7 @@
 Copyright (c) 2022 and onwards The McBopomofo Authors.
 
 InfoCollector is a Swift package that gathers diagnostic information about the
-current macOS environment. McBopomofo uses it to build human-readable reports
+current macOS environment. ArchCross Attune uses it to build human-readable reports
 when helping users troubleshoot issues, and it can be embedded in other tools
 that need the same style of snapshot.
 
