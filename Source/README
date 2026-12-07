@@ -152,8 +152,6 @@
 │   │   │   ├── 64X64.png
 │   │   │   └── Contents.json
 │   │   └── Contents.json
-│   ├── PlainBopomofo.tiff
-│   └── PlainBopomofo@2x.tiff
 ├── InputMethodController.swift
 ├── InputState.swift
 ├── Installer

@@ -46,26 +46,20 @@ final class AttuneBrandingTests {
         let componentDict = info?["ComponentInputModeDict"] as? [String: Any]
         let modeList = componentDict?["tsInputModeListKey"] as? [String: Any]
         let bopomofoMode = modeList?["com.archcross.inputmethod.Attune.Bopomofo"] as? [String: Any]
-        let plainBopomofoMode =
-            modeList?["com.archcross.inputmethod.Attune.PlainBopomofo"] as? [String: Any]
         #expect(bopomofoMode != nil)
-        #expect(plainBopomofoMode != nil)
+        // 不提供傳統注音模式。
+        #expect(modeList?.count == 1)
         #expect(
             bopomofoMode?["TISInputSourceID"] as? String
                 == "com.archcross.inputmethod.Attune.Bopomofo")
         #expect((bopomofoMode?["TISIconLabels"] as? [String: String])?["Primary"] == "知音")
+
+        // 與系統內建輸入法的圖示同寬同高。
         #expect(
-            plainBopomofoMode?["TISInputSourceID"] as? String
-                == "com.archcross.inputmethod.Attune.PlainBopomofo")
-        #expect((plainBopomofoMode?["TISIconLabels"] as? [String: String])?["Primary"] == "傳統")
+            Bundle.main.image(forResource: "Bopomofo")?.size == NSSize(width: 22, height: 16))
 
         let modeOrder = componentDict?["tsVisibleInputModeOrderedArrayKey"] as? [String]
-        #expect(
-            modeOrder == [
-                "com.archcross.inputmethod.Attune.Bopomofo",
-                "com.archcross.inputmethod.Attune.PlainBopomofo",
-            ]
-        )
+        #expect(modeOrder == ["com.archcross.inputmethod.Attune.Bopomofo"])
     }
 
     @Test("Test host detection distinguishes XCTest from production")
@@ -82,8 +76,6 @@ final class AttuneBrandingTests {
     @Test("Test InputMode identifiers match Info.plist")
     func testInputModeIdentifiers() {
         #expect(InputMode.bopomofo.rawValue == "com.archcross.inputmethod.Attune.Bopomofo")
-        #expect(
-            InputMode.plainBopomofo.rawValue == "com.archcross.inputmethod.Attune.PlainBopomofo")
     }
 
     @Test("Test default user phrase location is isolated from McBopomofo")

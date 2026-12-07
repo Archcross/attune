@@ -59,46 +59,10 @@
 				<key>tsInputModeScriptKey</key>
 				<string>smTradChinese</string>
 			</dict>
-			<key>com.archcross.inputmethod.Attune.PlainBopomofo</key>
-			<dict>
-				<key>TISDoubleSpaceSubstitution</key>
-				<string>。</string>
-				<key>TISIconLabels</key>
-				<dict>
-					<key>Primary</key>
-					<string>傳統</string>
-				</dict>
-				<key>TISInputSourceID</key>
-				<string>com.archcross.inputmethod.Attune.PlainBopomofo</string>
-				<key>TISIntendedLanguage</key>
-				<string>zh-Hant</string>
-				<key>tsInputModeAlternateMenuIconFileKey</key>
-				<string>PlainBopomofo.tiff</string>
-				<key>tsInputModeCharacterRepertoireKey</key>
-				<array>
-					<string>Hant</string>
-					<string>Han</string>
-				</array>
-				<key>tsInputModeDefaultStateKey</key>
-				<true/>
-				<key>tsInputModeIsVisibleKey</key>
-				<true/>
-				<key>tsInputModeKeyEquivalentModifiersKey</key>
-				<integer>4608</integer>
-				<key>tsInputModeMenuIconFileKey</key>
-				<string>PlainBopomofo.tiff</string>
-				<key>tsInputModePaletteIconFileKey</key>
-				<string>PlainBopomofo.tiff</string>
-				<key>tsInputModePrimaryInScriptKey</key>
-				<true/>
-				<key>tsInputModeScriptKey</key>
-				<string>smTradChinese</string>
-			</dict>
 		</dict>
 		<key>tsVisibleInputModeOrderedArrayKey</key>
 		<array>
 			<string>com.archcross.inputmethod.Attune.Bopomofo</string>
-			<string>com.archcross.inputmethod.Attune.PlainBopomofo</string>
 		</array>
 	</dict>
 	<key>InputMethodConnectionName</key>
