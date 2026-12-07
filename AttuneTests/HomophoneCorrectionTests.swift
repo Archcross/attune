@@ -172,6 +172,15 @@ private final class MockHomophoneEngine: HomophoneCorrectionEngine {
     }
 }
 
+/// 測試機忙碌時，結果可能比固定的等待時間晚出現。等到條件成立，最多五秒。
+@MainActor
+private func waitUntil(_ condition: @MainActor () -> Bool) async {
+    let deadline = ContinuousClock.now + .seconds(5)
+    while !condition(), ContinuousClock.now < deadline {
+        try? await Task.sleep(for: .milliseconds(5))
+    }
+}
+
 @Suite("AI 同音字校正測試", .serialized)
 final class HomophoneCorrectionTests {
 
@@ -518,6 +527,12 @@ final class HomophoneCorrectionTests {
         coordinator.handleCompositionUpdated(isInputtingState: true) { _ in }
 
         try? await Task.sleep(nanoseconds: 120_000_000)
+        await waitUntil {
+            (model.requestCount == 1)
+                && (appliedStates.count == 1)
+                && (appliedStates.first?.composingBuffer == "再見，你")
+                && (appliedStates.first?.cursorIndex == 4)
+        }
 
         #expect(model.requestCount == 1)
         #expect(appliedStates.count == 1)
@@ -613,6 +628,7 @@ final class HomophoneCorrectionTests {
         }
 
         try? await Task.sleep(nanoseconds: 320_000_000)
+        await waitUntil { engine.snapshots.map(\.currentValue).joined() == "在件，" }
 
         #expect(appliedCount == 0)
         #expect(engine.appliedReplacements.isEmpty)
@@ -746,6 +762,12 @@ final class HomophoneCorrectionTests {
         }
 
         try? await Task.sleep(nanoseconds: 50_000_000)
+        await waitUntil {
+            (appliedStates.count == 1)
+                && (appliedStates.first?.composingBuffer == "在見，")
+                && (engine.appliedReplacements.first?.map(\.startIndex) == [1])
+                && (engine.appliedReplacements.first?.flatMap(\.nodes).map(\.value) == ["見"])
+        }
 
         #expect(appliedStates.count == 1)
         #expect(appliedStates.first?.composingBuffer == "在見，")
@@ -835,6 +857,11 @@ final class HomophoneCorrectionTests {
         }
 
         try? await Task.sleep(nanoseconds: 120_000_000)
+        await waitUntil {
+            (model.requestCount == 1)
+                && (appliedStates.count == 1)
+                && (appliedStates.first?.composingBuffer == "我想再做")
+        }
 
         #expect(model.requestCount == 1)
         #expect(appliedStates.count == 1)
@@ -889,6 +916,11 @@ final class HomophoneCorrectionTests {
         }
 
         try? await Task.sleep(nanoseconds: 140_000_000)
+        await waitUntil {
+            (model.requestCount == 1)
+                && (appliedStates.count == 1)
+                && (appliedStates.first?.composingBuffer == "我想再做一次")
+        }
 
         #expect(model.requestCount == 1)
         #expect(appliedStates.count == 1)
@@ -962,6 +994,10 @@ final class HomophoneCorrectionTests {
         }
 
         try? await Task.sleep(nanoseconds: 120_000_000)
+        await waitUntil {
+            (model.requestCount == 1)
+                && (appliedStates.last?.composingBuffer == "我想再做")
+        }
         #expect(model.requestCount == 1)
         #expect(appliedStates.last?.composingBuffer == "我想再做")
 
@@ -971,6 +1007,7 @@ final class HomophoneCorrectionTests {
             appliedStates.append(newState)
         }
         try? await Task.sleep(nanoseconds: 60_000_000)
+        await waitUntil { model.requestCount == 1 }
         #expect(model.requestCount == 1)
     }
 
@@ -1004,6 +1041,10 @@ final class HomophoneCorrectionTests {
                 isInputtingState: true, onSuggestion: { displayed = $0; return true }
             ) { applied = $0.composingBuffer }
             try? await Task.sleep(nanoseconds: 40_000_000)
+            await waitUntil {
+                (displayed == "開書，")
+                    && (engine.snapshots.map(\.currentValue).joined() == "開門，")
+            }
             #expect(displayed == "開書，")
             #expect(engine.snapshots.map(\.currentValue).joined() == "開門，")
             #expect(coordinator.handleSuggestionKey(
@@ -1040,6 +1081,7 @@ final class HomophoneCorrectionTests {
             },
             onApply: { applied = $0.composingBuffer })
         try? await Task.sleep(for: .milliseconds(40))
+        await waitUntil { displayed }
         #expect(displayed)
 
         let keyCode = UInt16(kVK_Option)
@@ -1112,6 +1154,10 @@ final class HomophoneCorrectionTests {
             isInputtingState: true, onSuggestion: { suggestion = $0; return true }
         ) { _ in }
         try await Task.sleep(for: .milliseconds(40))
+        await waitUntil {
+            (suggestion == "要按Enter！")
+                && (engine.snapshots.map(\.currentValue).joined() == "要按anter！")
+        }
         #expect(suggestion == "要按Enter！")
         #expect(engine.snapshots.map(\.currentValue).joined() == "要按anter！")
         #expect(coordinator.handleSuggestionKey(.accept))
@@ -1148,6 +1194,11 @@ final class HomophoneCorrectionTests {
             ) { applied = $0.composingBuffer }
             if stale { coordinator.beginInput() }
             try? await Task.sleep(for: .milliseconds(60))
+            await waitUntil {
+                (model.requestCount == 1)
+                    && (displayed == expected)
+                    && (engine.snapshots.map(\.currentValue).joined() == text + "，")
+            }
 
             #expect(model.requestCount == 1)
             #expect(displayed == expected)
@@ -1187,6 +1238,7 @@ final class HomophoneCorrectionTests {
             isInputtingState: true, onSuggestion: { suggestion = $0; return true }
         ) { applied = $0.composingBuffer }
         try await Task.sleep(for: .milliseconds(65))
+        await waitUntil { suggestion == " ai應該不會犯這種錯才對" }
         #expect(suggestion == " ai應該不會犯這種錯才對")
         #expect(coordinator.handleSuggestionKey(.accept))
         #expect(applied == prefix + " ai應該不會犯這種錯才對")
@@ -1229,6 +1281,7 @@ final class HomophoneCorrectionTests {
                 isInputtingState: true, onSuggestion: { _ in displayed = true; return true }
             ) { _ in Issue.record("不應套用") }
             try? await Task.sleep(nanoseconds: 45_000_000)
+            await waitUntil { displayed != shouldFailPreview }
             #expect(displayed != shouldFailPreview)
             enabled = false
             #expect(!coordinator.handleSuggestionKey(
@@ -1385,6 +1438,10 @@ final class HomophoneCorrectionTests {
             isInputtingState: state is InputState.Inputting, onSuggestion: { suggestion = $0; return true }
         ) { _ in }
         try await Task.sleep(for: .milliseconds(60))
+        await waitUntil {
+            (suggestion == expected)
+                && (handler.gridPositionSnapshots().map(\.currentValue).joined() == original + "！")
+        }
         #expect(suggestion == expected)
         #expect(handler.gridPositionSnapshots().map(\.currentValue).joined() == original + "！")
         #expect(coordinator.handleSuggestionKey(.accept))
@@ -1428,6 +1485,12 @@ final class HomophoneCorrectionTests {
             onSuggestion: { suggestion = $0; return true }
         ) { applied = $0 }
         try await Task.sleep(for: .milliseconds(60))
+        await waitUntil {
+            (suggestion == expected)
+                && (handler.gridPositionSnapshots().map(\.currentValue).joined() == original + "！")
+                && (handler.gridPositionSnapshots().map(\.reading) == originalGrid)
+                && (handler.cursorIndex == originalCursor)
+        }
         #expect(suggestion == expected)
         #expect(applied == nil)
         #expect(handler.gridPositionSnapshots().map(\.currentValue).joined() == original + "！")
@@ -1486,8 +1549,10 @@ final class HomophoneCorrectionTests {
         let targetReading = initialSnapshots[1].reading
         let originalSecondChar = initialSnapshots[1].currentValue
         let validSecondCandidates = handler.validCandidateValues(forReading: targetReading)
-        let altSecondChar = try #require(
-            validSecondCandidates.first { $0 != originalSecondChar })
+        // 固定選字，避免集合的隨機順序讓每次測的內容不同。
+        let altSecondChar = "啟"
+        #expect(validSecondCandidates.contains(altSecondChar))
+        #expect(originalSecondChar != altSecondChar)
         let expectedCorrectedSegment = initialSnapshots[0].currentValue + altSecondChar
 
         let model = MockHomophoneModel { _ in
@@ -1496,7 +1561,7 @@ final class HomophoneCorrectionTests {
         let coordinator = HomophoneCorrectionCoordinator(
             model: model,
             engine: engine,
-            timeoutNanoseconds: 500_000_000,
+            timeoutNanoseconds: 10_000_000_000,
             isEnabledProvider: { true })
 
         // 先同步目前 2 字組字區
@@ -1513,7 +1578,10 @@ final class HomophoneCorrectionTests {
             onSuggestion: { suggestion = $0; return true }
         ) { callbackState = $0 }
 
-        try? await Task.sleep(nanoseconds: 150_000_000)
+        // 慢的機器需要較久，等到建議出現為止。
+        for _ in 0..<500 where suggestion == nil {
+            try await Task.sleep(nanoseconds: 10_000_000)
+        }
 
         #expect(model.requestCount == 1)
         #expect(suggestion == expectedCorrectedSegment + "，")
@@ -1820,6 +1888,10 @@ final class HomophoneCorrectionTests {
             isInputtingState: true, onSuggestion: { suggestion = $0; return true }
         ) { _ in }
         try? await Task.sleep(nanoseconds: 80_000_000)
+        await waitUntil {
+            (suggestion == (isLearned ? "再見，" : nil))
+                && (engine.snapshots.map(\.currentValue).joined() == (isLearned ? "在件，" : "再見，"))
+        }
         #expect(suggestion == (isLearned ? "再見，" : nil))
         #expect(engine.snapshots.map(\.currentValue).joined() == (isLearned ? "在件，" : "再見，"))
     }
@@ -2104,6 +2176,7 @@ final class HomophoneCorrectionTests {
             onSuggestion: { suggestionEvents.append($0); return true }
         ) { applied = $0.composingBuffer }
         try? await Task.sleep(nanoseconds: 40_000_000)
+        await waitUntil { suggestionEvents == ["開書，"] }
         #expect(suggestionEvents == ["開書，"])
         #expect(dismissals == 0)
 
@@ -2149,6 +2222,7 @@ final class HomophoneCorrectionTests {
             isInputtingState: true, onSuggestion: { _ in displayed2 = true; return true }
         ) { _ in }
         try? await Task.sleep(nanoseconds: 40_000_000)
+        await waitUntil { displayed2 }
         #expect(displayed2)
         for _ in 0..<7 {
             engine2.append(reading: "ㄚ", value: "阿")
@@ -2282,6 +2356,7 @@ final class HomophoneCorrectionTests {
         engine.append(reading: "_punctuation", value: "，")
         coordinator.handleCompositionUpdated(isInputtingState: true) { _ in }
         try? await Task.sleep(nanoseconds: 40_000_000)
+        await waitUntil { engine.snapshots.map(\.currentValue).joined() == "文件，" }
         // 第一段修正為「文件，」並把 correctedUpToIndex 推進到標點後
         #expect(engine.snapshots.map(\.currentValue).joined() == "文件，")
 
@@ -2292,6 +2367,7 @@ final class HomophoneCorrectionTests {
         engine.append(reading: "_punctuation", value: "，")
         coordinator.handleCompositionUpdated(isInputtingState: true) { _ in }
         try? await Task.sleep(nanoseconds: 40_000_000)
+        await waitUntil { capturedRequests.last?.precedingContext == "文件，" }
         #expect(capturedRequests.last?.precedingContext == "文件，")
 
         let manualEngine = MockHomophoneEngine()
@@ -2309,6 +2385,10 @@ final class HomophoneCorrectionTests {
                 onApply: { applied = $0.composingBuffer },
                 onOutcome: { outcomes.append($0) }))
         try? await Task.sleep(nanoseconds: 40_000_000)
+        await waitUntil {
+            (applied == "文件，文件")
+                && (outcomes == [.applied])
+        }
         #expect(applied == "文件，文件")
         #expect(outcomes == [.applied])
 
@@ -2320,6 +2400,7 @@ final class HomophoneCorrectionTests {
                 onApply: { _ in },
                 onOutcome: { outcomes.append($0) }))
         try? await Task.sleep(nanoseconds: 40_000_000)
+        await waitUntil { outcomes == [.noChange] }
         #expect(outcomes == [.noChange])
 
         // 3. 建議模式回報 .suggestionShown
@@ -2338,6 +2419,7 @@ final class HomophoneCorrectionTests {
                 onApply: { _ in },
                 onOutcome: { suggestOutcomes.append($0) }))
         try? await Task.sleep(nanoseconds: 40_000_000)
+        await waitUntil { suggestOutcomes == [.suggestionShown] }
         #expect(suggestOutcomes == [.suggestionShown])
 
         // 4. 逾時回報 .timedOut
@@ -2356,6 +2438,7 @@ final class HomophoneCorrectionTests {
                 onApply: { _ in },
                 onOutcome: { timeoutOutcomes.append($0) }))
         try? await Task.sleep(nanoseconds: 110_000_000)
+        await waitUntil { timeoutOutcomes == [.timedOut] }
         #expect(timeoutOutcomes == [.timedOut])
     }
 
@@ -2490,6 +2573,10 @@ final class HomophoneCorrectionTests {
             onAnalysisStateChanged: { idleEvents.append($0) })
         idleCoordinator.handleCompositionUpdated(isInputtingState: true) { _ in }
         try? await Task.sleep(nanoseconds: 70_000_000)
+        await waitUntil {
+            (idleEvents.count == 2)
+                && (idleEvents[0] == AICorrectionAnalysisScope(utf16Range: NSRange(location: 0, length: 4), isManual: false))
+        }
         #expect(idleEvents.count == 2)
         #expect(idleEvents[0] == AICorrectionAnalysisScope(utf16Range: NSRange(location: 0, length: 4), isManual: false))
         #expect(idleEvents[1] == nil)
