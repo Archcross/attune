@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- 知音（ArchCross Attune）App 圖示，向量原始檔。
+       外環與右下兩道缺口沿用 ArchCross 標誌，幾何與色碼不可更動：深藍 #233D4D、黃 #FEC149、米 #F4F3EF。
+       太陽（半徑 285）也與標誌相同，中間放注音「ㄓ」：「知」與「注」的第一個音。
+       外層依 macOS 圖示模板：1024 畫布、824 圓角方塊（圓角 185）置中、下方陰影；圖形縮放 824/1024。
+
+       修改後在倉庫根目錄重新輸出 PNG（需要 brew install librsvg）：
+       for s in 16 32 64 128 256 512 1024; do rsvg-convert -w $s -h $s Source/Images/AppIcon.svg -o Source/Images/Images.xcassets/AppIcon.appiconset/${s}X${s}.png; done -->
+  <defs>
+    <clipPath id="tile"><rect x="100" y="100" width="824" height="824" rx="185"/></clipPath>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000" flood-opacity="0.22"/>
+    </filter>
+    <mask id="ringGap" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+      <rect width="1024" height="1024" fill="#fff"/>
+      <line x1="556" y1="400" x2="1116" y2="960" stroke="#000" stroke-width="62"/>
+      <line x1="468" y1="487" x2="1028" y2="1047" stroke="#000" stroke-width="62"/>
+    </mask>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="#F4F3EF" filter="url(#shadow)"/>
+  <g clip-path="url(#tile)">
+    <g transform="translate(100 100) scale(0.8046875)">
+      <circle cx="512" cy="512" r="285" fill="#FEC149"/>
+      <!-- ㄓ：線寬 58，整組以環心 512 置中 -->
+      <g fill="none" stroke="#233D4D" stroke-width="58" stroke-linejoin="miter" transform="translate(0 5.5)">
+        <path d="M382 404 V532 H642 V404"/>
+        <path d="M512 322 V640"/>
+        <path d="M352 662 H672"/>
+      </g>
+      <circle cx="512" cy="512" r="343.5" fill="none" stroke="#233D4D" stroke-width="59" mask="url(#ringGap)"/>
+    </g>
+  </g>
+</svg>

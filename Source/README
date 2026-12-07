@@ -134,6 +134,7 @@
 │   ├── UserPhrasesLM.h
 │   └── UserPhrasesLMTest.cpp
 ├── Images
+│   ├── AppIcon.svg
 │   ├── Bopomofo.tiff
 │   ├── Bopomofo@2x.tiff
 │   ├── Images.xcassets

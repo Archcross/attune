@@ -384,7 +384,7 @@ final class AICorrectionWaveView: NSView {
     }
 
     private func applyGradientColors() {
-        // ArchCross 品牌色，與輸入法圖示相同。深藍在深色背景上看不見，改用同色系的淺藍。
+        // ArchCross 品牌色，與選單列圖示相同。深藍在深色背景上看不見，改用同色系的淺藍。
         let isDark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
         let baseColor =
             isDark
