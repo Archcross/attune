@@ -104,8 +104,9 @@ final class HorizontalCandidateControllerTests: XCTestCase {
             controller.keyLabels = keys.map {
                 CandidateKeyLabel(key: String($0), displayedText: String($0))
             }
+            // 候選字保持短，一頁十五個在 1024 點寬的螢幕也放得下。
             let candidates = (0..<(keys.count * 2 + 1)).map {
-                Candidate(displayString: String(repeating: "字", count: $0 % 4 + 1))
+                Candidate(displayString: String(repeating: "字", count: $0 % 2 + 1))
             }
             controller.replaceCandidates(candidates, initialSelectedIndex: 2)
             controller.visible = true
