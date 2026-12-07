@@ -137,7 +137,7 @@
 
 "Issues were found in the following user phrase files:" = "以下是用戶自訂詞庫檔案中發現的問題：";
 
-"Check ArchCross Attune menu for user file issues" = "自訂詞庫有誤，請從知音選單點選「列出自訂詞庫中的問題」";
+"Check ArchCross Attune menu for user file issues" = "自訂詞庫有誤，請到「偏好設定 → 使用者詞彙」查看";
 
 "User phrase file" = "使用者自訂詞彙檔";
 
@@ -302,3 +302,12 @@
 "This cannot be undone." = "清除後無法復原。";
 "Clear" = "清除";
 "The learned words file could not be deleted." = "無法刪除學習紀錄檔。";
+"AI and Learning" = "AI 與學習";
+"Output Text:" = "輸出文字：";
+"Traditional Chinese" = "繁體中文";
+"Simplified Chinese" = "簡體中文";
+"Enabled" = "開啟";
+"Candidates" = "選字";
+"Edit…" = "編輯…";
+"Excluded Phrases" = "排除的詞彙";
+"Phrase Replacement Table" = "詞彙替換表格";

@@ -25,9 +25,12 @@ import Cocoa
 
 /// The window controller for showing tooltops.
 public class TooltipController: NSWindowController {
-    private let backgroundColor = NSColor(
-        calibratedHue: 0.16, saturation: 0.22, brightness: 0.97, alpha: 1.0)
-    private var messageTextField: NSTextField
+    private static let padding = NSSize(width: 13, height: 5)
+    private static let maximumTextWidth: CGFloat = 440
+    private static let maximumCornerRadius: CGFloat = 14
+
+    private let messageTextField: NSTextField
+    private let backdropView: GlassBackdropView
     private var autoHideTimer: Timer?
     private var tooltip: String = "" {
         didSet {
@@ -43,17 +46,20 @@ public class TooltipController: NSWindowController {
         let panel = NSPanel(
             contentRect: contentRect, styleMask: styleMask, backing: .buffered, defer: false)
         panel.level = NSWindow.Level(Int(kCGPopUpMenuWindowLevel) + 1)
-        panel.hasShadow = true
+        panel.hasShadow = GlassBackdropView.needsWindowShadow
 
-        messageTextField = NSTextField()
-        messageTextField.isEditable = false
+        panel.isOpaque = false
+        panel.backgroundColor = .clear
+
+        messageTextField = NSTextField(wrappingLabelWithString: "")
         messageTextField.isSelectable = false
-        messageTextField.isBezeled = false
-        messageTextField.textColor = .black
-        messageTextField.drawsBackground = true
-        messageTextField.backgroundColor = backgroundColor
-        messageTextField.font = .systemFont(ofSize: NSFont.systemFontSize(for: .small))
-        panel.contentView?.addSubview(messageTextField)
+        messageTextField.textColor = GlassContentView.textColor
+        messageTextField.font = .systemFont(ofSize: 14)
+
+        let container = GlassContentView()
+        container.addSubview(messageTextField)
+        backdropView = GlassBackdropView(contentView: container)
+        panel.contentView = backdropView
 
         super.init(window: panel)
     }
@@ -147,12 +153,21 @@ public class TooltipController: NSWindowController {
     }
 
     private func adjustSize() {
-        let attrString = messageTextField.attributedStringValue
-        var rect = attrString.boundingRect(
-            with: NSSize(width: 1600.0, height: 1600.0), options: .usesLineFragmentOrigin)
-        rect.size.width += 10
-        messageTextField.frame = rect
-        window?.setFrame(rect, display: true)
+        let limit = NSRect(
+            x: 0, y: 0, width: Self.maximumTextWidth, height: .greatestFiniteMagnitude)
+        let fitting = messageTextField.cell?.cellSize(forBounds: limit) ?? .zero
+        let textSize = NSSize(width: ceil(fitting.width), height: ceil(fitting.height))
+        let height = textSize.height + Self.padding.height * 2
+        let width = textSize.width + Self.padding.width * 2
+        let inset = GlassBackdropView.borderInset
+
+        window?.setContentSize(NSSize(width: width + inset * 2, height: height + inset * 2))
+        backdropView.cornerRadius = min(height / 2, Self.maximumCornerRadius)
+        messageTextField.frame = NSRect(
+            x: Self.padding.width, y: Self.padding.height,
+            width: textSize.width, height: textSize.height)
+        backdropView.layoutSubtreeIfNeeded()
+        window?.invalidateShadow()
     }
 
 }

@@ -137,105 +137,11 @@ class AttuneInputMethodController: IMKInputController {
     }
 
     override func menu() -> NSMenu! {
+        // 選單只留這兩項，其餘功能都在偏好設定裡。
         let menu = NSMenu(title: "Input Method Menu")
-
-        if Preferences.shiftKeyToggleChineseEnglishEnabled {
-            let englishModeItem = menu.addItem(
-                withTitle: NSLocalizedString("English Mode", comment: ""),
-                action: #selector(toggleEnglishMode(_:)), keyEquivalent: "")
-            englishModeItem.state = InputModeStateManager.shared.effectiveEnglishMode.state
-            menu.addItem(NSMenuItem.separator())
-        }
-
-        let chineseConversionItem = menu.addItem(
-            withTitle: NSLocalizedString("Convert to Simplified Chinese", comment: ""),
-            action: #selector(toggleChineseConverter(_:)), keyEquivalent: "g")
-        chineseConversionItem.keyEquivalentModifierMask = [.command, .control]
-        chineseConversionItem.state = Preferences.chineseConversionEnabled.state
-
-        let halfWidthPunctuationItem = menu.addItem(
-            withTitle: NSLocalizedString("Use Half-Width Punctuations", comment: ""),
-            action: #selector(toggleHalfWidthPunctuation(_:)), keyEquivalent: "h")
-        halfWidthPunctuationItem.keyEquivalentModifierMask = [.command, .control]
-        halfWidthPunctuationItem.state = Preferences.halfWidthPunctuationEnabled.state
-        let associatedPhrasesItem = menu.addItem(
-            withTitle: NSLocalizedString("Associated Phrases", comment: ""),
-            action: #selector(toggleAssociatedPhrasesEnabled(_:)), keyEquivalent: "")
-        associatedPhrasesItem.state = Preferences.associatedPhrasesEnabled.state
-
-        let inputMode = keyHandler.inputMode
-
-        // Only Bopomofo mode supports Bopomofo Font Annotation. If support is
-        // on, ensure that the user has a way to disable it. Otherwise, only
-        // show the item when it is set to show in the input menu.
-        if inputMode == .bopomofo
-            && (Preferences.showBopomofoFontAnnotationSupportItemInInputMenu
-                || Preferences.bopomofoFontAnnotationSupportEnabled)
-        {
-            let bopomofoFontAnnotationSupportItem = menu.addItem(
-                withTitle: NSLocalizedString("Bopomofo Font Annotation Support", comment: ""),
-                action: #selector(toggleBopomofoFontAnnotationSupport(_:)), keyEquivalent: "")
-            bopomofoFontAnnotationSupportItem.state =
-                Preferences.bopomofoFontAnnotationSupportEnabled.state
-        }
-
-        let optionKeyPressed = NSEvent.modifierFlags.contains(.option)
-        if inputMode == .bopomofo && optionKeyPressed {
-            let phaseReplacementItem = menu.addItem(
-                withTitle: NSLocalizedString("Use Phrase Replacement", comment: ""),
-                action: #selector(togglePhraseReplacement(_:)), keyEquivalent: "")
-            phaseReplacementItem.state = Preferences.phraseReplacementEnabled.state
-        }
-
-        menu.addItem(NSMenuItem.separator())
-        menu.addItem(
-            withTitle: NSLocalizedString("User Phrases", comment: ""), action: nil,
-            keyEquivalent: "")
-
-        if inputMode == .plainBopomofo {
-            if Preferences.enableUserPhrasesInPlainBopomofo {
-                menu.addItem(
-                    withTitle: NSLocalizedString("Edit User Phrases", comment: ""),
-                    action: #selector(openUserPhrasesPlainBopomofo(_:)), keyEquivalent: "")
-            }
-            menu.addItem(
-                withTitle: NSLocalizedString("Edit Excluded Phrases", comment: ""),
-                action: #selector(openExcludedPhrasesPlainBopomofo(_:)), keyEquivalent: "")
-        } else {
-            menu.addItem(
-                withTitle: NSLocalizedString("Edit User Phrases", comment: ""),
-                action: #selector(openUserPhrases(_:)), keyEquivalent: "")
-            menu.addItem(
-                withTitle: NSLocalizedString("Edit Excluded Phrases", comment: ""),
-                action: #selector(openExcludedPhrasesAttune(_:)), keyEquivalent: "")
-            if optionKeyPressed {
-                menu.addItem(
-                    withTitle: NSLocalizedString("Edit Phrase Replacement Table", comment: ""),
-                    action: #selector(openPhraseReplacementAttune(_:)), keyEquivalent: "")
-            }
-        }
-
-        menu.addItem(
-            withTitle: NSLocalizedString("Reload User Phrases", comment: ""),
-            action: #selector(reloadUserPhrases(_:)), keyEquivalent: "")
-
-        if !AttuneInputMethodController.latestUserFileIssues.isEmpty {
-            // Setting menuItem.image does not work in input method menus even on macOS 26,
-            // so we just use the alert emoji in the menu item title.
-            let menuItem = NSMenuItem(
-                title: NSLocalizedString("Show Issues in User Files ⚠️", comment: ""),
-                action: #selector(showUserFileIssues(_:)), keyEquivalent: "")
-            menu.addItem(menuItem)
-        }
-
-        menu.addItem(NSMenuItem.separator())
-
         menu.addItem(
             withTitle: NSLocalizedString("ArchCross Attune Preferences", comment: ""),
             action: #selector(showPreferences(_:)), keyEquivalent: "")
-        menu.addItem(
-            withTitle: NSLocalizedString("Check for Updates…", comment: ""),
-            action: #selector(checkForUpdate(_:)), keyEquivalent: "")
         menu.addItem(
             withTitle: NSLocalizedString("About ArchCross Attune…", comment: ""),
             action: #selector(showAbout(_:)), keyEquivalent: "")
@@ -512,10 +418,6 @@ class AttuneInputMethodController: IMKInputController {
 
     // MARK: - Menu Items
 
-    @objc func toggleEnglishMode(_ sender: Any?) {
-        toggleEnglishModeAndNotify(client: currentClient)
-    }
-
     private func toggleEnglishModeAndNotify(client: Any?) {
         homophoneCorrectionCoordinator.reset()
         if !(state is InputState.Empty) {
@@ -750,85 +652,12 @@ class AttuneInputMethodController: IMKInputController {
         super.showPreferences(sender)
     }
 
-    @objc func toggleChineseConverter(_ sender: Any?) {
-        let enabled = Preferences.toggleChineseConversionEnabled()
-        NotifierController.notify(
-            message: enabled
-                ? NSLocalizedString("Chinese Conversion On", comment: "")
-                : NSLocalizedString("Chinese Conversion Off", comment: ""))
-        if let currentClient = currentClient {
-            homophoneCorrectionCoordinator.reset()
-            keyHandler.clear()
-            self.handle(state: InputState.Empty(), client: currentClient)
-        }
+    @objc func showAbout(_ sender: Any?) {
+        NSApp.orderFrontStandardAboutPanel(sender)
+        NSApp.activate(ignoringOtherApps: true)
     }
 
-    @objc func toggleHalfWidthPunctuation(_ sender: Any?) {
-        let enabled = Preferences.toggleHalfWidthPunctuationEnabled()
-        NotifierController.notify(
-            message: enabled
-                ? NSLocalizedString("Half-Width Punctuation On", comment: "")
-                : NSLocalizedString("Half-Width Punctuation Off", comment: ""))
-        if let currentClient = currentClient {
-            homophoneCorrectionCoordinator.reset()
-            keyHandler.clear()
-            self.handle(state: InputState.Empty(), client: currentClient)
-        }
-    }
-
-    @objc func toggleAssociatedPhrasesEnabled(_ sender: Any?) {
-        _ = Preferences.toggleAssociatedPhrasesEnabled()
-    }
-
-    @objc func toggleBopomofoFontAnnotationSupport(_ sender: Any?) {
-        let enabled = Preferences.toggleBopomofoFontAnnotationSupportEnabled()
-        NotifierController.notify(
-            message: enabled
-                ? NSLocalizedString("Bopomofo Font Annotation Support On", comment: "")
-                : NSLocalizedString("Bopomofo Font Annotation Support Off", comment: ""))
-    }
-
-    @objc func togglePhraseReplacement(_ sender: Any?) {
-        let enabled = Preferences.togglePhraseReplacementEnabled()
-        LanguageModelManager.phraseReplacementEnabled = enabled
-    }
-
-    @objc func checkForUpdate(_ sender: Any?) {
-        (NSApp.delegate as? AppDelegate)?.checkForUpdate(forced: true)
-    }
-
-    @objc func openUserPhrases(_ sender: Any?) {
-        (NSApp.delegate as? AppDelegate)?.openUserPhrases(sender)
-    }
-
-    @objc func openUserPhrasesPlainBopomofo(_ sender: Any?) {
-        (NSApp.delegate as? AppDelegate)?.openUserPhrasesPlainBopomofo(sender)
-    }
-
-    @objc func openExcludedPhrasesPlainBopomofo(_ sender: Any?) {
-        (NSApp.delegate as? AppDelegate)?.openExcludedPhrasesPlainBopomofo(sender)
-    }
-
-    @objc func openExcludedPhrasesAttune(_ sender: Any?) {
-        (NSApp.delegate as? AppDelegate)?.openExcludedPhrasesAttune(sender)
-    }
-
-    @objc func openPhraseReplacementAttune(_ sender: Any?) {
-        (NSApp.delegate as? AppDelegate)?.openPhraseReplacementAttune(sender)
-    }
-
-    @objc func reloadUserPhrases(_ sender: Any?) {
-        LanguageModelManager.loadUserPhrases(
-            enableForPlainBopomofo: Preferences.enableUserPhrasesInPlainBopomofo)
-        LanguageModelManager.loadUserPhraseReplacement()
-
-        // Empty the issues so that if there are still the same issues, a
-        // notification will be shown.
-        AttuneInputMethodController.latestUserFileIssues = []
-        checkUserFileIssues()
-    }
-
-    @objc func showUserFileIssues(_ sender: Any?) {
+    static func showUserFileIssues() {
         let header = NSLocalizedString(
             "Issues were found in the following user phrase files:", comment: "")
         let report =
@@ -849,11 +678,6 @@ class AttuneInputMethodController: IMKInputController {
             NSLog("Failed to write report to temporary file: \(error)")
             return
         }
-    }
-
-    @objc func showAbout(_ sender: Any?) {
-        NSApp.orderFrontStandardAboutPanel(sender)
-        NSApp.activate(ignoringOtherApps: true)
     }
 
 }

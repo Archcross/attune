@@ -33,11 +33,12 @@ internal enum CandidateStyle {
         static let titleSize: CGFloat = 11
     }
     enum Spacing {
-        static let leadingUnits: CGFloat = 1
+        static let leadingUnits: CGFloat = 1.75
         static let shortcutGapUnits: CGFloat = 0.5
         static let detailGapUnits: CGFloat = 2.75
         static let trailingUnits: CGFloat = 2.25
         static let verticalUnits: CGFloat = 3
+        static let horizontalListVerticalUnits: CGFloat = 5
         static let shortcutAllowance: CGFloat = 2
         static let opticalTrailingEm: CGFloat = 0.125
         static let overlayClearance: CGFloat = 2
@@ -46,10 +47,14 @@ internal enum CandidateStyle {
     enum Decoration {
         static let separator: CGFloat = 1
         static let separatorThickness: CGFloat = 0.5
-        static let defaultCornerRadius: CGFloat = 8
-        static let selectionInset: CGFloat = 2
+        static let defaultCornerRadius: CGFloat = 14
+        // Glass draws its hairline border just outside its bounds, so the window
+        // leaves this much room on every side.
+        static let glassBorderInset: CGFloat = 1
+        static let selectionInset: CGFloat = 3
         static let lightSpotlightOpacity: CGFloat = 0.5
         static let darkSpotlightOpacity: CGFloat = 0.125
+        static let darkGlassWashOpacity: CGFloat = 0.15
     }
     enum Layout {
         static let minimumDetailEm: CGFloat = 1

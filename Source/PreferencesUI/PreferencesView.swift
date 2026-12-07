@@ -23,10 +23,15 @@
 
 import SwiftUI
 
-let preferencesWindowWidth: CGFloat = 480
+let preferencesWindowWidth: CGFloat = 520
 
 private func localized(_ key: String) -> String {
     NSLocalizedString(key, comment: "")
+}
+
+/// The localized titles end with a colon, which grouped forms do not use.
+private func rowTitle(_ key: String) -> String {
+    localized(key).trimmingCharacters(in: CharacterSet(charactersIn: ":："))
 }
 
 struct PreferencesView: View {
@@ -47,7 +52,6 @@ struct PreferencesView: View {
                             tab: selectedTab, height: geometry.size.height))
                 }
             }
-            .background(Color(nsColor: .windowBackgroundColor))
             .onPreferenceChange(PreferencesContentHeightKey.self) { measurement in
                 guard let measurement else {
                     return
@@ -89,6 +93,8 @@ private struct PreferencesContentHeightKey: PreferenceKey {
 
 enum PreferencesTab: CaseIterable, Identifiable {
     case basic
+    case candidates
+    case aiAndLearning
     case userPhrases
     case advanced
 
@@ -101,6 +107,10 @@ enum PreferencesTab: CaseIterable, Identifiable {
         switch self {
         case .basic:
             BasicPreferencesView()
+        case .candidates:
+            CandidatePreferencesView()
+        case .aiAndLearning:
+            AIAndLearningPreferencesView()
         case .userPhrases:
             UserPhrasesPreferencesView()
         case .advanced:
@@ -111,6 +121,8 @@ enum PreferencesTab: CaseIterable, Identifiable {
     private var configuration: (title: String, imageName: String) {
         switch self {
         case .basic: ("Basic", "switch.2")
+        case .candidates: ("Candidates", "list.number")
+        case .aiAndLearning: ("AI and Learning", "sparkles")
         case .userPhrases: ("User Phrases", "folder")
         case .advanced: ("Advanced", "gearshape")
         }
@@ -153,6 +165,10 @@ private struct WindowToolbarConfigurator: NSViewRepresentable {
     final class Coordinator: NSObject, NSToolbarDelegate {
         private static let toolbarIdentifier = NSToolbar.Identifier("PreferencesToolbar")
         private static let basicIdentifier = NSToolbarItem.Identifier("PreferencesToolbar.basic")
+        private static let candidatesIdentifier = NSToolbarItem.Identifier(
+            "PreferencesToolbar.candidates")
+        private static let aiAndLearningIdentifier = NSToolbarItem.Identifier(
+            "PreferencesToolbar.aiAndLearning")
         private static let userPhrasesIdentifier =
             NSToolbarItem.Identifier("PreferencesToolbar.userPhrases")
         private static let advancedIdentifier =
@@ -210,6 +226,8 @@ private struct WindowToolbarConfigurator: NSViewRepresentable {
         func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
             [
                 Self.basicIdentifier,
+                Self.candidatesIdentifier,
+                Self.aiAndLearningIdentifier,
                 Self.userPhrasesIdentifier,
                 Self.advancedIdentifier,
             ]
@@ -376,6 +394,10 @@ private struct WindowToolbarConfigurator: NSViewRepresentable {
             switch tab {
             case .basic:
                 basicIdentifier
+            case .candidates:
+                candidatesIdentifier
+            case .aiAndLearning:
+                aiAndLearningIdentifier
             case .userPhrases:
                 userPhrasesIdentifier
             case .advanced:
@@ -387,6 +409,10 @@ private struct WindowToolbarConfigurator: NSViewRepresentable {
             switch identifier {
             case basicIdentifier:
                 .basic
+            case candidatesIdentifier:
+                .candidates
+            case aiAndLearningIdentifier:
+                .aiAndLearning
             case userPhrasesIdentifier:
                 .userPhrases
             case advancedIdentifier:
@@ -402,379 +428,180 @@ private struct BasicPreferencesView: View {
     @EnvironmentObject private var preferences: PreferencesViewModel
 
     var body: some View {
-        FormBody {
-            PreferenceRow(localized("Bopomofo Keyboard Layout:")) {
-                Picker("", selection: $preferences.keyboardLayout) {
+        PreferencesForm {
+            Section {
+                Picker(
+                    rowTitle("Output Text:"), selection: $preferences.chineseConversionEnabled
+                ) {
+                    Text(localized("Traditional Chinese")).tag(false)
+                    Text(localized("Simplified Chinese")).tag(true)
+                }
+                Toggle(
+                    localized("Use Half-Width Punctuations"),
+                    isOn: $preferences.halfWidthPunctuationEnabled)
+            }
+
+            Section {
+                Picker(
+                    rowTitle("Bopomofo Keyboard Layout:"), selection: $preferences.keyboardLayout
+                ) {
                     ForEach(KeyboardLayout.allCasesForPreferences, id: \.rawValue) { layout in
                         Text(localized(layout.name)).tag(layout)
                     }
                 }
-                .labelsHidden()
-                .fixedSize()
-            }
-
-            PreferenceRow(localized("Alphanumeric Keyboard Layout:")) {
-                Picker("", selection: $preferences.basisKeyboardLayout) {
+                Picker(
+                    rowTitle("Alphanumeric Keyboard Layout:"),
+                    selection: $preferences.basisKeyboardLayout
+                ) {
                     ForEach(preferences.basisKeyboardLayoutOptions) { layout in
                         Text(layout.localizedName).tag(layout.id)
                     }
                 }
-                .labelsHidden()
-                .fixedSize()
             }
 
-            Divider()
-                .padding(.vertical, 5)
-
-            PreferenceRow(localized("Selection Keys:")) {
-                ComboBoxTextField(
-                    text: $preferences.candidateKeys,
-                    suggestions: Preferences.suggestedCandidateKeys
-                )
-                .frame(width: 220)
-            }
-
-            PreferenceRow {
-                Toggle(
-                    localized("Space key chooses candidate"),
-                    isOn: $preferences.chooseCandidateUsingSpace)
-            }
-
-            PreferenceRow(localized("Show Candidate Phrase:")) {
-                Picker("", selection: $preferences.selectPhraseAfterCursorAsCandidate) {
-                    Text(localized("Before the cursor (like Hanin)")).tag(false)
-                    Text(localized("After the cursor (like MS IME)")).tag(true)
-                }
-                .labelsHidden()
-                .pickerStyle(RadioGroupPickerStyle())
-                .fixedSize()
-            }
-
-            PreferenceRow {
-                Toggle(
-                    localized("Move cursor after selection"),
-                    isOn: $preferences.moveCursorAfterSelectingCandidate)
-            }
-
-            PreferenceRow(localized("When Selecting Candidates:")) {
-                Picker("", selection: $preferences.allowMovingCursorWhenChoosingCandidates) {
-                    Text(localized("Disabled")).tag(MovingCursorKey.disabled)
-                    Text(localized("JK keys move the cursor")).tag(MovingCursorKey.useJK)
-                    Text(localized("HL keys move the cursor")).tag(MovingCursorKey.useHL)
-                }
-                .labelsHidden()
-                .fixedSize()
-            }
-
-            PreferenceRow(localized("Candidate List Style:")) {
-                HStack(alignment: .top, spacing: 12) {
-                    Picker("", selection: $preferences.useHorizontalCandidateList) {
-                        Text(localized("Vertical")).tag(false)
-                        Text(localized("Horizontal")).tag(true)
-                    }
-                    .labelsHidden()
-                    .pickerStyle(RadioGroupPickerStyle())
-                    .fixedSize()
-
-                    Toggle(
-                        localized("Expandable"),
-                        isOn: $preferences.useExpandableCandidateWindow
-                    )
-                    .disabled(preferences.useHorizontalCandidateList)
-                    .fixedSize()
-                }
-            }
-
-            PreferenceRow(localized("Candidate Text Size:")) {
-                Picker("", selection: $preferences.candidateListTextSize) {
-                    ForEach(preferences.candidateListTextSizeOptions, id: \.self) { size in
-                        Text("\(Int(size))").tag(size)
-                    }
-                }
-                .labelsHidden()
-                .fixedSize()
-            }
-
-            Divider()
-                .padding(.vertical, 5)
-
-            PreferenceRow(localized("Shift Key:")) {
+            Section {
                 Toggle(
                     localized("Press Shift to toggle Chinese/English mode"),
                     isOn: $preferences.shiftKeyToggleChineseEnglishEnabled)
-            }
-
-            PreferenceRow(localized("Shift + Letter Keys:")) {
-                Picker("", selection: $preferences.letterBehavior) {
+                Picker(rowTitle("Shift + Letter Keys:"), selection: $preferences.letterBehavior) {
                     Text(localized("Input uppercase letters directly")).tag(0)
                     Text(localized("Input lowercased letters to buffer")).tag(1)
                 }
-                .labelsHidden()
-                .pickerStyle(RadioGroupPickerStyle())
-                .fixedSize()
-            }
-
-            PreferenceRow(localized("Shift + Enter Key:")) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Toggle(
-                        localized("Commit composing text and insert newline"),
-                        isOn: $preferences.shiftEnterCommitAndNewlineEnabled)
-                    Toggle(
-                        localized("Trigger associated phrases"),
-                        isOn: $preferences.shiftEnterEnabled)
+                Toggle(isOn: $preferences.shiftEnterCommitAndNewlineEnabled) {
+                    Text(rowTitle("Shift + Enter Key:"))
+                    Text(localized("Commit composing text and insert newline"))
                 }
-            }
-
-            PreferenceRow(localized("ESC Key:")) {
                 Toggle(
                     localized("ESC key clears entire input buffer"),
                     isOn: $preferences.escToCleanInputBuffer)
             }
 
-            Divider()
-                .padding(.vertical, 5)
-
-            PreferenceRow {
+            Section {
                 Toggle(
                     localized("Beep upon input error"), isOn: $preferences.beepUponInputError)
-            }
-
-            PreferenceRow {
-                Toggle(
-                    localized("Check for updates automatically"),
-                    isOn: $preferences.checkForUpdatesAutomatically)
             }
         }
     }
 }
 
-private struct UserPhrasesPreferencesView: View {
+private struct CandidatePreferencesView: View {
     @EnvironmentObject private var preferences: PreferencesViewModel
 
     var body: some View {
-        FormBody {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(localized("User Phrase Location:"))
-
-                HStack(spacing: 8) {
-                    Picker("", selection: $preferences.useCustomUserPhraseLocation) {
-                        Text(localized("Default")).tag(false)
-                        Text(localized("Custom")).tag(true)
-                    }
-                    .labelsHidden()
-                    .fixedSize()
-
-                    TextField(
-                        "",
-                        text: Binding(
-                            get: { preferences.customUserPhraseLocationText },
-                            set: { preferences.customUserPhraseLocation = $0 }
-                        )
+        PreferencesForm {
+            Section {
+                LabeledContent(rowTitle("Selection Keys:")) {
+                    ComboBoxTextField(
+                        text: $preferences.candidateKeys,
+                        suggestions: Preferences.suggestedCandidateKeys
                     )
-                    .disabled(!preferences.useCustomUserPhraseLocation)
-
-                    Button {
-                        preferences.chooseUserPhraseFolder()
-                    } label: {
-                        Image(systemName: "folder")
-                    }
-                    .disabled(!preferences.useCustomUserPhraseLocation)
-                    .help(localized("Choose folder"))
+                    .frame(width: 200)
                 }
-
-                Button {
-                    preferences.openUserPhraseFolder()
-                } label: {
-                    Text(preferences.effectiveUserPhraseLocation)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                }
-                .buttonStyle(.plain)
-                .controlSize(.small)
-                .font(.caption)
-                .frame(maxWidth: .infinity, alignment: .center)
-                .help(localized("Open folder"))
-
-                Text(
-                    localized(
-                        "You can specify the folder to store user phrases to the folder of Google Drive, DropBox and so on so you can backup the phrases."
-                    )
-                )
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 8)
-            }
-
-            Divider()
-                .padding(.vertical, 5)
-
-            VStack(alignment: .leading, spacing: 8) {
-                Text(localized("After Adding a New Phrase:"))
-
-                Toggle(localized("Run a shell script"), isOn: $preferences.addPhraseHookEnabled)
-
-                HStack(spacing: 8) {
-                    Text(localized("Path:"))
-                    TextField("", text: $preferences.addPhraseHookPath)
-                }
-
-                Text(
-                    localized(
-                        "You can run a script to use git to backup your phrases. The script will run in the folder of your user phrases folder."
-                    )
-                )
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            }
-
-            Divider()
-                .padding(.vertical, 5)
-
-            VStack(alignment: .leading, spacing: 8) {
-                Text(localized("Personal Learning:"))
-
                 Toggle(
-                    localized("Learn from the words I choose"),
-                    isOn: $preferences.personalLearningEnabled)
+                    localized("Space key chooses candidate"),
+                    isOn: $preferences.chooseCandidateUsingSpace)
+            }
 
-                Text(
-                    localized(
-                        "Remembers words you pick or accept with ⌥, along with their neighboring words and counts. Whole sentences are never saved, and nothing leaves this Mac. AI will not change learned words without asking."
-                    )
+            Section {
+                Picker(
+                    rowTitle("Show Candidate Phrase:"),
+                    selection: $preferences.selectPhraseAfterCursorAsCandidate
+                ) {
+                    Text(localized("Before the cursor (like Hanin)")).tag(false)
+                    Text(localized("After the cursor (like MS IME)")).tag(true)
+                }
+                Picker(
+                    rowTitle("When Selecting Candidates:"),
+                    selection: $preferences.allowMovingCursorWhenChoosingCandidates
+                ) {
+                    Text(localized("Disabled")).tag(MovingCursorKey.disabled)
+                    Text(localized("JK keys move the cursor")).tag(MovingCursorKey.useJK)
+                    Text(localized("HL keys move the cursor")).tag(MovingCursorKey.useHL)
+                }
+                Toggle(
+                    localized("Move cursor after selection"),
+                    isOn: $preferences.moveCursorAfterSelectingCandidate)
+            }
+
+            Section {
+                Picker(
+                    rowTitle("Candidate List Style:"),
+                    selection: $preferences.useHorizontalCandidateList
+                ) {
+                    Text(localized("Vertical")).tag(false)
+                    Text(localized("Horizontal")).tag(true)
+                }
+                Toggle(
+                    localized("Expandable"),
+                    isOn: $preferences.useExpandableCandidateWindow
                 )
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+                .disabled(preferences.useHorizontalCandidateList)
+                Picker(
+                    rowTitle("Candidate Text Size:"), selection: $preferences.candidateListTextSize
+                ) {
+                    ForEach(preferences.candidateListTextSizeOptions, id: \.self) { size in
+                        Text("\(Int(size))").tag(size)
+                    }
+                }
+            }
+        }
+    }
+}
 
-                HStack(spacing: 8) {
+private struct AIAndLearningPreferencesView: View {
+    @EnvironmentObject private var preferences: PreferencesViewModel
+
+    var body: some View {
+        PreferencesForm {
+            Section(rowTitle("AI Text Correction:")) {
+                // The setting is on by default, but reads as off where the model cannot run.
+                Toggle(
+                    isOn: Binding(
+                        get: {
+                            preferences.isAIHomophoneCorrectionAvailable
+                                && preferences.aiHomophoneCorrectionEnabled
+                        },
+                        set: { preferences.aiHomophoneCorrectionEnabled = $0 }
+                    )
+                ) {
+                    Text(localized("Correct typos on punctuation or a brief pause"))
+                    Text(preferences.aiHomophoneCorrectionStatusMessage)
+                }
+                .disabled(!preferences.isAIHomophoneCorrectionAvailable)
+
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(rowTitle("AI Protected Terms:"))
+                    TextField(
+                        rowTitle("AI Protected Terms:"),
+                        text: $preferences.aiProtectedTermsText,
+                        prompt: Text(localized("Comma or newline separated (e.g. names, terms)"))
+                    )
+                    .labelsHidden()
+                    .textFieldStyle(.roundedBorder)
+                    FormCaption(
+                        "Protected terms will not be modified by AI. Press ⌥↩ while composing to check the full buffer."
+                    )
+                }
+            }
+
+            Section(rowTitle("Personal Learning:")) {
+                Toggle(isOn: $preferences.personalLearningEnabled) {
+                    Text(localized("Learn from the words I choose"))
+                    Text(
+                        localized(
+                            "Remembers words you pick or accept with ⌥, along with their neighboring words and counts. Whole sentences are never saved, and nothing leaves this Mac. AI will not change learned words without asking."
+                        ))
+                }
+
+                LabeledContent(
+                    String(
+                        format: NSLocalizedString("%ld words learned", comment: ""),
+                        preferences.learnedWordCount)
+                ) {
                     Button(localized("Clear Learned Words…")) {
                         preferences.clearPersonalLearning()
                     }
                     .disabled(preferences.learnedWordCount == 0)
-
-                    Text(
-                        String(
-                            format: NSLocalizedString("%ld words learned", comment: ""),
-                            preferences.learnedWordCount)
-                    )
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                }
-            }
-        }
-    }
-}
-
-private struct AdvancedPreferencesView: View {
-    @EnvironmentObject private var preferences: PreferencesViewModel
-
-    var body: some View {
-        FormBody {
-            PreferenceRow(localized("Chinese Conversion Style:")) {
-                Picker("", selection: $preferences.chineseConversionStyle) {
-                    Text(localized("Convert output")).tag(ChineseConversionStyle.output)
-                    Text(localized("Convert models")).tag(ChineseConversionStyle.model)
-                }
-                .labelsHidden()
-                .pickerStyle(RadioGroupPickerStyle())
-                .fixedSize()
-            }
-
-            PreferenceRow(localized("Ctrl + Enter Key:")) {
-                Picker("", selection: $preferences.controlEnterOutput) {
-                    ForEach(ControlEnterOutput.allCasesForPreferences, id: \.rawValue) { output in
-                        Text(localized(output.name)).tag(output)
-                    }
-                }
-                .labelsHidden()
-                .fixedSize()
-            }
-
-            PreferenceRow(localized("Ctrl + ` Key:")) {
-                Toggle(localized("Input Big 5 Code"), isOn: $preferences.big5InputEnabled)
-            }
-
-            PreferenceRow(localized("Punctuation Symbols:")) {
-                Toggle(
-                    localized("Repeated key to next candidate"),
-                    isOn: $preferences.repeatedPunctuationToSelectCandidateEnabled)
-            }
-
-            PreferenceRow {
-                Text(
-                    localized(
-                        "When enabled, if you type \"Shift+,\" repeatedly with the standard layout, it will produce symbols like < and 《."
-                    )
-                )
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .frame(width: 232, alignment: .leading)
-                .fixedSize(horizontal: false, vertical: true)
-            }
-
-            PreferenceRow(localized("Bopomofo Font Annotation Support:")) {
-                Toggle(
-                    localized("Show toggle in input menu"),
-                    isOn: $preferences.showBopomofoFontAnnotationSupportItemInInputMenu)
-            }
-
-            PreferenceRow(localized("AI Text Correction:")) {
-                Toggle(
-                    localized("Correct typos on punctuation or a brief pause"),
-                    isOn: $preferences.aiHomophoneCorrectionEnabled
-                )
-                .disabled(!preferences.isAIHomophoneCorrectionAvailable)
-            }
-
-            PreferenceRow {
-                Text(preferences.aiHomophoneCorrectionStatusMessage)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .frame(width: 232, alignment: .leading)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-
-            PreferenceRow(localized("AI Protected Terms:")) {
-                TextField(
-                    localized("Comma or newline separated (e.g. names, terms)"),
-                    text: $preferences.aiProtectedTermsText
-                )
-                .textFieldStyle(.roundedBorder)
-                .frame(width: 232)
-            }
-
-            PreferenceRow {
-                Text(
-                    localized(
-                        "Protected terms will not be modified by AI. Press ⌥↩ while composing to check the full buffer."
-                    )
-                )
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .frame(width: 232, alignment: .leading)
-                .fixedSize(horizontal: false, vertical: true)
-            }
-
-            Divider()
-                .padding(.vertical, 5)
-
-            PreferenceRow {
-                VStack(alignment: .leading, spacing: 8) {
-                    Button(localized("Create System Report")) {
-                        preferences.openSystemInfoReport()
-                    }
-
-                    Text(
-                        localized(
-                            "You can create a system report and attach it when filing an issue, so the developers can help you better."
-                        )
-                    )
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
@@ -784,76 +611,160 @@ private struct AdvancedPreferencesView: View {
     }
 }
 
-private struct FormBody<Content: View>: View {
-    @State private var labelWidth: CGFloat = 0
-    @ViewBuilder let content: Content
+private struct UserPhrasesPreferencesView: View {
+    @EnvironmentObject private var preferences: PreferencesViewModel
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            content
-        }
-        .environment(\.preferenceLabelWidth, labelWidth)
-        .onPreferenceChange(PreferenceLabelWidthKey.self) { measuredWidth in
-            guard abs(labelWidth - measuredWidth) > 0.5 else {
-                return
-            }
-            labelWidth = measuredWidth
-        }
-        .padding(20)
-        .frame(maxWidth: .infinity, alignment: .topLeading)
-    }
-}
-
-private struct PreferenceRow<Content: View>: View {
-    @Environment(\.preferenceLabelWidth) private var labelWidth
-
-    let title: String?
-    @ViewBuilder let content: Content
-
-    init(_ title: String? = nil, @ViewBuilder content: () -> Content) {
-        self.title = title
-        self.content = content()
-    }
-
-    var body: some View {
-        HStack(alignment: .center, spacing: 8) {
-            if let title {
-                Text(title)
-                    .fixedSize()
-                    .background {
-                        GeometryReader { geometry in
-                            Color.clear.preference(
-                                key: PreferenceLabelWidthKey.self,
-                                value: geometry.size.width)
-                        }
+        PreferencesForm {
+            Section {
+                LabeledContent(localized("User Phrases")) {
+                    Button(localized("Edit…")) { preferences.editUserPhrases() }
+                }
+                LabeledContent(localized("Excluded Phrases")) {
+                    Button(localized("Edit…")) { preferences.editExcludedPhrases() }
+                }
+                LabeledContent(localized("Phrase Replacement Table")) {
+                    Button(localized("Edit…")) { preferences.editPhraseReplacements() }
+                }
+                Toggle(
+                    localized("Use Phrase Replacement"),
+                    isOn: $preferences.phraseReplacementEnabled)
+                if preferences.hasUserFileIssues {
+                    Button(localized("Show Issues in User Files ⚠️")) {
+                        preferences.showUserFileIssues()
                     }
-                    .frame(width: labelWidth, alignment: .trailing)
-            } else {
-                Spacer()
-                    .frame(width: labelWidth)
+                }
             }
-            content
-            Spacer(minLength: 0)
+
+            Section {
+                Picker(
+                    rowTitle("User Phrase Location:"),
+                    selection: $preferences.useCustomUserPhraseLocation
+                ) {
+                    Text(localized("Default")).tag(false)
+                    Text(localized("Custom")).tag(true)
+                }
+                if preferences.useCustomUserPhraseLocation {
+                    HStack(spacing: 8) {
+                        TextField(
+                            rowTitle("Path:"),
+                            text: Binding(
+                                get: { preferences.customUserPhraseLocationText },
+                                set: { preferences.customUserPhraseLocation = $0 }
+                            )
+                        )
+                        Button {
+                            preferences.chooseUserPhraseFolder()
+                        } label: {
+                            Image(systemName: "folder")
+                        }
+                        .help(localized("Choose folder"))
+                    }
+                }
+                LabeledContent {
+                    Button(localized("Open folder")) { preferences.openUserPhraseFolder() }
+                } label: {
+                    Text(preferences.effectiveUserPhraseLocation)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                        .help(preferences.effectiveUserPhraseLocation)
+                }
+            } footer: {
+                FormCaption(
+                    "You can specify the folder to store user phrases to the folder of Google Drive, DropBox and so on so you can backup the phrases."
+                )
+            }
+
+            Section {
+                Toggle(localized("Run a shell script"), isOn: $preferences.addPhraseHookEnabled)
+                TextField(rowTitle("Path:"), text: $preferences.addPhraseHookPath)
+                    .disabled(!preferences.addPhraseHookEnabled)
+            } header: {
+                Text(rowTitle("After Adding a New Phrase:"))
+            } footer: {
+                FormCaption(
+                    "You can run a script to use git to backup your phrases. The script will run in the folder of your user phrases folder."
+                )
+            }
         }
     }
 }
 
-private struct PreferenceLabelWidthKey: PreferenceKey {
-    static let defaultValue: CGFloat = 0
+private struct AdvancedPreferencesView: View {
+    @EnvironmentObject private var preferences: PreferencesViewModel
 
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
-        value = max(value, nextValue())
+    var body: some View {
+        PreferencesForm {
+            Section {
+                Picker(
+                    rowTitle("Chinese Conversion Style:"),
+                    selection: $preferences.chineseConversionStyle
+                ) {
+                    Text(localized("Convert output")).tag(ChineseConversionStyle.output)
+                    Text(localized("Convert models")).tag(ChineseConversionStyle.model)
+                }
+                Picker(rowTitle("Ctrl + Enter Key:"), selection: $preferences.controlEnterOutput) {
+                    ForEach(ControlEnterOutput.allCasesForPreferences, id: \.rawValue) { output in
+                        Text(localized(output.name)).tag(output)
+                    }
+                }
+                Toggle(isOn: $preferences.big5InputEnabled) {
+                    Text(rowTitle("Ctrl + ` Key:"))
+                    Text(localized("Input Big 5 Code"))
+                }
+                Toggle(isOn: $preferences.repeatedPunctuationToSelectCandidateEnabled) {
+                    Text(localized("Repeated key to next candidate"))
+                    Text(
+                        localized(
+                            "When enabled, if you type \"Shift+,\" repeatedly with the standard layout, it will produce symbols like < and 《."
+                        ))
+                }
+                Toggle(
+                    rowTitle("Bopomofo Font Annotation Support:"),
+                    isOn: $preferences.bopomofoFontAnnotationSupportEnabled)
+            }
+
+            Section {
+                Button(localized("Create System Report")) {
+                    preferences.openSystemInfoReport()
+                }
+            } footer: {
+                FormCaption(
+                    "You can create a system report and attach it when filing an issue, so the developers can help you better."
+                )
+            }
+        }
     }
 }
 
-private struct PreferenceLabelWidthEnvironmentKey: EnvironmentKey {
-    static let defaultValue: CGFloat = 0
+/// The grouped form used by System Settings, sized to its content.
+private struct PreferencesForm<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        Form {
+            content
+        }
+        .formStyle(.grouped)
+        .fixedSize(horizontal: false, vertical: true)
+    }
 }
 
-extension EnvironmentValues {
-    fileprivate var preferenceLabelWidth: CGFloat {
-        get { self[PreferenceLabelWidthEnvironmentKey.self] }
-        set { self[PreferenceLabelWidthEnvironmentKey.self] = newValue }
+private struct FormCaption: View {
+    let key: String
+
+    init(_ key: String) {
+        self.key = key
+    }
+
+    var body: some View {
+        Text(localized(key))
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 

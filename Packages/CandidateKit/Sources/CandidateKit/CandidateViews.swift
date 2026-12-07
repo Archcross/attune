@@ -113,6 +113,24 @@ internal final class CandidatePanel: NSPanel {
     }
 }
 
+/// Dark glass gets a thin black wash, because white text over a white page would
+/// otherwise be hard to read. Light glass needs none.
+private final class CandidateGlassContainerView: NSView {
+    override var wantsUpdateLayer: Bool { true }
+
+    override func updateLayer() {
+        let isDark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        layer?.backgroundColor =
+            isDark
+            ? CGColor(gray: 0, alpha: CandidateStyle.Decoration.darkGlassWashOpacity) : .clear
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        needsDisplay = true
+    }
+}
+
 internal final class CandidateBackdropView: NSView {
     var cornerRadius = CandidateStyle.Decoration.defaultCornerRadius {
         didSet {
@@ -129,7 +147,7 @@ internal final class CandidateBackdropView: NSView {
     init(contentView: NSView) {
         self.contentView = contentView
         if #available(macOS 26.0, *), let glassView = Self.makeStableGlassView() {
-            let container = NSView()
+            let container = CandidateGlassContainerView()
             let correctionView = NSVisualEffectView()
             correctionView.material = .hudWindow
             correctionView.blendingMode = .behindWindow
@@ -153,9 +171,12 @@ internal final class CandidateBackdropView: NSView {
         }
 
         super.init(frame: .zero)
-        wantsLayer = true
-        layer?.masksToBounds = true
-        layer?.mask = maskLayer
+        // Glass draws its own rounded edge highlight, which a mask over it would cut off.
+        // Only its content is clipped. The fallback material has no shape of its own.
+        let maskedView = glassContentContainer ?? self
+        maskedView.wantsLayer = true
+        maskedView.layer?.masksToBounds = true
+        maskedView.layer?.mask = maskLayer
         addSubview(effectView)
     }
 
@@ -174,6 +195,15 @@ internal final class CandidateBackdropView: NSView {
         glass.setValue(1, forKey: "_adaptiveAppearance")
         glass.style = .regular
         return glass
+    }
+
+    /// Glass has a border of its own, while the earlier material needs a shadow.
+    var needsWindowShadow: Bool { glassContentContainer == nil }
+
+    /// Where the content, which is as large as the window, sits within the glass.
+    var contentOrigin: NSPoint {
+        let inset = needsWindowShadow ? 0 : CandidateStyle.Decoration.glassBorderInset
+        return NSPoint(x: -inset, y: -inset)
     }
 
     var effectAppearanceName: NSAppearance.Name {
@@ -212,17 +242,29 @@ internal final class CandidateBackdropView: NSView {
 
     override func layout() {
         super.layout()
-        effectView.frame = bounds
         if #available(macOS 26.0, *), let glassView = effectView as? NSGlassEffectView {
-            glassView.cornerRadius = 0
+            let inset = CandidateStyle.Decoration.glassBorderInset
+            glassView.frame = bounds.insetBy(dx: inset, dy: inset)
+            glassView.cornerRadius = resolvedCornerRadius
             glassView.contentView?.frame = glassView.bounds
             glassContentContainer?.frame = glassView.bounds
             appearanceCorrectionView?.frame = glassView.bounds
-            contentView.frame = glassView.bounds
+            // The content keeps the size of the window, which its layout is based on.
+            contentView.frame = NSRect(origin: contentOrigin, size: bounds.size)
         } else {
+            effectView.frame = bounds
             contentView.frame = effectView.bounds
         }
         updateMask()
+        window?.invalidateShadow()
+    }
+
+    private var maskBounds: NSRect {
+        glassContentContainer?.bounds ?? bounds
+    }
+
+    private var resolvedCornerRadius: CGFloat {
+        min(cornerRadius, maskBounds.height / 2, maskBounds.width / 2)
     }
 
     static func requiresAppearanceCorrection(
@@ -240,8 +282,8 @@ internal final class CandidateBackdropView: NSView {
     }
 
     private func updateMask() {
-        let rect = bounds
-        let radius = min(cornerRadius, rect.height / 2, rect.width / 2)
+        let rect = maskBounds
+        let radius = resolvedCornerRadius
         let path = CGMutablePath()
         path.move(to: CGPoint(x: rect.minX + radius, y: rect.minY))
         path.addLine(to: CGPoint(x: rect.maxX - radius, y: rect.minY))
@@ -483,7 +525,7 @@ internal final class CandidateItemView: NSView {
         if selected {
             selectionColors.background.setFill()
             let inset = CandidateStyle.Decoration.selectionInset
-            let radius = max(0, outerCornerRadius - inset)
+            let radius = max(0, outerCornerRadius - (inset - CandidateStyle.Decoration.glassBorderInset))
             NSBezierPath(
                 roundedRect: bounds.insetBy(dx: inset, dy: inset),
                 xRadius: radius,
@@ -497,6 +539,7 @@ internal final class CandidateItemView: NSView {
                 drawText(
                     indexText,
                     font: metrics.indexFont,
+                    strokeCenter: metrics.indexStrokeCenter,
                     color: selected ? selectionColors.foreground : .secondaryLabelColor,
                     rect: NSRect(
                         x: x,
@@ -532,6 +575,7 @@ internal final class CandidateItemView: NSView {
             drawText(
                 detail,
                 font: metrics.detailFont,
+                strokeCenter: metrics.detailStrokeCenter,
                 color: selected ? selectionColors.foreground : .secondaryLabelColor,
                 rect: NSRect(
                     x: detailX,
@@ -547,6 +591,7 @@ internal final class CandidateItemView: NSView {
         drawText(
             candidate.displayString,
             font: metrics.candidateFont,
+            strokeCenter: metrics.candidateStrokeCenter,
             color: selected ? selectionColors.foreground : .labelColor,
             rect: NSRect(x: x, y: 0, width: candidateWidth, height: bounds.height)
         )
@@ -567,6 +612,7 @@ internal final class CandidateItemView: NSView {
     private func drawText(
         _ text: String,
         font: NSFont,
+        strokeCenter: CGFloat,
         color: NSColor,
         rect: NSRect,
         alignment: NSTextAlignment = .left
@@ -582,16 +628,12 @@ internal final class CandidateItemView: NSView {
             .foregroundColor: color,
             .paragraphStyle: paragraphStyle,
         ]
-        let textHeight = ceil(font.boundingRectForFont.height)
-        let drawingRect = NSRect(
-            x: rect.minX,
-            y: floor(rect.midY - textHeight / 2),
-            width: rect.width,
-            height: textHeight
-        )
+        let scale = window?.backingScaleFactor ?? 2
+        let baseline = ((rect.midY - strokeCenter) * scale).rounded() / scale
+        // Without usesLineFragmentOrigin, the origin of the rectangle is the baseline.
         NSAttributedString(string: text, attributes: attributes).draw(
-            with: drawingRect,
-            options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine]
+            with: NSRect(x: rect.minX, y: baseline, width: rect.width, height: 0),
+            options: [.truncatesLastVisibleLine]
         )
     }
 }

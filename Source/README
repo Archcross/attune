@@ -137,11 +137,6 @@
 │   ├── Bopomofo.tiff
 │   ├── Bopomofo@2x.tiff
 │   ├── Images.xcassets
-│   │   ├── AlertIcon.imageset
-│   │   │   ├── 128X128.png
-│   │   │   ├── 192x192.png
-│   │   │   ├── 64X64.png
-│   │   │   └── Contents.json
 │   │   ├── AppIcon.appiconset
 │   │   │   ├── 1024X1024.png
 │   │   │   ├── 128X128.png
@@ -185,7 +180,6 @@
 ├── Attune-Info.plist
 ├── Attune-Prefix.pch
 ├── NonModalAlertWindowController.swift
-├── NonModalAlertWindowController.xib
 ├── Preferences.swift
 ├── PreferencesWindowController.swift
 ├── README

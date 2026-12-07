@@ -125,6 +125,11 @@ internal struct CandidateMetrics {
     let candidateFont: NSFont
     let indexFont: NSFont
     let detailFont: NSFont
+    // Where the strokes are centered above the baseline. The line box of a font is
+    // not centered on its characters, so centering the box leaves them too high.
+    let candidateStrokeCenter: CGFloat
+    let indexStrokeCenter: CGFloat
+    let detailStrokeCenter: CGFloat
     let leadingPadding: CGFloat
     let indexSlotWidth: CGFloat
     let keyLabelDetailWidth: CGFloat?
@@ -133,6 +138,8 @@ internal struct CandidateMetrics {
     let trailingPadding: CGFloat
     let verticalPadding: CGFloat
     let itemHeight: CGFloat
+    // The only row of a horizontal list is the whole window, so it gets more room.
+    let horizontalListHeight: CGFloat
     let auxiliaryScale: CGFloat
 
     init(
@@ -149,6 +156,10 @@ internal struct CandidateMetrics {
         indexFont = requestedIndexFont.withSize(
             (effectiveSize * CandidateStyle.Typography.shortcutEm).rounded())
         detailFont = .systemFont(ofSize: (unit * CandidateStyle.Typography.detailUnits).rounded())
+        candidateStrokeCenter = Self.strokeCenter(of: "國", font: candidateFont)
+        indexStrokeCenter = Self.strokeCenter(of: "0", font: indexFont)
+        detailStrokeCenter = Self.strokeCenter(
+            of: keyLabelDetails == nil ? "國" : "0", font: detailFont)
         leadingPadding = (unit * CandidateStyle.Spacing.leadingUnits).rounded()
         indexSlotWidth = indexFont.pointSize + CandidateStyle.Spacing.shortcutAllowance
         indexCandidateGap = (unit * CandidateStyle.Spacing.shortcutGapUnits).rounded()
@@ -156,6 +167,8 @@ internal struct CandidateMetrics {
         trailingPadding = (unit * CandidateStyle.Spacing.trailingUnits).rounded()
         verticalPadding = (unit * CandidateStyle.Spacing.verticalUnits).rounded()
         itemHeight = effectiveSize + verticalPadding
+        horizontalListHeight =
+            effectiveSize + (unit * CandidateStyle.Spacing.horizontalListVerticalUnits).rounded()
         auxiliaryScale = requestedCandidateFont.pointSize / CandidateStyle.Typography.referenceSize
         // Reserve the widest hint before wrapping so shortcut reassignment cannot change row membership.
         let hintFont = detailFont
@@ -202,6 +215,12 @@ internal struct CandidateMetrics {
         measureText(string, font)
     }
 
+    private static func strokeCenter(of sample: String, font: NSFont) -> CGFloat {
+        let line = CTLineCreateWithAttributedString(
+            NSAttributedString(string: sample, attributes: [.font: font]))
+        return CTLineGetBoundsWithOptions(line, .useGlyphPathBounds).midY
+    }
+
     nonisolated static func textWidth(_ string: String, font: NSFont) -> CGFloat {
         let line = CTLineCreateWithAttributedString(
             NSAttributedString(string: string, attributes: [.font: font]))
@@ -244,7 +263,7 @@ internal enum HorizontalCandidateLayoutEngine {
             pageItems.append(
                 CandidateLayoutItem(
                     candidateIndex: index,
-                    frame: NSRect(x: x, y: 0, width: width, height: metrics.itemHeight),
+                    frame: NSRect(x: x, y: 0, width: width, height: metrics.horizontalListHeight),
                     indexText: "",
                     showsIndexText: labelsEnabled,
                     showsDetail: configuration.showsKeyLabelsAsDetails || candidate.detail != nil,
@@ -275,7 +294,7 @@ internal enum HorizontalCandidateLayoutEngine {
         }
         let windowSize = NSSize(
             width: page.items.last?.frame.maxX ?? 0,
-            height: metrics.itemHeight
+            height: metrics.horizontalListHeight
         )
         return CandidatePanelLayout(
             windowSize: windowSize,
@@ -284,7 +303,7 @@ internal enum HorizontalCandidateLayoutEngine {
             separatorRects: [],
             spotlightRect: nil,
             hasVerticalScroller: false,
-            cornerRadius: metrics.cornerRadius
+            cornerRadius: windowSize.height / 2
         )
     }
 }

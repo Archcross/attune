@@ -154,14 +154,6 @@ final class PreferencesViewModel: NSObject, ObservableObject {
         }
     }
 
-    var shiftEnterEnabled: Bool {
-        get { Preferences.shiftEnterEnabled }
-        set {
-            objectWillChange.send()
-            Preferences.shiftEnterEnabled = newValue
-        }
-    }
-
     var shiftEnterCommitAndNewlineEnabled: Bool {
         get { Preferences.shiftEnterCommitAndNewlineEnabled }
         set {
@@ -186,21 +178,36 @@ final class PreferencesViewModel: NSObject, ObservableObject {
         }
     }
 
+    var chineseConversionEnabled: Bool {
+        get { Preferences.chineseConversionEnabled }
+        set {
+            objectWillChange.send()
+            Preferences.chineseConversionEnabled = newValue
+        }
+    }
+
+    var halfWidthPunctuationEnabled: Bool {
+        get { Preferences.halfWidthPunctuationEnabled }
+        set {
+            objectWillChange.send()
+            Preferences.halfWidthPunctuationEnabled = newValue
+        }
+    }
+
+    var phraseReplacementEnabled: Bool {
+        get { Preferences.phraseReplacementEnabled }
+        set {
+            objectWillChange.send()
+            Preferences.phraseReplacementEnabled = newValue
+            LanguageModelManager.phraseReplacementEnabled = newValue
+        }
+    }
+
     var beepUponInputError: Bool {
         get { Preferences.beepUponInputError }
         set {
             objectWillChange.send()
             Preferences.beepUponInputError = newValue
-        }
-    }
-
-    var checkForUpdatesAutomatically: Bool {
-        get {
-            UserDefaults.standard.object(forKey: "CheckUpdateAutomatically") as? Bool ?? true
-        }
-        set {
-            objectWillChange.send()
-            UserDefaults.standard.set(newValue, forKey: "CheckUpdateAutomatically")
         }
     }
 
@@ -277,11 +284,11 @@ final class PreferencesViewModel: NSObject, ObservableObject {
         }
     }
 
-    var showBopomofoFontAnnotationSupportItemInInputMenu: Bool {
-        get { Preferences.showBopomofoFontAnnotationSupportItemInInputMenu }
+    var bopomofoFontAnnotationSupportEnabled: Bool {
+        get { Preferences.bopomofoFontAnnotationSupportEnabled }
         set {
             objectWillChange.send()
-            Preferences.showBopomofoFontAnnotationSupportItemInInputMenu = newValue
+            Preferences.bopomofoFontAnnotationSupportEnabled = newValue
         }
     }
 
@@ -394,6 +401,24 @@ final class PreferencesViewModel: NSObject, ObservableObject {
 
     func openUserPhraseFolder() {
         NSWorkspace.shared.open(URL(fileURLWithPath: effectiveUserPhraseLocation))
+    }
+
+    func editUserPhrases() {
+        (NSApp.delegate as? AppDelegate)?.openUserPhrases(nil)
+    }
+
+    func editExcludedPhrases() {
+        (NSApp.delegate as? AppDelegate)?.openExcludedPhrasesAttune(nil)
+    }
+
+    func editPhraseReplacements() {
+        (NSApp.delegate as? AppDelegate)?.openPhraseReplacementAttune(nil)
+    }
+
+    var hasUserFileIssues: Bool { !AttuneInputMethodController.latestUserFileIssues.isEmpty }
+
+    func showUserFileIssues() {
+        AttuneInputMethodController.showUserFileIssues()
     }
 
     func openSystemInfoReport() {

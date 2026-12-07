@@ -87,10 +87,6 @@ private let kEnableUserPhrasesInPlainBopomofo = "EnableUserPhrasesInPlainBopomof
 private let kAllowChangingPriorTone = "AllowChangingPriorTone"
 
 private let kBopomofoFontAnnotationSupportEnabled = "BopomofoFontAnnotationSupportEnabled"
-private let kShowBopomofoFontAnnotationSupportItemInInputMenu =
-    "ShowBopomofoFontAnnotationSupportItemInInputMenu"
-private let kBopomofoFontAnnotationSupportMenuItemEnabledByInstalledFontsCheck_V1 =
-    "BopomofoFontAnnotationSupportMenuItemEnabledByInstalledFontsCheck_V1"
 
 // MARK: Property wrappers
 
@@ -321,19 +317,19 @@ class Preferences: NSObject {
     @CandidateListTextSize(key: kCandidateListTextSizeKey)
     @objc static var candidateListTextSize: CGFloat
 
-    @UserDefault(key: kSelectPhraseAfterCursorAsCandidateKey, defaultValue: false)
+    @UserDefault(key: kSelectPhraseAfterCursorAsCandidateKey, defaultValue: true)
     @objc static var selectPhraseAfterCursorAsCandidate: Bool
 
     @UserDefault(key: kMoveCursorAfterSelectingCandidateKey, defaultValue: false)
     @objc static var moveCursorAfterSelectingCandidate: Bool
 
-    @UserDefault(key: kUseHorizontalCandidateListPreferenceKey, defaultValue: false)
+    @UserDefault(key: kUseHorizontalCandidateListPreferenceKey, defaultValue: true)
     @objc static var useHorizontalCandidateList: Bool
 
     @UserDefault(key: kUseExpandableCandidateWindowKey, defaultValue: false)
     @objc static var useExpandableCandidateWindow: Bool
 
-    @UserDefault(key: kChooseCandidateUsingSpaceKey, defaultValue: true)
+    @UserDefault(key: kChooseCandidateUsingSpaceKey, defaultValue: false)
     @objc static var chooseCandidateUsingSpace: Bool
 
     @UserDefault(key: kChineseConversionEnabledKey, defaultValue: false)
@@ -480,12 +476,7 @@ extension Preferences {
     @UserDefault(key: kAssociatedPhrasesEnabledKey, defaultValue: false)
     @objc static var associatedPhrasesEnabled: Bool
 
-    @objc static func toggleAssociatedPhrasesEnabled() -> Bool {
-        associatedPhrasesEnabled = !associatedPhrasesEnabled
-        return associatedPhrasesEnabled
-    }
-
-    @UserDefault(key: kShiftEnterEnabledKey, defaultValue: true)
+    @UserDefault(key: kShiftEnterEnabledKey, defaultValue: false)
     @objc static var shiftEnterEnabled: Bool
 
     @UserDefault(key: kShiftEnterCommitAndNewlineEnabledKey, defaultValue: true)
@@ -497,7 +488,7 @@ extension Preferences {
     @UserDefault(key: kRepeatedPunctuationToSelectCandidateEnabledKey, defaultValue: false)
     @objc static var repeatedPunctuationToSelectCandidateEnabled: Bool
 
-    @UserDefault(key: kAIHomophoneCorrectionEnabledKey, defaultValue: false)
+    @UserDefault(key: kAIHomophoneCorrectionEnabledKey, defaultValue: true)
     @objc static var aiHomophoneCorrectionEnabled: Bool
 
     @UserDefault(key: kPersonalLearningEnabledKey, defaultValue: true)
@@ -551,7 +542,7 @@ extension Preferences {
     ///
     /// - 0: Output upper-cased letters directly.
     /// - 1: Output lower-cased letters in the composing buffer.
-    @UserDefault(key: kLetterBehaviorKey, defaultValue: 0)
+    @UserDefault(key: kLetterBehaviorKey, defaultValue: 1)
     @objc static var letterBehavior: Int
 
     /// Terminal-only option that takes precedence over letterBehavior for uppercase letters.
@@ -669,23 +660,6 @@ extension Preferences {
     // Whether to enable Bopomofo Font Annotation Support.
     @UserDefault(key: kBopomofoFontAnnotationSupportEnabled, defaultValue: false)
     @objc static var bopomofoFontAnnotationSupportEnabled: Bool
-
-    @objc static func toggleBopomofoFontAnnotationSupportEnabled() -> Bool {
-        bopomofoFontAnnotationSupportEnabled = !bopomofoFontAnnotationSupportEnabled
-        return bopomofoFontAnnotationSupportEnabled
-    }
-
-    // Whether to show the "Bopomofo Font Annotation Support" toggle in the input menu.
-    @UserDefault(key: kShowBopomofoFontAnnotationSupportItemInInputMenu, defaultValue: false)
-    @objc static var showBopomofoFontAnnotationSupportItemInInputMenu: Bool
-
-    // Whether at first launch, we have checked if there are any bpmfvs-supporting fonts installed,
-    // and enable showBopomofoFontAnnotationSupportItemInInputMenu as a result. No more check is
-    // performed once this flag is turned to true.
-    @UserDefault(
-        key: kBopomofoFontAnnotationSupportMenuItemEnabledByInstalledFontsCheck_V1,
-        defaultValue: false)
-    @objc static var bopomofoFontAnnotationSupportMenuItemEnabledByInstalledFontsCheck_V1: Bool
 }
 
 extension Preferences {

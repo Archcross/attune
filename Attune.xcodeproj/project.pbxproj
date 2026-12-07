@@ -40,7 +40,6 @@
 		A1000005A000000100000009 /* PersonalModel.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A1000005A000000100000007 /* PersonalModel.cpp */; };
 		6ADF5B1A2BA513E000577D98 /* MemoryMappedFile.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 6ADF5B152BA513E000577D98 /* MemoryMappedFile.cpp */; };
 		6ADF5B1B2BA513E000577D98 /* UTF8Helper.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 6ADF5B162BA513E000577D98 /* UTF8Helper.cpp */; };
-		6AFF97F2253B299E007F1C49 /* NonModalAlertWindowController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 6AFF97F0253B299E007F1C49 /* NonModalAlertWindowController.xib */; };
 		B058C5272AC9DF51002EDD66 /* ServiceProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = B058C5262AC9DF51002EDD66 /* ServiceProvider.swift */; };
 		B0781B352ACA2655003D9F75 /* ServicesMenu.strings in Resources */ = {isa = PBXBuildFile; fileRef = B0781B372ACA2655003D9F75 /* ServicesMenu.strings */; };
 		D402D66A3002779000CF3746 /* PreferencesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D402D6673002779000CF3746 /* PreferencesView.swift */; };
@@ -202,7 +201,6 @@
 		A1000005A000000100000007 /* PersonalModel.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = PersonalModel.cpp; sourceTree = "<group>"; };
 		A1000005A000000100000005 /* ContextModel.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = ContextModel.h; sourceTree = "<group>"; };
 		A1000005A000000100000008 /* PersonalModel.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = PersonalModel.h; sourceTree = "<group>"; };
-		6AFF97F0253B299E007F1C49 /* NonModalAlertWindowController.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = NonModalAlertWindowController.xib; sourceTree = "<group>"; };
 		B058C5262AC9DF51002EDD66 /* ServiceProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceProvider.swift; sourceTree = "<group>"; };
 		B0781B362ACA2655003D9F75 /* en */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/ServicesMenu.strings; sourceTree = "<group>"; };
 		B0781B382ACA2659003D9F75 /* zh-Hant */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/ServicesMenu.strings"; sourceTree = "<group>"; };
@@ -451,7 +449,6 @@
 				D476CB482827DB6300F48552 /* add-phrase-hook.sh */,
 				D4F0BBE9279B14C20071253C /* Credits.rtf */,
 				6A6ED162279764CD0012872E /* Custom Phrase Templates */,
-				6AFF97F0253B299E007F1C49 /* NonModalAlertWindowController.xib */,
 				6A0D4EEE15FC0DA600ABF4B3 /* Images */,
 				6A0D4EF515FC0DA600ABF4B3 /* Attune-Info.plist */,
 				D4E33D8D27A838F0006DB1CF /* InfoPlist.strings */,
@@ -743,7 +740,6 @@
 				D4E33D8F27A838F0006DB1CF /* InfoPlist.strings in Resources */,
 				6A38BC1515FC117A00A8A51F /* data.txt in Resources */,
 				6A6ED16B2797650A0012872E /* template-phrases-replacement.txt in Resources */,
-				6AFF97F2253B299E007F1C49 /* NonModalAlertWindowController.xib in Resources */,
 				D4EE675A2B39968900F062DE /* dictionary_service.json in Resources */,
 				6A7C450C2CC571D00076AECA /* template-data-plain-bpmf.txt in Resources */,
 				D4F0BBE7279B14C20071253C /* Credits.rtf in Resources */,

@@ -126,9 +126,6 @@ static void LTLoadVariantAnnotatorData()
         if (!gLanguageModelAttune.isDataModelLoaded()) {
             LTLoadLanguageModelFile(@"data", gLanguageModelAttune);
         }
-        if (!gLanguageModelAttune.isAssociatedPhrasesV2Loaded()) {
-            LTLoadAssociatedPhrases(gLanguageModelAttune);
-        }
         if (!gLanguageModelAttune.isContextModelLoaded()) {
             LTLoadContextModel(gLanguageModelAttune);
         }
@@ -140,9 +137,6 @@ static void LTLoadVariantAnnotatorData()
     if ([mode isEqualToString:InputModePlainBopomofo]) {
         if (!gLanguageModelPlainBopomofo.isDataModelLoaded()) {
             LTLoadLanguageModelFile(@"data-plain-bpmf", gLanguageModelPlainBopomofo);
-        }
-        if (!gLanguageModelPlainBopomofo.isAssociatedPhrasesV2Loaded()) {
-            LTLoadAssociatedPhrases(gLanguageModelPlainBopomofo);
         }
         if (!gVariantAnnotator.loaded()) {
             LTLoadVariantAnnotatorData();

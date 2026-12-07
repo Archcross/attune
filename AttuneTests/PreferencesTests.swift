@@ -121,9 +121,9 @@ final class PreferencesTests {
 
     @Test("Test phrase selection after cursor as candidate")
     func testSelectPhraseAfterCursorAsCandidate() {
-        #expect(Preferences.selectPhraseAfterCursorAsCandidate == false)
-        Preferences.selectPhraseAfterCursorAsCandidate = true
         #expect(Preferences.selectPhraseAfterCursorAsCandidate == true)
+        Preferences.selectPhraseAfterCursorAsCandidate = false
+        #expect(Preferences.selectPhraseAfterCursorAsCandidate == false)
     }
 
     @Test
@@ -148,16 +148,16 @@ final class PreferencesTests {
 
     @Test("Test horizontal candidate list preference")
     func testUseHorizontalCandidateList() {
-        #expect(Preferences.useHorizontalCandidateList == false)
-        Preferences.useHorizontalCandidateList = true
         #expect(Preferences.useHorizontalCandidateList == true)
+        Preferences.useHorizontalCandidateList = false
+        #expect(Preferences.useHorizontalCandidateList == false)
     }
 
     @Test("Test space key candidate selection")
     func testChooseCandidateUsingSpace() {
-        #expect(Preferences.chooseCandidateUsingSpace == true)
-        Preferences.chooseCandidateUsingSpace = false
         #expect(Preferences.chooseCandidateUsingSpace == false)
+        Preferences.chooseCandidateUsingSpace = true
+        #expect(Preferences.chooseCandidateUsingSpace == true)
     }
 
     @Test("Test Chinese conversion toggle")
@@ -240,15 +240,15 @@ final class PreferencesTests {
         }
     }
 
-    @Test("AI 同音字校正偏好設定預設為關閉並可持久化")
+    @Test("AI 同音字校正偏好設定預設為開啟並可持久化")
     func testAIHomophoneCorrectionEnabledDefaultsAndPersistence() {
         #expect(Preferences.allKeys.contains("AIHomophoneCorrectionEnabled"))
-        #expect(Preferences.aiHomophoneCorrectionEnabled == false)
+        #expect(Preferences.aiHomophoneCorrectionEnabled == true)
 
         Preferences.populateDefaults()
-        #expect(Preferences.aiHomophoneCorrectionEnabled == false)
+        #expect(Preferences.aiHomophoneCorrectionEnabled == true)
         #expect(
-            UserDefaults.standard.object(forKey: "AIHomophoneCorrectionEnabled") as? Bool == false
+            UserDefaults.standard.object(forKey: "AIHomophoneCorrectionEnabled") as? Bool == true
         )
 
         for savedValue in [true, false] {
@@ -262,6 +262,15 @@ final class PreferencesTests {
         }
 
         #expect(Preferences.createReport().contains("AI Homophone Correction:"))
+    }
+
+    @Test("全新安裝的預設值：空白鍵不選字、字母進組字區、不啟用聯想詞")
+    func testFreshInstallDefaults() {
+        #expect(Preferences.chooseCandidateUsingSpace == false)
+        #expect(Preferences.letterBehavior == 1)
+        #expect(Preferences.associatedPhrasesEnabled == false)
+        #expect(Preferences.shiftEnterEnabled == false)
+        #expect(Preferences.personalLearningEnabled == true)
     }
 
     @Test("AI 專名白名單解析、去重與系統報告隱私保護")

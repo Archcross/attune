@@ -30,7 +30,7 @@ final class CandidateAcceptanceTests: XCTestCase {
         XCTAssertEqual(controller.selectionIndex, 0)
         XCTAssertEqual(notifications, [0])
         XCTAssertFalse(controller.currentLayout.hasVerticalScroller)
-        XCTAssertEqual(controller.currentLayout.cornerRadius, 8)
+        XCTAssertEqual(controller.currentLayout.cornerRadius, 18)
         XCTAssertEqual(
             controller.currentLayout.windowSize.width,
             controller.currentLayout.items[0].frame.width

@@ -28,81 +28,61 @@ import Cocoa
     func nonModalAlertWindowControllerDidCancel(_ controller: NonModalAlertWindowController)
 }
 
-class NonModalAlertWindowController: NSWindowController {
+/// Shows the system alert without running a modal session, which would block
+/// the apps that are typing with the input method.
+class NonModalAlertWindowController: NSObject {
     @objc(sharedInstance)
-    static let shared = NonModalAlertWindowController(
-        windowNibName: "NonModalAlertWindowController")
+    static let shared = NonModalAlertWindowController()
 
-    @IBOutlet weak var titleTextField: NSTextField!
-    @IBOutlet weak var contentTextField: NSTextField!
-    @IBOutlet weak var confirmButton: NSButton!
-    @IBOutlet weak var cancelButton: NSButton!
-    weak var delegate: NonModalAlertWindowControllerDelegate?
+    private weak var delegate: NonModalAlertWindowControllerDelegate?
+    private var alert: NSAlert?
 
     @objc func show(
         title: String, content: String, confirmButtonTitle: String, cancelButtonTitle: String?,
-        cancelAsDefault: Bool, delegate: NonModalAlertWindowControllerDelegate?
+        delegate: NonModalAlertWindowControllerDelegate?
     ) {
-        if window?.isVisible == true {
-            self.delegate?.nonModalAlertWindowControllerDidCancel(self)
+        if alert != nil {
+            cancel(nil)
         }
 
+        let alert = NSAlert()
+        alert.messageText = title
+        alert.informativeText = content
+
+        let confirmButton = alert.addButton(withTitle: confirmButtonTitle)
+        confirmButton.target = self
+        confirmButton.action = #selector(confirm(_:))
+
+        if let cancelButtonTitle {
+            let cancelButton = alert.addButton(withTitle: cancelButtonTitle)
+            cancelButton.target = self
+            cancelButton.action = #selector(cancel(_:))
+            cancelButton.keyEquivalent = "\u{1b}"
+        }
+
+        self.alert = alert
         self.delegate = delegate
-        confirmButton.title = confirmButtonTitle
-        if let cancelButtonTitle = cancelButtonTitle {
-            cancelButton.title = cancelButtonTitle
-            cancelButton.isHidden = false
-        } else {
-            cancelButton.isHidden = true
-        }
-
-        cancelButton.nextKeyView = confirmButton
-        confirmButton.nextKeyView = cancelButton
-        if cancelButtonTitle != nil {
-            if cancelAsDefault {
-                window?.defaultButtonCell = cancelButton.cell as? NSButtonCell
-            } else {
-                cancelButton.keyEquivalent = " "
-                window?.defaultButtonCell = confirmButton.cell as? NSButtonCell
-            }
-        } else {
-            window?.defaultButtonCell = confirmButton.cell as? NSButtonCell
-        }
-
-        titleTextField.stringValue = title
-
-        let oldContentFrame = contentTextField.frame
-        contentTextField.stringValue = content
-
-        let infiniteHeightFrame = NSRect(
-            origin: CGPoint.zero, size: CGSize(width: oldContentFrame.width, height: 10240))
-        let newContentFrame = (content as NSString).boundingRect(
-            with: infiniteHeightFrame.size, options: [.usesLineFragmentOrigin],
-            attributes: [.font: contentTextField.font!])
-        let heightDelta = (newContentFrame.size.height - oldContentFrame.size.height)
-
-        var windowFrame = window?.frame ?? NSRect.zero
-        windowFrame.size.height += heightDelta
-        window?.level = NSWindow.Level(Int(CGShieldingWindowLevel()) + 1)
-        window?.setFrame(windowFrame, display: true)
-        window?.center()
-        window?.makeKeyAndOrderFront(self)
+        alert.layout()
+        alert.window.level = NSWindow.Level(Int(CGShieldingWindowLevel()) + 1)
+        alert.window.center()
+        alert.window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
     }
 
-    @IBAction func confirmButtonAction(_ sender: Any) {
+    @objc private func confirm(_ sender: Any?) {
+        let delegate = dismiss()
         delegate?.nonModalAlertWindowControllerDidConfirm(self)
-        window?.orderOut(self)
     }
 
-    @IBAction func cancelButtonAction(_ sender: Any) {
-        cancel(sender)
-    }
-
-    func cancel(_ sender: Any) {
+    @objc private func cancel(_ sender: Any?) {
+        let delegate = dismiss()
         delegate?.nonModalAlertWindowControllerDidCancel(self)
-        delegate = nil
-        window?.orderOut(self)
     }
 
+    private func dismiss() -> NonModalAlertWindowControllerDelegate? {
+        alert?.window.orderOut(nil)
+        alert = nil
+        defer { delegate = nil }
+        return delegate
+    }
 }

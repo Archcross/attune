@@ -384,35 +384,24 @@ final class AICorrectionWaveView: NSView {
     }
 
     private func applyGradientColors() {
+        // ArchCross 品牌色，與輸入法圖示相同。深藍在深色背景上看不見，改用同色系的淺藍。
         let isDark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-        var accentSRGB = NSColor.systemBlue
-        effectiveAppearance.performAsCurrentDrawingAppearance {
-            accentSRGB = NSColor.controlAccentColor.usingColorSpace(.sRGB) ?? NSColor.systemBlue
-        }
+        let baseColor =
+            isDark
+            ? NSColor(srgbRed: 0x7F / 255, green: 0xB2 / 255, blue: 0xDC / 255, alpha: 1)
+            : NSColor(srgbRed: 0x15 / 255, green: 0x3B / 255, blue: 0x5B / 255, alpha: 1)
+        let highlightColor = NSColor(
+            srgbRed: 0xFF / 255, green: 0xC1 / 255, blue: 0x48 / 255, alpha: 1)
 
-        let baseColor: NSColor
-        let highlightCyan: NSColor
-        let secondaryViolet: NSColor
-        if isDark {
-            baseColor = accentSRGB.blended(withFraction: 0.25, of: .white) ?? accentSRGB
-            highlightCyan = NSColor(srgbRed: 0.38, green: 0.88, blue: 1.0, alpha: 1.0)
-            secondaryViolet = NSColor(srgbRed: 0.66, green: 0.55, blue: 1.0, alpha: 1.0)
-        } else {
-            baseColor = accentSRGB.blended(withFraction: 0.15, of: NSColor(srgbRed: 0.12, green: 0.45, blue: 0.96, alpha: 1.0)) ?? accentSRGB
-            highlightCyan = NSColor(srgbRed: 0.08, green: 0.68, blue: 0.95, alpha: 1.0)
-            secondaryViolet = NSColor(srgbRed: 0.46, green: 0.34, blue: 0.94, alpha: 1.0)
-        }
-
-        let leadingClear = baseColor.withAlphaComponent(0.0).cgColor
-        let trailingClear = secondaryViolet.withAlphaComponent(0.0).cgColor
+        let clear = baseColor.withAlphaComponent(0.0).cgColor
         let colors: [CGColor] = [
-            leadingClear,
+            clear,
             baseColor.withAlphaComponent(0.92).cgColor,
             baseColor.cgColor,
-            highlightCyan.cgColor,
-            secondaryViolet.cgColor,
-            secondaryViolet.withAlphaComponent(0.92).cgColor,
-            trailingClear,
+            highlightColor.cgColor,
+            baseColor.cgColor,
+            baseColor.withAlphaComponent(0.92).cgColor,
+            clear,
         ]
 
         CATransaction.begin()

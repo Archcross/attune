@@ -2752,7 +2752,10 @@ extension KeyHandlerBopomofoTests {
 
     func testSelectAssocatedPhrases() {
         let associatedPhrasesEnabled = Preferences.associatedPhrasesEnabled
+        let shiftEnterEnabled = Preferences.shiftEnterEnabled
+        defer { Preferences.shiftEnterEnabled = shiftEnterEnabled }
         Preferences.associatedPhrasesEnabled = false
+        Preferences.shiftEnterEnabled = true
         var state: InputState = InputState.Empty()
         let keys = Array("5j/ cj86").map {
             String($0)

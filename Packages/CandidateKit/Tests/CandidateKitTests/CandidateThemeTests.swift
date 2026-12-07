@@ -120,6 +120,16 @@ final class CandidateThemeTests: XCTestCase {
             XCTAssertEqual((glass.value(forKey: "_adaptiveAppearance") as? NSNumber)?.intValue, 1)
             let content = try XCTUnwrap(glass.contentView)
             XCTAssertNil(content.appearance)
+            controller.backdropView.layoutSubtreeIfNeeded()
+            // A single row is a capsule.
+            XCTAssertEqual(
+                glass.cornerRadius,
+                min(controller.currentLayout.cornerRadius, glass.bounds.height / 2))
+            XCTAssertNil(controller.backdropView.layer?.mask)
+            // The border is drawn outside the glass, so the window must be larger.
+            XCTAssertEqual(glass.frame, controller.backdropView.bounds.insetBy(dx: 1, dy: 1))
+            XCTAssertEqual(controller.window?.hasShadow, false)
+            XCTAssertEqual(controller.contentView.frame.size, controller.backdropView.bounds.size)
 
             for name in [NSAppearance.Name.darkAqua, .aqua, .darkAqua] {
                 controller.synchronizeTheme(

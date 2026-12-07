@@ -22,6 +22,7 @@
 // OTHER DEALINGS IN THE SOFTWARE.
 
 import Cocoa
+import TooltipUI
 
 private protocol NotifierWindowDelegate: AnyObject {
     func windowDidBecomeClicked(_ window: NotifierWindow)
@@ -35,45 +36,23 @@ private class NotifierWindow: NSWindow {
     }
 }
 
-private let kWindowWidth: CGFloat = 160.0
-private let kWindowHeight: CGFloat = 80.0
-
 public class NotifierController: NSWindowController, NotifierWindowDelegate {
-    private var messageTextField: NSTextField
+    private static let padding = NSSize(width: 18, height: 14)
+    private static let minimumSize = NSSize(width: 160, height: 44)
+    private static let maximumTextWidth: CGFloat = 300
+    private static let cornerRadius: CGFloat = 16
+    private static let screenMargin: CGFloat = 10
+
+    private let messageTextField: NSTextField
+    private let backdropView: GlassBackdropView
 
     private var message: String = "" {
         didSet {
-            let paraStyle = NSMutableParagraphStyle()
-            paraStyle.setParagraphStyle(NSParagraphStyle.default)
-            paraStyle.alignment = .center
-            let attr: [NSAttributedString.Key: AnyObject] = [
-                .foregroundColor: foregroundColor,
-                .font: NSFont.systemFont(ofSize: NSFont.systemFontSize(for: .regular)),
-                .paragraphStyle: paraStyle
-            ]
-            let attrString = NSAttributedString(string: message, attributes: attr)
-            messageTextField.attributedStringValue = attrString
-            let width = window?.frame.width ?? kWindowWidth
-            let rect = attrString.boundingRect(with: NSSize(width: width, height: 1600), options: .usesLineFragmentOrigin)
-            let height = rect.height
-            let x = messageTextField.frame.origin.x
-            let y = ((window?.frame.height ?? kWindowHeight) - height) / 2
-            let newFrame = NSRect(x: x, y: y, width: width, height: height)
-            messageTextField.frame = newFrame
+            messageTextField.stringValue = message
+            adjustSize()
         }
     }
     private var shouldStay: Bool = false
-    private var backgroundColor: NSColor = .black {
-        didSet {
-            self.window?.backgroundColor = backgroundColor
-            self.messageTextField.backgroundColor = backgroundColor
-        }
-    }
-    private var foregroundColor: NSColor = .white {
-        didSet {
-            self.messageTextField.textColor = foregroundColor
-        }
-    }
     private var waitTimer: Timer?
     private var fadeTimer: Timer?
 
@@ -99,31 +78,55 @@ public class NotifierController: NSWindowController, NotifierWindowDelegate {
     }
 
     private init() {
-        let screenRect = NSScreen.main?.visibleFrame ?? NSRect.zero
-        let contentRect = NSRect(x: 0, y: 0, width: kWindowWidth, height: kWindowHeight)
-        var windowRect = contentRect
-        windowRect.origin.x = screenRect.maxX - windowRect.width - 10
-        windowRect.origin.y = screenRect.maxY - windowRect.height - 10
-        let styleMask: NSWindow.StyleMask = [.borderless]
-        let panel = NotifierWindow(contentRect: windowRect, styleMask: styleMask, backing: .buffered, defer: false)
+        let panel = NotifierWindow(
+            contentRect: NSRect(origin: .zero, size: Self.minimumSize),
+            styleMask: [.borderless], backing: .buffered, defer: false)
         panel.level = NSWindow.Level(Int(kCGPopUpMenuWindowLevel))
-        panel.hasShadow = true
-        panel.backgroundColor = backgroundColor
+        panel.hasShadow = GlassBackdropView.needsWindowShadow
+        panel.isOpaque = false
+        panel.backgroundColor = .clear
 
-        messageTextField = NSTextField()
-        messageTextField.frame = contentRect
-        messageTextField.isEditable = false
+        messageTextField = NSTextField(wrappingLabelWithString: "")
         messageTextField.isSelectable = false
-        messageTextField.isBezeled = false
-        messageTextField.textColor = foregroundColor
-        messageTextField.drawsBackground = true
-        messageTextField.backgroundColor = backgroundColor
-        messageTextField.font = .systemFont(ofSize: NSFont.systemFontSize(for: .small))
-        panel.contentView?.addSubview(messageTextField)
+        messageTextField.alignment = .center
+        messageTextField.textColor = GlassContentView.textColor
+        messageTextField.font = .systemFont(ofSize: 14)
+
+        let container = GlassContentView()
+        container.addSubview(messageTextField)
+        backdropView = GlassBackdropView(contentView: container)
+        backdropView.cornerRadius = Self.cornerRadius
+        panel.contentView = backdropView
 
         super.init(window: panel)
 
         panel.clickDelegate = self
+    }
+
+    /// Fits the window to the message, anchored to the top right of the screen.
+    private func adjustSize() {
+        let limit = NSRect(
+            x: 0, y: 0, width: Self.maximumTextWidth, height: .greatestFiniteMagnitude)
+        let fitting = messageTextField.cell?.cellSize(forBounds: limit) ?? .zero
+        let textSize = NSSize(width: ceil(fitting.width), height: ceil(fitting.height))
+        let size = NSSize(
+            width: max(textSize.width + Self.padding.width * 2, Self.minimumSize.width),
+            height: max(textSize.height + Self.padding.height * 2, Self.minimumSize.height))
+        let screenRect = NSScreen.main?.visibleFrame ?? .zero
+        let inset = GlassBackdropView.borderInset
+
+        window?.setFrame(
+            NSRect(
+                x: screenRect.maxX - size.width - Self.screenMargin,
+                y: screenRect.maxY - size.height - Self.screenMargin,
+                width: size.width, height: size.height
+            ).insetBy(dx: -inset, dy: -inset),
+            display: false)
+        messageTextField.frame = NSRect(
+            x: (size.width - textSize.width) / 2, y: (size.height - textSize.height) / 2,
+            width: textSize.width, height: textSize.height)
+        backdropView.layoutSubtreeIfNeeded()
+        window?.invalidateShadow()
     }
 
     required init?(coder: NSCoder) {
@@ -138,7 +141,6 @@ public class NotifierController: NSWindowController, NotifierWindowDelegate {
             let lastLocation = NotifierController.lastLocation
             let screenRect = NSScreen.main?.visibleFrame ?? NSRect.zero
             var windowRect = self.window?.frame ?? NSRect.zero
-            windowRect.origin.x = lastLocation.x
             windowRect.origin.y = lastLocation.y - 10 - windowRect.height
 
             if windowRect.origin.y < screenRect.minY {

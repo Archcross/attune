@@ -306,6 +306,7 @@ public class CandidateController: NSWindowController {
         super.init(window: panel)
 
         panel.contentView = backdrop
+        panel.hasShadow = backdrop.needsWindowShadow
         panel.onManualMove = { [weak self] origin in
             self?.movePanelManually(to: origin)
         }
@@ -789,7 +790,7 @@ public class CandidateController: NSWindowController {
     }
 
     internal func layoutContent(size: NSSize) {
-        contentView.frame = NSRect(origin: .zero, size: size)
+        contentView.frame = NSRect(origin: backdropView.contentOrigin, size: size)
         contentView.needsLayout = true
         contentView.layoutSubtreeIfNeeded()
     }

@@ -193,6 +193,12 @@ class AppDelegate: NSObject, NSApplicationDelegate, NonModalAlertWindowControlle
         updateUserPhrases()
         startPersonalLearning()
 
+        // 知音不提供聯想詞。清掉舊版可能留下的開啟狀態。
+        if !isRunningUnderUnitTests() {
+            Preferences.associatedPhrasesEnabled = false
+            Preferences.shiftEnterEnabled = false
+        }
+
         if UserDefaults.standard.object(forKey: kCheckUpdateAutomatically) == nil {
             UserDefaults.standard.set(true, forKey: kCheckUpdateAutomatically)
             UserDefaults.standard.synchronize()
@@ -211,8 +217,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NonModalAlertWindowControlle
 
         serviceProvider.delegate = (serviceProviderHelper as! any ServiceProviderDelegate)
         NSApp.servicesProvider = serviceProvider
-
-        enableBopomofoFontAnnotationSupportMenuItemIfRelevantFontsInstalled()
 
         if Preferences.aiHomophoneCorrectionEnabled {
             HomophoneCorrectionModelFactory.prewarmDefaultModelIfAvailable()
@@ -298,13 +302,13 @@ class AppDelegate: NSObject, NSApplicationDelegate, NonModalAlertWindowControlle
                         content: content,
                         confirmButtonTitle: NSLocalizedString("Visit Website", comment: ""),
                         cancelButtonTitle: NSLocalizedString("Not Now", comment: ""),
-                        cancelAsDefault: false, delegate: self)
+                        delegate: self)
                 case .noNeedToUpdate:
                     NonModalAlertWindowController.shared.show(
                         title: NSLocalizedString("Check for Update Completed", comment: ""),
                         content: NSLocalizedString("ArchCross Attune is up to date.", comment: ""),
                         confirmButtonTitle: NSLocalizedString("OK", comment: ""),
-                        cancelButtonTitle: nil, cancelAsDefault: false, delegate: self)
+                        cancelButtonTitle: nil, delegate: self)
                 case .ignored:
                     break
                 }
@@ -319,7 +323,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NonModalAlertWindowControlle
                     let buttonTitle = NSLocalizedString("Dismiss", comment: "")
                     NonModalAlertWindowController.shared.show(
                         title: title, content: content, confirmButtonTitle: buttonTitle,
-                        cancelButtonTitle: nil, cancelAsDefault: false, delegate: nil)
+                        cancelButtonTitle: nil, delegate: nil)
                 default:
                     break
                 }
@@ -360,7 +364,7 @@ extension AppDelegate {
                 NonModalAlertWindowController.shared.show(
                     title: NSLocalizedString("Failed to Create the User Phrase File", comment: ""),
                     content: content, confirmButtonTitle: NSLocalizedString("OK", comment: ""),
-                    cancelButtonTitle: nil, cancelAsDefault: false, delegate: nil)
+                    cancelButtonTitle: nil, delegate: nil)
                 return false
             }
             return true
@@ -377,101 +381,11 @@ extension AppDelegate {
         open(userFileAt: LanguageModelManager.userPhrasesDataPathAttune)
     }
 
-    @objc func openUserPhrasesPlainBopomofo(_ sender: Any?) {
-        open(userFileAt: LanguageModelManager.userPhrasesDataPathPlainBopomofo)
-    }
-
-    @objc func openExcludedPhrasesPlainBopomofo(_ sender: Any?) {
-        open(userFileAt: LanguageModelManager.excludedPhrasesDataPathPlainBopomofo)
-    }
-
     @objc func openExcludedPhrasesAttune(_ sender: Any?) {
         open(userFileAt: LanguageModelManager.excludedPhrasesDataPathAttune)
     }
 
     @objc func openPhraseReplacementAttune(_ sender: Any?) {
         open(userFileAt: LanguageModelManager.phraseReplacementDataPathAttune)
-    }
-}
-
-extension AppDelegate {
-    private func enableBopomofoFontAnnotationSupportMenuItemIfRelevantFontsInstalled() {
-        guard !Preferences.bopomofoFontAnnotationSupportMenuItemEnabledByInstalledFontsCheck_V1
-        else {
-            return
-        }
-
-        Preferences.bopomofoFontAnnotationSupportMenuItemEnabledByInstalledFontsCheck_V1 = true
-
-        let supportedFontNames = [
-            "BpmfGenRyuMin-B",
-            "BpmfGenRyuMin-EL",
-            "BpmfGenRyuMin-H",
-            "BpmfGenRyuMin-L",
-            "BpmfGenRyuMin-M",
-            "BpmfGenRyuMin-R",
-            "BpmfGenRyuMin-SB",
-            "BpmfGenSekiGothic-B",
-            "BpmfGenSekiGothic-H",
-            "BpmfGenSekiGothic-L",
-            "BpmfGenSekiGothic-M",
-            "BpmfGenSekiGothic-R",
-            "BpmfGenSenRounded-B",
-            "BpmfGenSenRounded-EL",
-            "BpmfGenSenRounded-H",
-            "BpmfGenSenRounded-L",
-            "BpmfGenSenRounded-M",
-            "BpmfGenSenRounded-R",
-            "BpmfGenWanMin-EL",
-            "BpmfGenWanMin-L",
-            "BpmfGenWanMin-M",
-            "BpmfGenWanMin-R",
-            "BpmfGenWanMin-SB",
-            "BpmfGenYoGothic-B",
-            "BpmfGenYoGothic-EL",
-            "BpmfGenYoGothic-H",
-            "BpmfGenYoGothic-L",
-            "BpmfGenYoGothic-M",
-            "BpmfGenYoGothic-N",
-            "BpmfGenYoGothic-R",
-            "BpmfGenYoMin-B",
-            "BpmfGenYoMin-EL",
-            "BpmfGenYoMin-H",
-            "BpmfGenYoMin-L",
-            "BpmfGenYoMin-M",
-            "BpmfGenYoMin-R",
-            "BpmfGenYoMin-SB",
-            "BpmfHuninn-Regular",
-            "BpmfIansui-Regular",
-            "BpmfZihiBox-R",
-            "BpmfZihiKaiStd-Regular",
-            "BpmfZihiOnly-R",
-            "BpmfZihiSans-Bold",
-            "BpmfZihiSans-ExtraLight",
-            "BpmfZihiSans-Heavy",
-            "BpmfZihiSans-Light",
-            "BpmfZihiSans-Medium",
-            "BpmfZihiSans-Regular",
-            "BpmfZihiSerif-Bold",
-            "BpmfZihiSerif-ExtraLight",
-            "BpmfZihiSerif-Heavy",
-            "BpmfZihiSerif-Light",
-            "BpmfZihiSerif-Medium",
-            "BpmfZihiSerif-Regular",
-            "BpmfZihiSerif-SemiBold",
-        ]
-
-        var hasSupportingFont = false
-        let allFonts = Set(NSFontManager.shared.availableFonts)
-        for fontName in supportedFontNames {
-            if allFonts.contains(fontName) {
-                hasSupportingFont = true
-                break
-            }
-        }
-
-        if hasSupportingFont {
-            Preferences.showBopomofoFontAnnotationSupportItemInInputMenu = true
-        }
     }
 }

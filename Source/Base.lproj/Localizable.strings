@@ -137,7 +137,7 @@
 
 "Issues were found in the following user phrase files:" = "Issues were found in the following user phrase files:";
 
-"Check ArchCross Attune menu for user file issues" = "Check ArchCross Attune menu for user file issues";
+"Check ArchCross Attune menu for user file issues" = "Issues found in user files. See User Phrases in Preferences.";
 
 "User phrase file" = "User phrase file";
 
@@ -302,3 +302,12 @@
 "This cannot be undone." = "This cannot be undone.";
 "Clear" = "Clear";
 "The learned words file could not be deleted." = "The learned words file could not be deleted.";
+"AI and Learning" = "AI and Learning";
+"Output Text:" = "Output Text:";
+"Traditional Chinese" = "Traditional Chinese";
+"Simplified Chinese" = "Simplified Chinese";
+"Enabled" = "Enabled";
+"Candidates" = "Candidates";
+"Edit…" = "Edit…";
+"Excluded Phrases" = "Excluded Phrases";
+"Phrase Replacement Table" = "Phrase Replacement Table";

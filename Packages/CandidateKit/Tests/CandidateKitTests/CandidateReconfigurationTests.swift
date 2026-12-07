@@ -133,7 +133,7 @@ final class CandidateReconfigurationTests: XCTestCase {
         XCTAssertEqual(controller.currentLayout.items.count, 5)
         XCTAssertGreaterThan(controller.currentLayout.headerHeight, 0)
         XCTAssertEqual(
-            controller.currentLayout.items.first?.frame.height, controller.metrics.itemHeight)
+            controller.currentLayout.items.first?.frame.height, controller.metrics.horizontalListHeight)
         XCTAssertEqual(controller.window?.frame.size, controller.currentLayout.windowSize)
     }
 
@@ -147,7 +147,7 @@ final class CandidateReconfigurationTests: XCTestCase {
         controller.candidateFont = .systemFont(ofSize: 20)
         XCTAssertGreaterThan(controller.metrics.itemHeight, originalItemHeight)
         XCTAssertEqual(
-            controller.currentLayout.items.first?.frame.height, controller.metrics.itemHeight)
+            controller.currentLayout.items.first?.frame.height, controller.metrics.horizontalListHeight)
 
         controller.keyLabels = []
         XCTAssertTrue(controller.currentLayout.items.allSatisfy { !$0.showsIndexText })

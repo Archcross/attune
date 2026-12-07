@@ -303,6 +303,28 @@ final class ShiftModeToggleTests {
         try await Task.sleep(nanoseconds: 150_000_000)
         #expect(controller.window?.isVisible == false)
     }
+
+    @MainActor
+    @Test("提示框依文字調整大小，過長的建議換行")
+    func testTooltipControllerSize() throws {
+        let controller = TooltipController()
+        let window = try #require(controller.window)
+        defer { controller.hide() }
+        func size(_ text: String) -> NSSize {
+            controller.show(tooltip: text, at: NSPoint(x: 100, y: 400))
+            return window.frame.size
+        }
+        let mode = size("英")
+        let suggestion = size("建議：這杯咖啡實在太苦了。（單按 ⌥ 採納）")
+        let long = size("建議：" + String(repeating: "這杯咖啡實在太苦了，", count: 12))
+        #expect(mode.width > mode.height)
+        #expect(suggestion.height == mode.height)
+        #expect(suggestion.width > mode.width)
+        #expect(long.width < 480)
+        #expect(long.height > mode.height * 2)
+        #expect(size("英") == mode)
+        #expect(!window.isOpaque)
+    }
 }
 
 @Suite("Option 單擊採納")

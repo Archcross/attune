@@ -18,7 +18,8 @@ final class HorizontalCandidateControllerTests: XCTestCase {
         )
 
         XCTAssertEqual(metrics.itemHeight, 28)
-        XCTAssertEqual(metrics.baseCellWidth(showsIndexColumn: true), 42)
+        XCTAssertEqual(metrics.horizontalListHeight, 36)
+        XCTAssertEqual(metrics.baseCellWidth(showsIndexColumn: true), 45)
     }
 
     func testEmptyIndexLabelsRemoveTheReservedColumn() {
