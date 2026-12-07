@@ -12,6 +12,8 @@ add_library(AttuneLMLib
         AssociatedPhrasesV2.cpp
         ByteBlockBackedDictionary.h
         ByteBlockBackedDictionary.cpp
+        ContextModel.cpp
+        ContextModel.h
         AttuneLM.cpp
         AttuneLM.h
         MemoryMappedFile.h
@@ -20,6 +22,8 @@ add_library(AttuneLMLib
         ParselessPhraseDB.h
         ParselessLM.cpp
         ParselessLM.h
+        PersonalModel.h
+        PersonalModel.cpp
         PhraseReplacementMap.h
         PhraseReplacementMap.cpp
         UTF8Helper.h
@@ -69,10 +73,12 @@ if (ENABLE_TEST)
         add_executable(AttuneLMLibTest
                 AssociatedPhrasesV2Test.cpp
                 ByteBlockBackedDictionaryTest.cpp
+                ContextModelTest.cpp
                 AttuneLMTest.cpp
                 MemoryMappedFileTest.cpp
                 ParselessLMTest.cpp
                 ParselessPhraseDBTest.cpp
+                PersonalModelTest.cpp
                 PhraseReplacementMapTest.cpp
                 UTF8HelperTest.cpp
                 UserOverrideModelTest.cpp

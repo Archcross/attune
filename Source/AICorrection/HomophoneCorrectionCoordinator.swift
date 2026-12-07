@@ -42,6 +42,7 @@ struct HomophonePositionSnapshot: Equatable, Sendable {
     let nodeValue: String
     let isSingleCodePointPerReading: Bool
     var isUserPhrase: Bool = false
+    var isLearned: Bool = false
 }
 
 /// 供協調器操作組字引擎的抽象介面（正式環境橋接 KeyHandler，測試可注入 Mock）。
@@ -54,14 +55,24 @@ protocol HomophoneCorrectionEngine: AnyObject {
     func validCandidateValues(forReading reading: String) -> Set<String>
     func candidateReadings(for value: String, originalReadings: [String]) -> [[String]]
     func standardKeys(for reading: String) -> String?
+    /// 依讀音列出相近的整句。讀音為空字串的位置沿用原文。
+    func sentenceCandidates(readings: [String], values: [String], limit: Int) -> [String]
     func applyAIReplacements(_ replacements: [HomophoneReplacement], previewOnly: Bool) -> Bool
+    /// 使用者採納了最近一次套用的修改。
+    func confirmAppliedReplacements()
     func buildInputtingState() -> InputState.Inputting?
+}
+
+extension HomophoneCorrectionEngine {
+    func confirmAppliedReplacements() {}
+    func sentenceCandidates(readings: [String], values: [String], limit: Int) -> [String] { [] }
 }
 
 /// 正式環境中將 KeyHandler 包裝為 HomophoneCorrectionEngine 的橋接層。
 @MainActor
 final class KeyHandlerHomophoneEngine: HomophoneCorrectionEngine {
     private let keyHandler: KeyHandler
+    private var similarReadingsCache: [String: [String]] = [:]
 
     init(keyHandler: KeyHandler) {
         self.keyHandler = keyHandler
@@ -91,7 +102,8 @@ final class KeyHandlerHomophoneEngine: HomophoneCorrectionEngine {
                 nodeReading: snapshot.nodeReading,
                 nodeValue: snapshot.nodeValue,
                 isSingleCodePointPerReading: snapshot.isSingleCodePointPerReading,
-                isUserPhrase: snapshot.isUserPhrase)
+                isUserPhrase: snapshot.isUserPhrase,
+                isLearned: snapshot.isLearned)
         }
     }
 
@@ -107,6 +119,21 @@ final class KeyHandlerHomophoneEngine: HomophoneCorrectionEngine {
         keyHandler.aiStandardKeys(forReading: reading)
     }
 
+    func sentenceCandidates(readings: [String], values: [String], limit: Int) -> [String] {
+        let similarReadings = readings.map { reading -> [String] in
+            guard !reading.isEmpty else { return [] }
+            // 鍵盤配置改變時，相鄰鍵的判斷也會改變。
+            let cacheKey = reading + "|" + (standardKeys(for: reading) ?? "")
+            if let cached = similarReadingsCache[cacheKey] { return cached }
+            let similar = HomophoneCandidateSelection.similarReadings(
+                to: reading, standardKeys: standardKeys)
+            similarReadingsCache[cacheKey] = similar
+            return similar
+        }
+        return keyHandler.aiSentenceCandidates(
+            readings: readings, values: values, similarReadings: similarReadings, limit: limit)
+    }
+
     func applyAIReplacements(_ replacements: [HomophoneReplacement], previewOnly: Bool) -> Bool {
         keyHandler.applyAIReplacements(replacements.map { edit in
             KeyHandlerAIReplacement(
@@ -114,6 +141,10 @@ final class KeyHandlerHomophoneEngine: HomophoneCorrectionEngine {
                 originalValues: edit.originalValues, replacementReadings: edit.nodes.map(\.readings),
                 replacementValues: edit.nodes.map(\.value))
         }, previewOnly: previewOnly)
+    }
+
+    func confirmAppliedReplacements() {
+        keyHandler.confirmAppliedAIReplacements()
     }
 
     func buildInputtingState() -> InputState.Inputting? {
@@ -290,7 +321,9 @@ final class HomophoneCorrectionCoordinator {
             return true
         case .accept:
             dismissSuggestion()
-            return apply(suggestion)
+            guard apply(suggestion) else { return false }
+            engine.confirmAppliedReplacements()
+            return true
         case .passThrough:
             dismissSuggestion()
             return false
@@ -504,8 +537,9 @@ final class HomophoneCorrectionCoordinator {
             Self.logger.info("correction timed out")
             request.onOutcome(.timedOut)
         }
+        let sentences = selectableSentences(for: segment, protectedTerms: protectedTerms)
         inferenceTask = Task { @MainActor [weak self, model] in
-            let response = try? await model.correct(input)
+            let response = try? await Self.resolve(input, sentences: sentences, model: model)
             guard let self, !Task.isCancelled, self.requestID == id else { return }
             defer {
                 if self.requestID == id {
@@ -534,22 +568,109 @@ final class HomophoneCorrectionCoordinator {
         }
     }
 
-    private func receive(_ text: String, for request: Request) {
+    private struct Response: Sendable {
+        let text: String
+        /// 由讀音相近的候選句挑出的結果。`nil` 表示由模型改寫。
+        let selection: HomophoneCandidateSelection.Decision?
+    }
+
+    private func selectableSentences(
+        for segment: HomophoneSegment, protectedTerms: [String]
+    ) -> [String] {
+        let editable = HomophoneCorrectionValidator.editableHanPositions(
+            in: segment, protectedTerms: protectedTerms)
+        guard editable.contains(true) else { return [] }
+        let ranked = engine.sentenceCandidates(
+            readings: zip(segment.readings, editable).map { $1 ? $0 : "" },
+            values: segment.positions.map(\.currentValue),
+            limit: HomophoneCandidateSelection.searchLimit)
+        return HomophoneCandidateSelection.sentences(original: segment.text, ranked: ranked) {
+            makePlan(for: segment, text: $0, protectedTerms: protectedTerms, allowsMeaningChange: true) != nil
+        }
+    }
+
+    /// 先由候選句挑選中文，再以改寫處理候選句無法涵蓋的英文拼字、漏字與標點。
+    private static func resolve(
+        _ input: HomophoneCorrectionRequest, sentences: [String], model: any HomophoneCorrectionModel
+    ) async throws -> Response {
+        var decision: HomophoneCandidateSelection.Decision?
+        if !sentences.isEmpty {
+            func choose(_ options: [String]) async throws -> String? {
+                let lines = options.map { input.precedingContext + $0 }
+                return try await model.chooseSentence(from: lines).map { options[$0] }
+            }
+            // 模型偏好固定位置的選項，因此以相反順序再問一次。
+            let first = try await choose(sentences)
+            try Task.checkCancellation()
+            let second = try await choose(sentences.reversed())
+            try Task.checkCancellation()
+            let vote = HomophoneCandidateSelection.decide(
+                original: input.text, sentences: sentences, first: first, second: second)
+            decision = vote
+            let finalists = HomophoneCandidateSelection.runoff(
+                original: input.text, decision: vote, first: first, second: second)
+            if !finalists.isEmpty, let winner = try await choose(finalists) {
+                decision = .init(text: winner, isUnanimous: false)
+            }
+            try Task.checkCancellation()
+        }
+        guard let decision, decision.text != input.text else {
+            let rewrite = try await model.correct(input)
+            return Response(
+                text: HomophoneCandidateSelection.restoringOriginalForms(in: rewrite, original: input.text),
+                selection: nil)
+        }
+        guard !input.editableEnglishWords.isEmpty else {
+            return Response(text: decision.text, selection: decision)
+        }
+        let rewrite = try? await model.correct(
+            HomophoneCorrectionRequest(
+                text: decision.text, readings: input.readings,
+                editableEnglishWords: input.editableEnglishWords,
+                precedingContext: input.precedingContext, protectedTerms: input.protectedTerms))
+        let text = rewrite.map {
+            HomophoneCandidateSelection.replacingEnglishWords(in: decision.text, from: $0)
+        }
+        return Response(text: text ?? decision.text, selection: decision)
+    }
+
+    private func makePlan(
+        for segment: HomophoneSegment, text: String, protectedTerms: [String], allowsMeaningChange: Bool
+    ) -> HomophoneCorrectionPlan? {
+        HomophoneCorrectionValidator.plan(
+            segment: segment, correctedText: text, protectedTerms: protectedTerms,
+            allowsMeaningChange: allowsMeaningChange,
+            candidateReadings: engine.candidateReadings,
+            candidateValues: engine.validCandidateValues,
+            standardKeys: engine.standardKeys)
+    }
+
+    private func receive(_ response: Response, for request: Request) {
+        let text = response.text
         guard isEnabledProvider(), engine.isBopomofoMode, request.canApply(),
             segmentMatches(request.segment)
         else {
             request.onOutcome(.noChange)
             return
         }
-        guard let plan = HomophoneCorrectionValidator.plan(
-            segment: request.segment, correctedText: text,
-            protectedTerms: request.protectedTerms,
-            candidateReadings: engine.candidateReadings,
-            candidateValues: engine.validCandidateValues,
-            standardKeys: engine.standardKeys)
+        guard var plan = makePlan(
+            for: request.segment, text: text, protectedTerms: request.protectedTerms,
+            allowsMeaningChange: response.selection != nil)
         else {
             request.onOutcome(.noChange)
             return
+        }
+        if let selection = response.selection,
+            HomophoneCandidateSelection.needsConsent(original: request.segment.text, decision: selection)
+                || HomophoneCorrectionValidator.changesMeaning(
+                    from: request.segment.text, to: selection.text)
+        {
+            plan = plan.requiringConsent
+        }
+        // 使用者教過的字只提出建議，不自動改掉。
+        let learned = Set(request.segment.positions.filter(\.isLearned).map(\.gridIndex))
+        if plan.replacements.contains(where: { !learned.isDisjoint(with: $0.startIndex..<$0.endIndex) }) {
+            plan = plan.requiringConsent
         }
         let result = Result(request: request, plan: plan)
         switch plan.tier {
@@ -653,6 +774,7 @@ final class HomophoneCorrectionCoordinator {
                 isUserSelected: userSelectedIndices.contains(snapshot.gridIndex),
                 isSingleCodePointPerReading: snapshot.isSingleCodePointPerReading,
                 isUserPhrase: snapshot.isUserPhrase,
+                isLearned: snapshot.isLearned,
                 nodeRange: snapshot.nodeStartIndex..<(snapshot.nodeStartIndex + snapshot.nodeSpanningLength))
         }
     }

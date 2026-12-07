@@ -953,4 +953,140 @@ TEST(ReadingGridTest, CopyWithFixedNodesMustNotContainDanglingUnigramIter) {
   EXPECT_EQ(val, "司");  // should be the overriden one, not the default "斯"
 }
 
+// A model that knows which words tend to follow each other.
+class ContextLM : public SimpleLM {
+ public:
+  using SimpleLM::SimpleLM;
+  [[nodiscard]] bool hasContext() const override { return true; }
+  [[nodiscard]] double contextProbability(
+      const Unigram* previous, const Unigram& current) const override {
+    auto it = pairs.find((previous == nullptr ? "^" : previous->value()) +
+                         current.value());
+    return it == pairs.end() ? 0 : it->second;
+  }
+  [[nodiscard]] double wordProbability(const Unigram& current) const override {
+    auto it = words.find(current.value());
+    return it == words.end() ? 0 : it->second;
+  }
+  std::map<std::string, double> words;
+  std::map<std::string, double> pairs;
+};
+
+constexpr char kContextSampleData[] = R"(
+ㄅㄣˇ 本 -3.0
+ㄐㄧㄑㄧˋ 機器 -4.0
+ㄢˋ 按 -3.5
+ㄢˋ 案 -3.6
+ㄉㄜ˙ 的 -2.0
+)";
+
+TEST(ReadingGridTest, ContextWithoutPairsMatchesPlainWalk) {
+  ReadingGrid plain(std::make_shared<SimpleLM>(kSampleData));
+  ReadingGrid context(std::make_shared<ContextLM>(kSampleData));
+  for (ReadingGrid* grid : {&plain, &context}) {
+    grid->setReadingSeparator("");
+    for (const char* reading :
+         {"ㄍㄠ", "ㄎㄜ", "ㄐㄧˋ", "ㄍㄨㄥ", "ㄙ", "ㄉㄜ˙", "ㄋㄧㄢˊ",
+          "ㄓㄨㄥ", "ㄐㄧㄤˇ", "ㄐㄧㄣ"}) {
+      grid->insertReading(reading);
+    }
+  }
+  EXPECT_EQ(context.walk().valuesAsStrings(), plain.walk().valuesAsStrings());
+}
+
+TEST(ReadingGridTest, ContextPicksUnigramByPreviousWord) {
+  auto lm = std::make_shared<ContextLM>(kContextSampleData);
+  lm->pairs["本案"] = 0.01;
+  ReadingGrid grid(lm);
+  grid.setReadingSeparator("");
+
+  grid.insertReading("ㄢˋ");
+  grid.insertReading("ㄉㄜ˙");
+  EXPECT_EQ(grid.walk().valuesAsStrings(),
+            (std::vector<std::string>{"按", "的"}));
+
+  // The word changes once there is a word before it, without being overridden,
+  // and the order of the candidates stays the same.
+  grid.setCursor(0);
+  grid.insertReading("ㄅㄣˇ");
+  auto walk = grid.walk();
+  EXPECT_EQ(walk.valuesAsStrings(),
+            (std::vector<std::string>{"本", "案", "的"}));
+  EXPECT_FALSE(walk.nodes[1]->isOverridden());
+  EXPECT_EQ(walk.nodes[1]->unigrams()[0].value(), "按");
+  EXPECT_EQ(grid.candidatesAt(1)[0].value, "按");
+
+  // And it changes back once that word is gone.
+  grid.setCursor(1);
+  grid.deleteReadingBeforeCursor();
+  EXPECT_EQ(grid.walk().valuesAsStrings(),
+            (std::vector<std::string>{"按", "的"}));
+}
+
+TEST(ReadingGridTest, ContextTakesFollowingWordIntoAccount) {
+  auto lm = std::make_shared<ContextLM>(kContextSampleData);
+  lm->pairs["案的"] = 0.1;
+  ReadingGrid grid(lm);
+  grid.setReadingSeparator("");
+  grid.insertReading("ㄢˋ");
+  EXPECT_EQ(grid.walk().valuesAsStrings(), (std::vector<std::string>{"按"}));
+  grid.insertReading("ㄉㄜ˙");
+  EXPECT_EQ(grid.walk().valuesAsStrings(),
+            (std::vector<std::string>{"案", "的"}));
+}
+
+TEST(ReadingGridTest, ContextNeverChangesOverriddenNodes) {
+  for (auto type :
+       {ReadingGrid::Node::OverrideType::kOverrideValueWithHighScore,
+        ReadingGrid::Node::OverrideType::
+            kOverrideValueWithScoreFromTopUnigram}) {
+    auto lm = std::make_shared<ContextLM>(kContextSampleData);
+    lm->pairs["本案"] = 0.01;
+    lm->pairs["案的"] = 0.1;
+    ReadingGrid grid(lm);
+    grid.setReadingSeparator("");
+    grid.insertReading("ㄅㄣˇ");
+    grid.insertReading("ㄢˋ");
+    grid.insertReading("ㄉㄜ˙");
+    EXPECT_EQ(grid.walk().valuesAsStrings(),
+              (std::vector<std::string>{"本", "案", "的"}));
+    ASSERT_TRUE(grid.overrideCandidate(1, "按", type));
+    EXPECT_EQ(grid.walk().valuesAsStrings(),
+              (std::vector<std::string>{"本", "按", "的"}));
+  }
+}
+
+TEST(ReadingGridTest, ContextConsidersRareWordsWithTheirOwnProbability) {
+  std::string data;
+  for (int i = 0; i < 20; ++i) {
+    data += "ㄧˋ v" + std::to_string(i) + " -" + std::to_string(3 + i) + "\n";
+  }
+  auto lm = std::make_shared<ContextLM>(data.c_str());
+  ReadingGrid grid(lm);
+  grid.insertReading("ㄧˋ");
+  EXPECT_EQ(grid.walk().valuesAsStrings(), (std::vector<std::string>{"v0"}));
+  lm->words["v15"] = 0.01;
+  EXPECT_EQ(grid.walk().valuesAsStrings(), (std::vector<std::string>{"v15"}));
+  lm->pairs["^v3"] = 0.1;
+  EXPECT_EQ(grid.walk().valuesAsStrings(), (std::vector<std::string>{"v3"}));
+}
+
+TEST(ReadingGridTest, UserConfirmationFollowsTheNode) {
+  ReadingGrid grid(std::make_shared<SimpleLM>(kContextSampleData));
+  grid.insertReading("ㄢˋ");
+  auto walk = grid.walk();
+  EXPECT_FALSE(walk.nodes[0]->isConfirmedByUser());
+  ASSERT_TRUE(grid.overrideCandidate(0, "案"));
+  walk = grid.walk();
+  walk.nodes[0]->confirmByUser("按");
+  // Choosing again keeps what it was before the first choice.
+  walk.nodes[0]->confirmByUser("案");
+  auto copy = walk.copyWithFixedNodes();
+  EXPECT_TRUE(copy.nodes[0]->isConfirmedByUser());
+  EXPECT_EQ(copy.nodes[0]->replacedValue(), "按");
+  walk.nodes[0]->reset();
+  EXPECT_FALSE(walk.nodes[0]->isConfirmedByUser());
+  EXPECT_TRUE(copy.nodes[0]->isConfirmedByUser());
+}
+
 }  // namespace Formosa::Gramambular2

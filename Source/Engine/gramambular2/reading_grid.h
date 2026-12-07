@@ -28,6 +28,7 @@
 #include <cassert>
 #include <cstdint>
 #include <functional>
+#include <iterator>
 #include <memory>
 #include <optional>
 #include <string>
@@ -45,10 +46,12 @@ namespace Formosa::Gramambular2 {
 // hidden values are the most likely groupings.
 //
 // While we use the terminology from hidden Markov model (HMM), the actual
-// implementation is a much simpler Bayesian inference, since the underlying
-// language model consists of only unigrams. Once we have put all plausible
-// unigrams as nodes on the grid, a simple DAG shortest-path walk will give us
-// the maximum likelihood estimation (MLE) for the hidden values.
+// implementation is a much simpler Bayesian inference. Once we have put all
+// plausible unigrams as nodes on the grid, a simple DAG shortest-path walk will
+// give us the maximum likelihood estimation (MLE) for the hidden values. If the
+// language model also knows which words tend to follow each other, the walk
+// takes the previous word into account and may pick a unigram other than the
+// top one for a node.
 class ReadingGrid {
  public:
   explicit ReadingGrid(std::shared_ptr<LanguageModel> lm)
@@ -122,7 +125,9 @@ class ReadingGrid {
           unigramIter_(
               std::next(unigrams_.begin(),
                         std::distance(o.unigrams_.begin(), o.unigramIter_))),
-          overrideType_(o.overrideType_) {}
+          overrideType_(o.overrideType_),
+          confirmedByUser_(o.confirmedByUser_),
+          replacedValue_(o.replacedValue_) {}
 
     [[nodiscard]] const std::string& reading() const { return reading_; }
 
@@ -146,6 +151,25 @@ class ReadingGrid {
 
     bool selectOverrideUnigram(const std::string& value, OverrideType type);
 
+    // Makes the node use the unigram that the walk finds most likely given the
+    // surrounding words. This is not an override: the node stays free to change
+    // in the next walk. No-op if the node is overridden.
+    void selectUnigramFromContext(size_t index);
+
+    // Remembers that the user, not the program, chose the current value, and
+    // what it was before the first choice. Forgotten once the node is reset.
+    void confirmByUser(const std::string& replacedValue);
+    [[nodiscard]] bool isConfirmedByUser() const { return confirmedByUser_; }
+    [[nodiscard]] const std::string& replacedValue() const {
+      return replacedValue_;
+    }
+
+    // The index of the current unigram in unigrams().
+    [[nodiscard]] size_t currentUnigramIndex() const {
+      return static_cast<size_t>(
+          std::distance(unigrams_.begin(), unigramIter_));
+    }
+
     // A sufficiently high score to cause the walk to go through an overriding
     // node. Although this can be 0, setting it to a positive value has the
     // desirable side effect that it reduces the competition of "free-floating"
@@ -165,6 +189,8 @@ class ReadingGrid {
     const std::vector<LanguageModel::Unigram> unigrams_;
     std::vector<LanguageModel::Unigram>::const_iterator unigramIter_;
     OverrideType overrideType_;
+    bool confirmedByUser_ = false;
+    std::string replacedValue_;
   };
 
   using NodePtr = std::shared_ptr<Node>;
@@ -213,6 +239,12 @@ class ReadingGrid {
   };
 
   WalkResult walk();
+
+  // How many unigrams of a node, and how many ways to reach a position, are
+  // considered when the language model knows about context. Unigrams with an
+  // additional probability of their own are always considered.
+  static constexpr size_t kContextUnigramsPerNode = 8;
+  static constexpr size_t kContextStatesPerPosition = 12;
 
   struct Candidate {
     Candidate(std::string r, std::string v, std::string rv = "")
@@ -265,6 +297,10 @@ class ReadingGrid {
     }
     std::vector<Unigram> getUnigrams(const std::string& reading) override;
     bool hasUnigrams(const std::string& reading) override;
+    [[nodiscard]] bool hasContext() const override;
+    [[nodiscard]] double wordProbability(const Unigram& current) const override;
+    [[nodiscard]] double contextProbability(
+        const Unigram* previous, const Unigram& current) const override;
 
    protected:
     std::shared_ptr<LanguageModel> lm_;
@@ -282,6 +318,8 @@ class ReadingGrid {
   std::vector<std::string> readings_;
   std::vector<Span> spans_;
   ScoreRankedLanguageModel lm_;
+
+  WalkResult walkWithContext();
 
   // Internal methods for maintaining the grid.
 

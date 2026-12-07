@@ -295,3 +295,12 @@
 "AI Checking…" = "AI Checking…";
 "AI No Changes Needed" = "AI No Changes Needed";
 "AI Check Timed Out" = "AI Check Timed Out";
+"Personal Learning:" = "Personal Learning:";
+"Learn from the words I choose" = "Learn from the words I choose";
+"Remembers words you pick or accept with ⌥, along with their neighboring words and counts. Whole sentences are never saved, and nothing leaves this Mac. AI will not change learned words without asking." = "Remembers words you pick or accept with ⌥, along with their neighboring words and counts. Whole sentences are never saved, and nothing leaves this Mac. AI will not change learned words without asking.";
+"Clear Learned Words…" = "Clear Learned Words…";
+"%ld words learned" = "%ld words learned";
+"Clear all learned words?" = "Clear all learned words?";
+"This cannot be undone." = "This cannot be undone.";
+"Clear" = "Clear";
+"The learned words file could not be deleted." = "The learned words file could not be deleted.";

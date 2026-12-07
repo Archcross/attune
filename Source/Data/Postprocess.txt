@@ -6,12 +6,11 @@
 epsilon 0.001
 
 # before 用來確認後製修改之前的詞庫狀態
-before ㄓㄜˋ-ㄉㄟˇ-ㄕˋ-ㄕˋ-ㄘㄞˊ-ㄓ-ㄉㄠˋ 這-得-是-是-才-知道
+# 混合口語詞頻後「試試」已自然優先，不再需要 promote，僅保留 assert。
 
 # promote-over-single-syllables 的意思是，給定多字詞，這個多字詞的分數，應該
 # 高於同數量同音單字的加總。例如打「試試」但出現「是是」，是因為在 unigram
 # model 下，P_log(是) + P_log(是) > P_log(試試)
-promote-over-single-syllables 試試 ㄕˋ-ㄕˋ
 
 # assert 用於確認修改之後的詞庫狀態
 assert ㄓㄜˋ-ㄉㄟˇ-ㄕˋ-ㄕˋ-ㄘㄞˊ-ㄓ-ㄉㄠˋ 這-得-試試-才-知道
@@ -32,7 +31,7 @@ assert ㄧ-ㄎㄜ-ㄇㄨˋ 一-科目
 
 # ㄧ 與左鄰成詞（第一、這一）時，「一」亦保留
 assert ㄉㄧˋ-ㄧ-ㄎㄜ 第一-科
-assert ㄓㄜˋ-ㄧ-ㄎㄜ 這一-科
+assert ㄓㄜˋ-ㄧ-ㄎㄜ 這一科
 
 # 副作用：量詞「一顆」「一棵」左右皆無法成詞時，誤判為「醫科」；
 # 日後若能依上下文正確判斷量詞，此二 assert 將失敗以示提醒。
@@ -79,10 +78,118 @@ assert ㄧㄡˇ-ㄕˋ-ㄓㄠˇ-ㄨㄛˇ 有事-找-我
 # TODO: 這個詞無法正確斷開，因為「語音」詞頻高，結果是「陽性-語音-性」
 # assert ㄧㄤˊ-ㄒㄧㄥˋ-ㄩˇ-ㄧㄣ-ㄒㄧㄥˋ 陽性-與-陰性
 
-before ㄒㄧㄢˋ-ㄕㄤˋ-ㄕˋ-ㄐㄧˊ-ㄍㄡˋ-ㄨˋ 線上-是-及-購物
-promote-over-single-syllables 市集 ㄕˋ-ㄐㄧˊ
+# 混合口語詞頻後「市集」已自然優先，不再需要 promote，僅保留 assert。
 assert ㄒㄧㄢˋ-ㄕㄤˋ-ㄕˋ-ㄐㄧˊ-ㄍㄡˋ-ㄨˋ 線上-市集-購物
 
 # TODO: 這個會失敗，因為仍然是「去世-及-買東西」
 # assert ㄑㄩˋ-ㄕˋ-ㄐㄧˊ-ㄇㄞˇ-ㄉㄨㄥ-ㄒㄧ 去市集買東西
 
+
+# 以下為知音新增。單獨成字時，讓日常較常單獨使用的字排在第一位（例如「像這個」
+# 的「像」）。原本居首的字多半只出現在詞裡，那些詞已收錄在詞庫中，不受影響。
+promote-over-peers 做 ㄗㄨㄛˋ
+promote-over-peers 裡 ㄌㄧˇ
+promote-over-peers 像 ㄒㄧㄤˋ
+promote-over-peers 每 ㄇㄟˇ
+promote-over-peers 句 ㄐㄩˋ
+promote-over-peers 原 ㄩㄢˊ
+promote-over-peers 帶 ㄉㄞˋ
+promote-over-peers 檔 ㄉㄤˇ
+promote-over-peers 頁 ㄧㄝˋ
+promote-over-peers 層 ㄘㄥˊ
+promote-over-peers 逐 ㄓㄨˊ
+promote-over-peers 件 ㄐㄧㄢˋ
+promote-over-peers 條 ㄊㄧㄠˊ
+promote-over-peers 聊 ㄌㄧㄠˊ
+promote-over-peers 節 ㄐㄧㄝˊ
+promote-over-peers 記 ㄐㄧˋ
+promote-over-peers 課 ㄎㄜˋ
+promote-over-peers 週 ㄓㄡ
+promote-over-peers 字 ㄗˋ
+promote-over-peers 正 ㄓㄥˋ
+promote-over-peers 幾 ㄐㄧˇ
+promote-over-peers 填 ㄊㄧㄢˊ
+promote-over-peers 測 ㄘㄜˋ
+promote-over-peers 按 ㄢˋ
+promote-over-peers 站 ㄓㄢˋ
+promote-over-peers 線 ㄒㄧㄢˋ
+promote-over-peers 蓋 ㄍㄞˋ
+promote-over-peers 設 ㄕㄜˋ
+promote-over-peers 留 ㄌㄧㄡˊ
+promote-over-peers 餓 ㄜˋ
+promote-over-peers 尾 ㄨㄟˇ
+promote-over-peers 剩 ㄕㄥˋ
+promote-over-peers 冰 ㄅㄧㄥ
+promote-over-peers 店 ㄉㄧㄢˋ
+promote-over-peers 逃 ㄊㄠˊ
+promote-over-peers 笑 ㄒㄧㄠˋ
+
+# 同音詞中，讓日常較常用的詞排在第一位。
+promote-over-peers 每週 ㄇㄟˇ-ㄓㄡ
+promote-over-peers 回覆 ㄏㄨㄟˊ-ㄈㄨˋ
+promote-over-peers 做法 ㄗㄨㄛˋ-ㄈㄚˇ
+
+assert ㄒㄧㄤˋ-ㄓㄜˋ-ㄍㄜ˙ 像這個
+assert ㄓㄜˋ-ㄕˋ-ㄆㄧˋ-ㄏㄨㄚˋ 這是-屁話
+
+# 口語中較常單獨使用的字。
+promote-over-peers 叫 ㄐㄧㄠˋ
+promote-over-peers 媽 ㄇㄚ
+promote-over-peers 贏 ㄧㄥˊ
+promote-over-peers 八 ㄅㄚ
+promote-over-peers 金 ㄐㄧㄣ
+promote-over-peers 洗 ㄒㄧˇ
+promote-over-peers 爆 ㄅㄠˋ
+promote-over-peers 騎 ㄑㄧˊ
+promote-over-peers 亮 ㄌㄧㄤˋ
+promote-over-peers 飯 ㄈㄢˋ
+promote-over-peers 腳 ㄐㄧㄠˇ
+promote-over-peers 衝 ㄔㄨㄥ
+promote-over-peers 撞 ㄓㄨㄤˋ
+promote-over-peers 餐 ㄘㄢ
+promote-over-peers 陪 ㄆㄟˊ
+promote-over-peers 鞋 ㄒㄧㄝˊ
+promote-over-peers 敢 ㄍㄢˇ
+promote-over-peers 值 ㄓˊ
+promote-over-peers 撐 ㄔㄥ
+promote-over-peers 撿 ㄐㄧㄢˇ
+promote-over-peers 簽 ㄑㄧㄢ
+promote-over-peers 顧 ㄍㄨˋ
+promote-over-peers 兇 ㄒㄩㄥ
+promote-over-peers 刮 ㄍㄨㄚ
+promote-over-peers 招 ㄓㄠ
+
+# 混合口語詞頻後，仍應保持在第一位的詞。
+promote-over-peers 疑慮 ㄧˊ-ㄌㄩˋ
+promote-over-peers 職涯 ㄓˊ-ㄧㄚˊ
+promote-over-peers 右肩 ㄧㄡˋ-ㄐㄧㄢ
+promote-over-peers 自衛 ㄗˋ-ㄨㄟˋ
+promote-over-peers 一道 ㄧ-ㄉㄠˋ
+promote-over-peers 罪證 ㄗㄨㄟˋ-ㄓㄥˋ
+promote-over-peers 設在 ㄕㄜˋ-ㄗㄞˋ
+promote-over-peers 設了 ㄕㄜˋ-ㄌㄜ˙
+promote-over-peers 享用 ㄒㄧㄤˇ-ㄩㄥˋ
+promote-over-peers 議程 ㄧˋ-ㄔㄥˊ
+promote-over-peers 助人 ㄓㄨˋ-ㄖㄣˊ
+promote-over-peers 筆試 ㄅㄧˇ-ㄕˋ
+promote-over-peers 全副 ㄑㄩㄢˊ-ㄈㄨˋ
+promote-over-peers 日誌 ㄖˋ-ㄓˋ
+promote-over-peers 五臟 ㄨˇ-ㄗㄤˋ
+promote-over-peers 每季 ㄇㄟˇ-ㄐㄧˋ
+promote-over-peers 備查 ㄅㄟˋ-ㄔㄚˊ
+promote-over-peers 砍價 ㄎㄢˇ-ㄐㄧㄚˋ
+promote-over-peers 慣常 ㄍㄨㄢˋ-ㄔㄤˊ
+promote-over-peers 密件 ㄇㄧˋ-ㄐㄧㄢˋ
+promote-over-peers 作對 ㄗㄨㄛˋ-ㄉㄨㄟˋ
+promote-over-peers 沉浸 ㄔㄣˊ-ㄐㄧㄣˋ
+promote-over-peers 借鑑 ㄐㄧㄝˋ-ㄐㄧㄢˋ
+promote-over-peers 打顫 ㄉㄚˇ-ㄓㄢˋ
+promote-over-peers 搗蛋 ㄉㄠˇ-ㄉㄢˋ
+promote-over-peers 奇數 ㄐㄧ-ㄕㄨˋ
+promote-over-peers 淡淡 ㄉㄢˋ-ㄉㄢˋ
+promote-over-peers 白麵 ㄅㄞˊ-ㄇㄧㄢˋ
+promote-over-peers 無線 ㄨˊ-ㄒㄧㄢˋ
+promote-over-peers 分子 ㄈㄣˋ-ㄗˇ
+promote-over-peers 分子 ㄈㄣˋ-ㄗ˙
+promote-over-peers 掛 ㄍㄨㄚˋ
+promote-over-peers 含 ㄏㄢˊ

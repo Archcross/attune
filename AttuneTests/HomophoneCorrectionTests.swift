@@ -66,6 +66,38 @@ private final class MockHomophoneModel: HomophoneCorrectionModel, @unchecked Sen
     }
 }
 
+private final class MockSelectionModel: HomophoneCorrectionModel, @unchecked Sendable {
+    let availability = HomophoneModelAvailability.available
+    private let lock = NSLock()
+    private let choices: [String?]
+    private let rewrite: @Sendable (String) -> String
+    private var lists: [[String]] = []
+    private var rewritten: [String] = []
+
+    init(choices: [String?], rewrite: @escaping @Sendable (String) -> String = { $0 }) {
+        self.choices = choices
+        self.rewrite = rewrite
+    }
+
+    var recordedLists: [[String]] { lock.withLock { lists } }
+    var rewrittenTexts: [String] { lock.withLock { rewritten } }
+
+    func prewarm() {}
+
+    func correct(_ request: HomophoneCorrectionRequest) async throws -> String {
+        lock.withLock { rewritten.append(request.text) }
+        return rewrite(request.text)
+    }
+
+    func chooseSentence(from sentences: [String]) async throws -> Int? {
+        let choice: String? = lock.withLock {
+            lists.append(sentences)
+            return choices.indices.contains(lists.count - 1) ? choices[lists.count - 1] : nil
+        }
+        return choice.flatMap(sentences.firstIndex)
+    }
+}
+
 @MainActor
 private final class MockHomophoneEngine: HomophoneCorrectionEngine {
     var isBopomofoMode: Bool = true
@@ -1549,8 +1581,482 @@ final class HomophoneCorrectionTests {
         #expect(plan?.correctedText == "開門手誤")
     }
 
-    @Test("中英混打請求會同時附上中文注音與英文拼寫提示")
-    func testBuildPromptIncludesBothBopomofoAndEnglishHintsForMixedInput() {
+    // MARK: - 前後詞選字測試
+
+    @Test("同音字依前後詞選出，手動選字後不再變動")
+    @MainActor
+    func testContextDecidesHomophones() throws {
+        let savedLayout = Preferences.keyboardLayout
+        let savedConversion = Preferences.chineseConversionEnabled
+        defer {
+            Preferences.keyboardLayout = savedLayout
+            Preferences.chineseConversionEnabled = savedConversion
+        }
+        Preferences.keyboardLayout = .standard
+        Preferences.chineseConversionEnabled = false
+        LanguageModelManager.loadDataModels()
+        func text(_ handler: KeyHandler) -> String {
+            handler.gridPositionSnapshots().map(\.currentValue).joined()
+        }
+        for (keys, expected) in [
+            ("vu tp6fu4042k7", "吸塵器按的"),
+            ("5k4ek7042k7rup42j4", "這個案的進度"),
+            ("2k75. k62j4", "的週額度"),
+            ("5k4ek75. 2k7au04ru ", "這個洲的面積"),
+            ("su35p 2k7g4y94gji qu4cj84", "你真的是在說屁話"),
+            ("vu;45k4ek7u,3yj31j4tj x96", "像這個也組不出來"),
+            ("w8 2k7vup cp3xo4", "他的心很累"),
+            ("vup 2k71031p3", "新的版本"),
+            ("cj;62u3x06y4", "黃底藍字"),
+            ("e.4m/4x87", "夠用啦"),
+        ] {
+            let handler = KeyHandler()
+            handler.inputMode = .bopomofo
+            _ = typeKeys(keys, into: handler)
+            #expect(text(handler) == expected)
+            #expect(handler.gridPositionSnapshots().allSatisfy { !$0.isOverridden })
+        }
+
+        let handler = KeyHandler()
+        handler.inputMode = .bopomofo
+        // 手動選字會被記住一段時間，因此用其他測試沒有的前文。
+        let state = typeKeys("s84ek704", into: handler)
+        let word = try #require(handler.gridPositionSnapshots().last)
+        handler.fixNode(
+            reading: word.reading, value: "按", originalCursorIndex: 3,
+            useMoveCursorAfterSelectionSetting: false)
+        _ = typeKeys("2k7rup42j4", into: handler, initialState: state)
+        #expect(text(handler) == "那個按的進度")
+    }
+
+    // MARK: - 個人化學習測試
+
+    /// 以空白的學習紀錄執行，結束後清除並停用，不影響其他測試。
+    @MainActor
+    private func withPersonalLearning(_ body: () throws -> Void) throws {
+        let savedLayout = Preferences.keyboardLayout
+        let savedConversion = Preferences.chineseConversionEnabled
+        let savedLearning = Preferences.personalLearningEnabled
+        defer {
+            _ = LanguageModelManager.clearPersonalLearning()
+            Preferences.personalLearningEnabled = false
+            LanguageModelManager.syncPersonalLearningWithPreferences()
+            Preferences.personalLearningEnabled = savedLearning
+            Preferences.keyboardLayout = savedLayout
+            Preferences.chineseConversionEnabled = savedConversion
+        }
+        Preferences.keyboardLayout = .standard
+        Preferences.chineseConversionEnabled = false
+        Preferences.personalLearningEnabled = true
+        LanguageModelManager.loadDataModels()
+        _ = LanguageModelManager.clearPersonalLearning()
+        LanguageModelManager.syncPersonalLearningWithPreferences()
+        try body()
+    }
+
+    /// 輸入「他的心」並改選「芯」。
+    @MainActor
+    private func chooseRareWord() throws -> KeyHandler {
+        let handler = KeyHandler()
+        handler.inputMode = .bopomofo
+        _ = typeKeys("w8 2k7vup ", into: handler)
+        let word = try #require(handler.gridPositionSnapshots().last)
+        handler.fixNode(
+            reading: word.reading, value: "芯", originalCursorIndex: 3,
+            useMoveCursorAfterSelectionSetting: false)
+        #expect(handler.gridPositionSnapshots().map(\.currentValue).joined() == "他的芯")
+        return handler
+    }
+
+    /// 前文與教學時不同，避開既有的短期選字記憶，只看長期學習。
+    @MainActor
+    private func typeAgain() -> [KeyHandlerGridPositionSnapshot] {
+        let handler = KeyHandler()
+        handler.inputMode = .bopomofo
+        _ = typeKeys("ru,4g4w8 2k7vup ", into: handler)
+        return handler.gridPositionSnapshots()
+    }
+
+    @Test("選過的字送出後會記住，下次直接打對；關閉或清除後恢復原狀")
+    @MainActor
+    func testPersonalLearningAfterCommit() throws {
+        for clearsFirst in [true, false] {
+            try withPersonalLearning {
+                let before = typeAgain()
+                #expect(before.last?.currentValue == "心")
+                let readings = before.last?.reading ?? ""
+                let probe = KeyHandler()
+                let candidates = probe.validCandidateValues(forReading: readings)
+
+                let handler = try chooseRareWord()
+                #expect(LanguageModelManager.learnedWordCount == 0)
+                if clearsFirst { handler.clear() }
+                handler.learn(fromCommittedText: "他的芯")
+                #expect(LanguageModelManager.learnedWordCount > 0)
+                let learned = typeAgain()
+                #expect(learned.last?.currentValue == "芯")
+                #expect(learned.last?.isLearned == true)
+                #expect(learned.first?.isLearned == false)
+                #expect(learned.last?.isOverridden == false)
+                #expect(probe.validCandidateValues(forReading: readings) == candidates)
+
+                Preferences.personalLearningEnabled = false
+                LanguageModelManager.syncPersonalLearningWithPreferences()
+                #expect(typeAgain().last?.currentValue == "心")
+                Preferences.personalLearningEnabled = true
+                LanguageModelManager.syncPersonalLearningWithPreferences()
+                #expect(typeAgain().last?.currentValue == "芯")
+
+                #expect(LanguageModelManager.clearPersonalLearning())
+                #expect(LanguageModelManager.learnedWordCount == 0)
+                #expect(typeAgain().last?.currentValue == "心")
+            }
+        }
+    }
+
+    @Test("沒選過字、取消組字、內容不符或已關閉時不學習")
+    @MainActor
+    func testPersonalLearningSkipsUnconfirmedText() throws {
+        try withPersonalLearning {
+            let plain = KeyHandler()
+            plain.inputMode = .bopomofo
+            _ = typeKeys("vup 2k71031p3", into: plain)
+            plain.clear()
+            plain.learn(fromCommittedText: "新的版本")
+            #expect(LanguageModelManager.learnedWordCount == 0)
+
+            // 清空後沒有送出，之後送出別的文字。
+            let cancelled = try chooseRareWord()
+            cancelled.clear()
+            cancelled.clear()
+            cancelled.learn(fromCommittedText: "他的芯")
+            #expect(LanguageModelManager.learnedWordCount == 0)
+
+            let different = try chooseRareWord()
+            different.clear()
+            different.learn(fromCommittedText: "其他文字")
+            different.learn(fromCommittedText: "他的芯")
+            #expect(LanguageModelManager.learnedWordCount == 0)
+
+            Preferences.personalLearningEnabled = false
+            let disabled = try chooseRareWord()
+            disabled.clear()
+            disabled.learn(fromCommittedText: "他的芯")
+            #expect(LanguageModelManager.learnedWordCount == 0)
+        }
+    }
+
+    @Test("學習紀錄存檔後可重新載入，檔案只有本人可讀，清除時刪檔")
+    @MainActor
+    func testPersonalLearningFile() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let path = folder.appendingPathComponent("learned-words.txt").path
+        defer {
+            LanguageModelManager.stopPersonalLearningStorage()
+            try? FileManager.default.removeItem(at: folder)
+        }
+        try withPersonalLearning {
+            LanguageModelManager.startPersonalLearning(path: path)
+            let handler = try chooseRareWord()
+            handler.clear()
+            handler.learn(fromCommittedText: "他的芯")
+            LanguageModelManager.savePersonalLearning()
+            let attributes = try FileManager.default.attributesOfItem(atPath: path)
+            #expect((attributes[.posixPermissions] as? NSNumber)?.intValue == 0o600)
+            let saved = try String(contentsOfFile: path, encoding: .utf8)
+            #expect(!saved.contains("他的芯"))
+
+            #expect(LanguageModelManager.clearPersonalLearning())
+            #expect(!FileManager.default.fileExists(atPath: path))
+            try saved.write(toFile: path, atomically: true, encoding: .utf8)
+            LanguageModelManager.startPersonalLearning(path: path)
+            #expect(typeAgain().last?.currentValue == "芯")
+        }
+    }
+
+    @Test("AI 自動套用的字不學，使用者按 Option 採納的才學")
+    @MainActor
+    func testPersonalLearningFromAI() throws {
+        for accepted in [false, true] {
+            try withPersonalLearning {
+                let handler = KeyHandler()
+                handler.inputMode = .bopomofo
+                _ = typeKeys("ru,4g4w8 2k7vup ", into: handler)
+                let word = try #require(handler.gridPositionSnapshots().last)
+                #expect(word.currentValue == "心")
+                let engine = KeyHandlerHomophoneEngine(keyHandler: handler)
+                #expect(engine.applyAIReplacements([
+                    HomophoneReplacement(
+                        startIndex: word.gridIndex, originalReadings: [word.reading],
+                        originalValues: [word.currentValue],
+                        nodes: [.init(readings: [word.reading], value: "芯")])
+                ], previewOnly: false))
+                if accepted { engine.confirmAppliedReplacements() }
+                let committed = handler.gridPositionSnapshots().map(\.currentValue).joined()
+                #expect(committed.hasSuffix("芯"))
+                handler.clear()
+                handler.learn(fromCommittedText: committed)
+                #expect((LanguageModelManager.learnedWordCount > 0) == accepted)
+            }
+        }
+    }
+
+    @Test("AI 想改使用者教過的字時只提出建議", arguments: [false, true])
+    @MainActor
+    func testLearnedWordsNeedConsent(isLearned: Bool) async {
+        let engine = MockHomophoneEngine()
+        engine.dictionary = [
+            "ㄗㄞˋ": ["在", "再"], "ㄐㄧㄢˋ": ["見", "件"], "ㄗㄞˋ-ㄐㄧㄢˋ": ["再見"],
+        ]
+        var suggestion: String?
+        let coordinator = HomophoneCorrectionCoordinator(
+            model: MockHomophoneModel { _ in "再見，" }, engine: engine, isEnabledProvider: { true })
+        engine.append(reading: "ㄗㄞˋ", value: "在")
+        engine.append(reading: "ㄐㄧㄢˋ", value: "件")
+        engine.snapshots[1].isLearned = isLearned
+        coordinator.handleCompositionUpdated(isInputtingState: true) { _ in }
+        engine.append(reading: "_punctuation_Standard_<", value: "，")
+        coordinator.handleCompositionUpdated(
+            isInputtingState: true, onSuggestion: { suggestion = $0; return true }
+        ) { _ in }
+        try? await Task.sleep(nanoseconds: 80_000_000)
+        #expect(suggestion == (isLearned ? "再見，" : nil))
+        #expect(engine.snapshots.map(\.currentValue).joined() == (isLearned ? "在件，" : "再見，"))
+    }
+
+    // MARK: - 候選句挑選測試
+
+    /// 以真實引擎輸入按鍵並觸發標點校正，回傳自動套用與建議的文字。
+    @MainActor
+    private func runSelection(
+        keys: String, punctuation: String = ">", model: MockSelectionModel
+    ) async throws -> (composed: String, suggestion: String?, final: String) {
+        let savedLayout = Preferences.keyboardLayout
+        let savedAssociated = Preferences.associatedPhrasesEnabled
+        let savedLetter = Preferences.letterBehavior
+        defer {
+            Preferences.keyboardLayout = savedLayout
+            Preferences.associatedPhrasesEnabled = savedAssociated
+            Preferences.letterBehavior = savedLetter
+        }
+        Preferences.keyboardLayout = .standard
+        Preferences.associatedPhrasesEnabled = false
+        Preferences.letterBehavior = 1
+        LanguageModelManager.loadDataModels()
+        let handler = KeyHandler()
+        handler.inputMode = .bopomofo
+        let coordinator = HomophoneCorrectionCoordinator(
+            model: model, engine: KeyHandlerHomophoneEngine(keyHandler: handler),
+            timeoutNanoseconds: 5_000_000_000, isEnabledProvider: { true },
+            protectedTermsProvider: { [] })
+        func text() -> String { handler.gridPositionSnapshots().map(\.currentValue).joined() }
+        var state = typeKeys(keys, into: handler)
+        coordinator.handleCompositionUpdated(isInputtingState: true) { _ in }
+        state = typeKeys(punctuation, into: handler, initialState: state)
+        let composed = text()
+        var suggestion: String?
+        coordinator.handleCompositionUpdated(
+            isInputtingState: state is InputState.Inputting,
+            onSuggestion: { suggestion = $0; return true }
+        ) { _ in }
+        try await Task.sleep(for: .milliseconds(150))
+        return (composed, suggestion, text())
+    }
+
+    @Test("按錯一個音使整個詞走樣時，仍能列出並改回原意")
+    @MainActor
+    func testSelectionRecoversWordFromMistypedReading() async throws {
+        let target = "這杯咖啡實在太苦了。"
+        let model = MockSelectionModel(choices: [target, target])
+        let result = try await runSelection(keys: "5k41o d9 zo g6y94w94dj3xk7", model: model)
+        #expect(result.composed != target)
+        #expect(result.suggestion == target || result.final == target)
+        #expect(model.recordedLists.count == 2)
+        #expect(model.recordedLists.first?.contains(result.composed) == true)
+        #expect(model.recordedLists.last == model.recordedLists.first.map { $0.reversed() })
+        #expect(model.rewrittenTexts.isEmpty)
+    }
+
+    @Test("兩次選出不同句子時再挑一次，結果只作為建議")
+    @MainActor
+    func testSelectionRunoffOnlySuggests() async throws {
+        let keys = "5k41o d9 zo g6y94w94dj3xk7"
+        let probe = MockSelectionModel(choices: [])
+        let original = try await runSelection(keys: keys, model: probe).composed
+        let list = try #require(probe.recordedLists.first)
+        // 取排名第一以外的兩句，讓兩次挑選無法直接決定。
+        let choices = list.dropFirst().filter { $0 != original }
+        try #require(choices.count >= 2)
+        let (target, other) = (choices[0], choices[1])
+
+        let model = MockSelectionModel(choices: [target, other, target])
+        let result = try await runSelection(keys: keys, model: model)
+        #expect(model.recordedLists.count == 3)
+        #expect(model.recordedLists.last == [target, original, other])
+        #expect(result.suggestion == target)
+        #expect(result.final == original)
+    }
+
+    @Test("模型兩次都選原句或無法作答時保留原文，改由改寫處理")
+    @MainActor
+    func testSelectionKeepsOriginalAndFallsBackToRewrite() async throws {
+        let original = try await runSelection(
+            keys: "5k41o d9 zo g6y94w94dj3xk7", model: MockSelectionModel(choices: [])
+        ).composed
+        for choices in [[original, original], [nil, nil]] as [[String?]] {
+            let model = MockSelectionModel(choices: choices)
+            let result = try await runSelection(keys: "5k41o d9 zo g6y94w94dj3xk7", model: model)
+            #expect(result.suggestion == nil)
+            #expect(result.final == original)
+            #expect(model.rewrittenTexts == [original])
+        }
+    }
+
+    @Test("候選句投票至少兩票相同才改動")
+    func testSelectionVoting() {
+        let sentences = ["甲", "乙", "丙"]
+        func decide(_ first: String?, _ second: String?) -> HomophoneCandidateSelection.Decision {
+            HomophoneCandidateSelection.decide(
+                original: "丙", sentences: sentences, first: first, second: second)
+        }
+        #expect(decide("乙", "乙") == .init(text: "乙", isUnanimous: true))
+        #expect(decide("甲", "乙") == .init(text: "甲", isUnanimous: false))
+        #expect(decide("乙", "甲") == .init(text: "甲", isUnanimous: false))
+        #expect(decide("乙", "丙").text == "丙")
+        #expect(decide("乙", nil).text == "丙")
+
+        func runoff(_ original: String, _ first: String?, _ second: String?) -> [String] {
+            HomophoneCandidateSelection.runoff(
+                original: original,
+                decision: HomophoneCandidateSelection.decide(
+                    original: original, sentences: ["丙", "甲", "乙"], first: first, second: second),
+                first: first, second: second)
+        }
+        #expect(runoff("丙", "甲", "乙") == ["甲", "丙", "乙"])
+        #expect(runoff("丙", "甲", "甲").isEmpty)
+        #expect(runoff("丙", "甲", "丙").isEmpty)
+        #expect(runoff("丙", "甲", nil).isEmpty)
+        #expect(runoff("乙", "甲", "丙").isEmpty)
+    }
+
+    @Test("通用寫法沿用原字，且原句一定在選項內")
+    func testSelectionRestoresInterchangeableForms() {
+        func sentences(_ original: String, _ ranked: [String]) -> [String] {
+            HomophoneCandidateSelection.sentences(original: original, ranked: ranked) { _ in true }
+        }
+        #expect(sentences("他的計畫", ["她的計劃", "他的計畫"]).isEmpty)
+        #expect(sentences("他的記畫", ["她的計劃", "他的計畫"]) == ["他的計畫", "他的記畫"])
+        #expect(sentences("洲額度", ["週額度", "周額度", "洲額度"]) == ["週額度", "洲額度"])
+        let many = (0..<20).map { "字\($0 % 10)\($0 / 10)" }
+        let limited = sentences("原句子", many)
+        #expect(limited.count == HomophoneCandidateSelection.maximumSentences)
+        #expect(limited.last == "原句子")
+        #expect(
+            HomophoneCandidateSelection.restoringOriginalForms(in: "到櫃檯報到", original: "到櫃台報道")
+                == "到櫃台報到")
+        // 「重做」「重作」並存，不把「做」改成「作」；反向的更正仍然有效。
+        #expect(sentences("重做報表", ["重作報表", "重做報表"]).isEmpty)
+        #expect(sentences("在作一次", ["再做一次", "在作一次"]) == ["再做一次", "在作一次"])
+    }
+
+    @Test("助詞、改動過多與意見不一時須先確認")
+    func testSelectionNeedsConsent() {
+        func needs(_ original: String, _ text: String, unanimous: Bool = true) -> Bool {
+            HomophoneCandidateSelection.needsConsent(
+                original: original, decision: .init(text: text, isUnanimous: unanimous))
+        }
+        #expect(!needs("在做一次", "再做一次"))
+        #expect(needs("在做一次", "再做一次", unanimous: false))
+        #expect(needs("寫的很好", "寫得很好"))
+        #expect(needs("甲乙丙丁", "子丑寅卯"))
+        #expect(HomophoneCorrectionValidator.changesMeaning(from: "部會", to: "不會"))
+        #expect(!HomophoneCorrectionValidator.changesMeaning(from: "不在", to: "不再"))
+    }
+
+    @Test("挑選中文後只採用改寫結果的英文詞")
+    func testSelectionMergesEnglishOnly() {
+        let merge = HomophoneCandidateSelection.replacingEnglishWords
+        #expect(merge("請再檢查shfit鍵", "請在檢視Shift鍵") == "請再檢查Shift鍵")
+        #expect(merge("請再檢查shfit鍵", "請再檢查鍵盤") == "請再檢查shfit鍵")
+    }
+
+    @Test("相近讀音涵蓋聲調、相鄰鍵與多漏一個符號")
+    func testSimilarReadings() {
+        let keys = ["ㄎㄞ": "d9", "ㄎㄚ": "d8"]
+        let similar = HomophoneCandidateSelection.similarReadings(to: "ㄎㄞ", standardKeys: { keys[$0] })
+        #expect(similar.contains("ㄎㄚ"))
+        #expect(similar.contains("ㄎㄞˇ"))
+        #expect(similar.contains("ㄞ"))
+        #expect(!similar.contains("ㄎㄞ"))
+        #expect(!similar.contains("ㄇㄢˊ"))
+        #expect(HomophoneCandidateSelection.similarReadings(to: "_letter_A", standardKeys: { _ in nil }).isEmpty)
+    }
+
+    @Test("模型回覆的編號超出範圍或不是數字時視為無法判斷")
+    func testParseSelection() {
+        #if canImport(FoundationModels)
+            if #available(macOS 26.0, *) {
+                let parse = AppleFoundationHomophoneModel.parseSelection
+                #expect(parse("2", 3) == 1)
+                #expect(parse(" 3. 句子", 3) == 2)
+                #expect(parse("0", 3) == nil)
+                #expect(parse("4", 3) == nil)
+                #expect(parse("第二句", 3) == nil)
+            }
+        #endif
+    }
+
+    @Test("句號、頓號與引號不會讓整句中文失去校正")
+    @MainActor
+    func testSharedCJKPunctuationDoesNotBlockHanCorrection() {
+        let dictionary: [String: Set<String>] = ["ㄅㄟ": ["杯"], "ㄓㄜˋ-ㄅㄟ": ["這杯"]]
+        for mark in ["。", "，", "？", "！"] {
+            let input = makePositions([
+                ("ㄓㄜˋ", "這", false), ("ㄅㄟ", "悲", false), ("_punctuation_Standard", mark, false),
+            ])
+            #expect(makePlan(input, corrected: "這杯" + mark, dictionary: dictionary)?.correctedText == "這杯" + mark)
+        }
+        for mark in ["、", "「", "」", "《", "》"] {
+            let input = makePositions([
+                ("ㄓㄜˋ", "這", false), ("ㄅㄟ", "悲", false), ("_punctuation_list", mark, false),
+                ("ㄔㄚˊ", "茶", false),
+            ])
+            #expect(
+                makePlan(input, corrected: "這杯\(mark)茶", dictionary: dictionary)?.correctedText
+                    == "這杯\(mark)茶")
+        }
+    }
+
+    @Test("模型把逗號與句號互換時沿用使用者的標點")
+    @MainActor
+    func testCommaAndPeriodAreNotSwapped() {
+        for (mark, swapped) in [("，", "。"), ("。", "，")] {
+            let input = makePositions([
+                ("ㄓㄜˋ", "這", false), ("ㄅㄟ", "悲", false), ("_punctuation_Standard", mark, false),
+            ])
+            let dictionary: [String: Set<String>] = [
+                "ㄅㄟ": ["杯"], "ㄓㄜˋ-ㄅㄟ": ["這杯"], "_punctuation_Standard": [mark, swapped],
+            ]
+            #expect(makePlan(input, corrected: "這悲" + swapped, dictionary: dictionary) == nil)
+            #expect(makePlan(input, corrected: "這杯" + swapped, dictionary: dictionary)?.correctedText == "這杯" + mark)
+        }
+    }
+
+    @Test("模型指示不含可被照抄的範例")
+    func testSystemInstructionsContainNoExamples() {
+        #if canImport(FoundationModels)
+            if #available(macOS 26.0, *) {
+                let instructions = AppleFoundationHomophoneModel.systemInstructions
+                    + AppleFoundationHomophoneModel.selectionInstructions
+                for marker in ["→", "->", "例如", "範例", "比如", "「"] {
+                    #expect(!instructions.contains(marker))
+                }
+            }
+        #endif
+    }
+
+    @Test("中英混打請求附上英文拼寫提示，不附注音")
+    func testBuildPromptIncludesEnglishHintsWithoutBopomofo() {
         #if canImport(FoundationModels)
             if #available(macOS 26.0, *) {
                 let request = HomophoneCorrectionRequest(
@@ -1559,7 +2065,8 @@ final class HomophoneCorrectionTests {
                     editableEnglishWords: ["Shfit"])
                 let prompt = AppleFoundationHomophoneModel.buildPrompt(
                     for: request, spellingHints: ["Shfit → Shift"])
-                #expect(prompt.contains("注音：ㄐㄧㄢˇ ㄔㄚˊ ｜ ｜ ｜ ｜ ｜ ㄐㄧㄢˋ"))
+                #expect(!prompt.contains("注音"))
+                #expect(!prompt.contains("ㄐㄧㄢˇ"))
                 #expect(prompt.contains("英文拼寫提示：Shfit → Shift"))
             }
         #endif

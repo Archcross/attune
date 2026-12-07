@@ -191,6 +191,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NonModalAlertWindowControlle
     func applicationDidFinishLaunching(_ notification: Notification) {
         LanguageModelManager.setupDataModelValueConverter()
         updateUserPhrases()
+        startPersonalLearning()
 
         if UserDefaults.standard.object(forKey: kCheckUpdateAutomatically) == nil {
             UserDefaults.standard.set(true, forKey: kCheckUpdateAutomatically)
@@ -218,6 +219,25 @@ class AppDelegate: NSObject, NSApplicationDelegate, NonModalAlertWindowControlle
         }
 
         checkForUpdate()
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        LanguageModelManager.savePersonalLearning()
+    }
+
+    /// 學習紀錄不放在使用者詞彙資料夾：該資料夾可能設在雲端同步位置。
+    private func startPersonalLearning() {
+        // 執行測試時不讀寫使用者的學習紀錄。
+        guard !isRunningUnderUnitTests(),
+            let bundleID = Bundle.main.bundleIdentifier,
+            let support = FileManager.default.urls(
+                for: .applicationSupportDirectory, in: .userDomainMask
+            ).first
+        else {
+            return
+        }
+        let file = support.appendingPathComponent(bundleID).appendingPathComponent("learned-words.txt")
+        LanguageModelManager.startPersonalLearning(path: file.path)
     }
 
     @MainActor

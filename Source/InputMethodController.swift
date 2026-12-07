@@ -275,6 +275,7 @@ class AttuneInputMethodController: IMKInputController {
         homophoneCorrectionCoordinator.reset()
         keyHandler.clear()
         self.handle(state: .Deactivated(), client: client)
+        LanguageModelManager.savePersonalLearning()
     }
 
     override func setValue(_ value: Any!, forTag tag: Int, client: Any!) {
@@ -922,6 +923,9 @@ extension AttuneInputMethodController {
     }
 
     private func commit(text: String, client: Any!) {
+        if !IsSecureEventInputEnabled() {
+            keyHandler.learn(fromCommittedText: text)
+        }
 
         func convertToSimplifiedChineseIfRequired(_ text: String) -> String {
             if !Preferences.chineseConversionEnabled {

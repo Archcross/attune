@@ -61,6 +61,7 @@ private let kShiftEnterCommitAndNewlineEnabledKey = "ShiftEnterCommitAndNewlineE
 private let kShiftKeyToggleChineseEnglishEnabledKey = "ShiftKeyToggleChineseEnglishEnabled"
 private let kAIHomophoneCorrectionEnabledKey = "AIHomophoneCorrectionEnabled"
 private let kAIProtectedTermsKey = "AIProtectedTerms"
+private let kPersonalLearningEnabledKey = "PersonalLearningEnabled"
 private let kRepeatedPunctuationToSelectCandidateEnabledKey =
     "RepeatedPunctuationToSelectCandidateEnabled"
 private let kUseCustomUserPhraseLocation = "UseCustomUserPhraseLocation"
@@ -251,6 +252,7 @@ class Preferences: NSObject {
             kShiftKeyToggleChineseEnglishEnabledKey,
             kAIHomophoneCorrectionEnabledKey,
             kAIProtectedTermsKey,
+            kPersonalLearningEnabledKey,
             kRepeatedPunctuationToSelectCandidateEnabledKey,
             kUseCustomUserPhraseLocation,
             kCustomUserPhraseLocation,
@@ -288,6 +290,7 @@ class Preferences: NSObject {
             Preferences.shiftKeyToggleChineseEnglishEnabled
         Preferences.aiHomophoneCorrectionEnabled = Preferences.aiHomophoneCorrectionEnabled
         Preferences.aiProtectedTerms = Preferences.aiProtectedTerms
+        Preferences.personalLearningEnabled = Preferences.personalLearningEnabled
         Preferences.repeatedPunctuationToSelectCandidateEnabled =
             Preferences.repeatedPunctuationToSelectCandidateEnabled
         Preferences.addPhraseHookEnabled = Preferences.addPhraseHookEnabled
@@ -496,6 +499,9 @@ extension Preferences {
 
     @UserDefault(key: kAIHomophoneCorrectionEnabledKey, defaultValue: false)
     @objc static var aiHomophoneCorrectionEnabled: Bool
+
+    @UserDefault(key: kPersonalLearningEnabledKey, defaultValue: true)
+    @objc static var personalLearningEnabled: Bool
 
     @UserDefault(key: kAIProtectedTermsKey, defaultValue: [])
     static var aiProtectedTerms: [String]
@@ -754,6 +760,9 @@ extension Preferences {
         )
         lines.append(
             "  - AI Protected Terms Count: \(Preferences.aiProtectedTerms.count)"
+        )
+        lines.append(
+            "  - Personal Learning: \(Preferences.personalLearningEnabled ? "Enabled" : "Disabled")"
         )
         return lines.joined(separator: "\n")
     }

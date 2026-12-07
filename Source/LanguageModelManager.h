@@ -40,6 +40,18 @@ NS_ASSUME_NONNULL_BEGIN
 
 + (nullable NSString *)readingFor:(NSString *)phrase;
 
+/// 載入個人學習紀錄，並從此自動存回同一個檔案。未呼叫時學習結果只留在記憶體。
++ (void)startPersonalLearningWithPath:(NSString *)path NS_SWIFT_NAME(startPersonalLearning(path:));
+/// 停止存檔，供測試還原。
++ (void)stopPersonalLearningStorage;
+/// 依偏好設定決定選字時是否使用學習結果。
++ (void)syncPersonalLearningWithPreferences;
+/// 立即寫入尚未存檔的學習結果。
++ (void)savePersonalLearning;
+/// 刪除所有學習結果與檔案。
++ (BOOL)clearPersonalLearning;
+@property (class, readonly, nonatomic) NSInteger learnedWordCount;
+
 @property (class, readonly, nonatomic) NSString *dataFolderPath;
 @property (class, readonly, nonatomic) NSString *userPhrasesDataPathAttune;
 @property (class, readonly, nonatomic) NSString *userPhrasesDataPathPlainBopomofo;

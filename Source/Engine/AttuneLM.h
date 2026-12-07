@@ -33,7 +33,9 @@
 #include <vector>
 
 #include "AssociatedPhrasesV2.h"
+#include "ContextModel.h"
 #include "ParselessLM.h"
+#include "PersonalModel.h"
 #include "PhraseReplacementMap.h"
 #include "UserPhrasesLM.h"
 #include "gramambular2/language_model.h"
@@ -76,6 +78,12 @@ class AttuneLM : public Formosa::Gramambular2::LanguageModel {
 
   bool isAssociatedPhrasesV2Loaded() const;
 
+  // Loads (or reloads, if already loaded) the data about which words tend to
+  // follow each other. Optional. Without it, words are scored on their own.
+  void loadContextModel(const char* contextModelPath);
+
+  bool isContextModelLoaded() const;
+
   // Loads (or reloads if already loaded) both the user phrases and the excluded
   // phrases files. If one argument is passed a nullptr, that file will not
   // be loaded or reloaded.
@@ -91,6 +99,27 @@ class AttuneLM : public Formosa::Gramambular2::LanguageModel {
       const std::string& key) override;
 
   bool hasUnigrams(const std::string& key) override;
+
+  // Context is looked up with the values before any conversion.
+  [[nodiscard]] bool hasContext() const override;
+  [[nodiscard]] double wordProbability(const Unigram& current) const override;
+  [[nodiscard]] double contextProbability(
+      const Unigram* previous, const Unigram& current) const override;
+
+  // Sets the model of the words the user tends to use. The caller retains
+  // ownership. Pass nullptr to stop using it.
+  void setPersonalModel(const PersonalModel* personalModel) {
+    personalModel_ = personalModel;
+  }
+
+  // Whether the user has chosen the current word before in the same context.
+  [[nodiscard]] bool isLearned(const Unigram* previous,
+                               const Unigram& current) const;
+
+  // The value of the unigram before any conversion.
+  static const std::string& OriginalValue(const Unigram& unigram) {
+    return unigram.rawValue().empty() ? unigram.value() : unigram.rawValue();
+  }
 
   std::string getReading(const std::string& value) const;
 
@@ -120,6 +149,7 @@ class AttuneLM : public Formosa::Gramambular2::LanguageModel {
   // Methods to allow loading in-memory data for testing purposes.
   void loadLanguageModel(std::unique_ptr<ParselessPhraseDB> db);
   void loadAssociatedPhrasesV2(std::unique_ptr<ParselessPhraseDB> db);
+  void loadContextModel(std::unique_ptr<ParselessPhraseDB> db);
   void loadUserPhrases(const char* data, size_t length);
   void loadExcludedPhrases(const char* data, size_t length);
   void loadPhraseReplacementMap(const char* data, size_t length);
@@ -162,6 +192,8 @@ class AttuneLM : public Formosa::Gramambular2::LanguageModel {
       std::unordered_set<std::string>& insertedValues) const;
 
   ParselessLM languageModel_;
+  ContextModel contextModel_;
+  const PersonalModel* personalModel_ = nullptr;
   UserPhrasesLM userPhrases_;
   UserPhrasesLM excludedPhrases_;
   PhraseReplacementMap phraseReplacement_;

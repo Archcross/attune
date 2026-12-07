@@ -91,6 +91,12 @@ protocol HomophoneCorrectionModel: Sendable {
     var availability: HomophoneModelAvailability { get }
     func prewarm()
     func correct(_ request: HomophoneCorrectionRequest) async throws -> String
+    /// 從讀音相近的句子中挑出最通順的一句，回傳索引。無法判斷時回傳 `nil`。
+    func chooseSentence(from sentences: [String]) async throws -> Int?
+}
+
+extension HomophoneCorrectionModel {
+    func chooseSentence(from sentences: [String]) async throws -> Int? { nil }
 }
 
 /// 系統版本或環境不支援時使用的佔位模型實作。
@@ -115,13 +121,15 @@ struct UnavailableHomophoneCorrectionModel: HomophoneCorrectionModel {
     final class AppleFoundationHomophoneModel: HomophoneCorrectionModel, @unchecked Sendable {
         static let shared = AppleFoundationHomophoneModel()
 
-        private static let systemInstructions = """
+        /// 裝置端小模型會把指示中的範例句抄進校正結果，因此這裡只寫規則，不放任何範例。
+        internal static let systemInstructions = """
             你是台灣繁體中文與英文的輸入法校對器。
-            依整句語意與參考注音、英文拼寫提示，原位修正錯別字、同音誤詞、打錯音的字、英文拼字與明顯用錯的句末標點；上下文明確缺漏時可補一到兩個中文字。
+            依整句語意與英文拼寫提示，原位修正錯別字、同音誤詞、打錯音的字、英文拼字與明顯用錯的句末標點；上下文明確缺漏時可補一到兩個中文字。
             保留原意、語氣、否定、空格、字寬、數字、專名、網址與程式碼，英文不翻譯，無誤時逐字照錄。
             只輸出校正後的完整文字，不加任何說明或引號。
-            我想在做一次，檢查Shfit鍵 → 我想再做一次，檢查Shift鍵
             """
+
+        internal static let selectionInstructions = "以下句子讀音相近，選出語意最通順的一句。只回答編號。"
 
         private static let promptPrefix = "校正片段："
 
@@ -235,13 +243,32 @@ struct UnavailableHomophoneCorrectionModel: HomophoneCorrectionModel {
                 ? await Self.spellingHints(for: request.editableEnglishWords)
                 : []
             let promptText = Self.buildPrompt(for: request, spellingHints: hints)
+            // Xcode 26 只有 `sampling:`，`samplingMode:` 自 Xcode 27 起才有。CI 使用 Xcode 26。
             let options = GenerationOptions(
-                samplingMode: .greedy,
+                sampling: .greedy,
                 temperature: 0.0,
                 maximumResponseTokens: max(request.text.count * 4, 32))
             let response = try await session.respond(to: Prompt(promptText), options: options)
             return Self.normalizeResponse(
                 response.content, precedingContext: request.precedingContext)
+        }
+
+        func chooseSentence(from sentences: [String]) async throws -> Int? {
+            guard availability == .available, sentences.count > 1 else { return nil }
+            let session = LanguageModelSession(
+                model: systemModel, instructions: Instructions(Self.selectionInstructions))
+            let list = sentences.enumerated().map { "\($0.offset + 1). \($0.element)" }
+                .joined(separator: "\n")
+            let options = GenerationOptions(
+                sampling: .greedy, temperature: 0.0, maximumResponseTokens: 4)
+            let response = try await session.respond(to: Prompt(list), options: options)
+            return Self.parseSelection(response.content, count: sentences.count)
+        }
+
+        internal static func parseSelection(_ raw: String, count: Int) -> Int? {
+            let digits = raw.trimmingCharacters(in: .whitespacesAndNewlines).prefix { $0.isASCII && $0.isNumber }
+            guard let number = Int(digits), (1...count).contains(number) else { return nil }
+            return number - 1
         }
 
         internal static func normalizeResponse(_ raw: String, precedingContext: String) -> String {
@@ -256,6 +283,7 @@ struct UnavailableHomophoneCorrectionModel: HomophoneCorrectionModel {
             return trimmed
         }
 
+        /// 注音只用於事後核對模型的修改。實測附上注音會讓裝置端模型改對的句子變少，並把部分句子翻成英文。
         internal static func buildPrompt(
             for request: HomophoneCorrectionRequest,
             spellingHints: [String]
@@ -269,11 +297,6 @@ struct UnavailableHomophoneCorrectionModel: HomophoneCorrectionModel {
             }
             if !matchedTerms.isEmpty {
                 promptText += "\n保留專名（不得改寫）：" + matchedTerms.joined(separator: "、")
-            }
-            if request.readings.contains(where: { !$0.isEmpty && !$0.hasPrefix("_") && $0 != " " })
-            {
-                let bopomofoHints = request.readings.map { $0.hasPrefix("_") ? "｜" : $0 }
-                promptText += "\n注音：" + bopomofoHints.joined(separator: " ")
             }
             if !spellingHints.isEmpty {
                 promptText += "\n英文拼寫提示：" + spellingHints.joined(separator: "；")

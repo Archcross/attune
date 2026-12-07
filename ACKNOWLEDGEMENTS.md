@@ -11,3 +11,10 @@
 專案的[國字讀音整理檔](https://github.com/ButTaiwan/bpmfvs/tree/master/phonetic)，
 該專案作者為 But Ko，採 Apache License v2.0 發布。
 
+口語詞頻資料（`Source/Data/colloquial.occ`）與部分新增詞彙，由
+[PTT 中文語料](https://github.com/zake7749/Gossiping-Chinese-Corpus)斷詞統計而得，
+該專案作者為 Kai-Chou Yang，採 Apache License v2.0 發布。本專案只收錄詞與次數，不含語料原文。
+
+前後詞搭配資料（`Source/Data/data-context.txt`）由上述 PTT 中文語料，以及
+[twngrams](https://huggingface.co/datasets/taiwan-corpora/twngrams)（CC0 1.0）統計而得，
+只收錄詞與機率，不含語料原文。產生方式見 `Source/Data/curation/builders/context_builder.py`。

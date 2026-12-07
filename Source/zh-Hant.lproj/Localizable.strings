@@ -293,3 +293,12 @@
 "AI Checking…" = "AI 校對中…";
 "AI No Changes Needed" = "AI 確認無誤";
 "AI Check Timed Out" = "AI 校對逾時";
+"Personal Learning:" = "個人學習：";
+"Learn from the words I choose" = "學習我選過的字詞";
+"Remembers words you pick or accept with ⌥, along with their neighboring words and counts. Whole sentences are never saved, and nothing leaves this Mac. AI will not change learned words without asking." = "記住你手動選過或按 ⌥ 採納的詞，以及它前後接的詞和次數。不會儲存整句，也不會離開這台 Mac。學過的詞，AI 只會提出建議，不會自動改掉。";
+"Clear Learned Words…" = "清除學習紀錄…";
+"%ld words learned" = "已學 %ld 個詞";
+"Clear all learned words?" = "要清除所有學習紀錄嗎？";
+"This cannot be undone." = "清除後無法復原。";
+"Clear" = "清除";
+"The learned words file could not be deleted." = "無法刪除學習紀錄檔。";

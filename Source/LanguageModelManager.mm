@@ -38,6 +38,12 @@ static Attune::AttuneLM gLanguageModelPlainBopomofo;
 static Attune::UserOverrideModel gUserOverrideModel(kUserOverrideModelCapacity, kObservedOverrideHalflife);
 static Attune::VariantAnnotator gVariantAnnotator;
 
+// 只在主執行緒使用。
+static Attune::PersonalModel gPersonalModel;
+static NSString *gPersonalModelPath = nil;
+static BOOL gPersonalModelNeedsSaving = NO;
+static const NSTimeInterval kPersonalModelSaveDelay = 3.0;
+
 static NSString *const kUserDataTemplateName = @"template-data";
 static NSString *const kUserDataPlainBopomofoTemplateName = @"template-data-plain-bpmf";
 static NSString *const kExcludedPhrasesAttuneTemplateName = @"template-exclude-phrases";
@@ -52,6 +58,14 @@ static void LTLoadLanguageModelFile(NSString *filenameWithoutExtension, Attune::
     Class cls = NSClassFromString(@"AttuneInputMethodController");
     NSString *dataPath = [[NSBundle bundleForClass:cls] pathForResource:filenameWithoutExtension ofType:@"txt"];
     lm.loadLanguageModel(dataPath.UTF8String);
+}
+
+// 前後詞搭配只用於自動選字的模式。傳統注音逐字選字，不需要。
+static void LTLoadContextModel(Attune::AttuneLM& lm)
+{
+    Class cls = NSClassFromString(@"AttuneInputMethodController");
+    NSString *dataPath = [[NSBundle bundleForClass:cls] pathForResource:@"data-context" ofType:@"txt"];
+    lm.loadContextModel(dataPath.UTF8String);
 }
 
 static void LTLoadAssociatedPhrases(Attune::AttuneLM& lm)
@@ -91,6 +105,9 @@ static void LTLoadVariantAnnotatorData()
     if (!gLanguageModelAttune.isAssociatedPhrasesV2Loaded()) {
         LTLoadAssociatedPhrases(gLanguageModelAttune);
     }
+    if (!gLanguageModelAttune.isContextModelLoaded()) {
+        LTLoadContextModel(gLanguageModelAttune);
+    }
 
     if (!gLanguageModelPlainBopomofo.isDataModelLoaded()) {
         LTLoadLanguageModelFile(@"data-plain-bpmf", gLanguageModelPlainBopomofo);
@@ -111,6 +128,9 @@ static void LTLoadVariantAnnotatorData()
         }
         if (!gLanguageModelAttune.isAssociatedPhrasesV2Loaded()) {
             LTLoadAssociatedPhrases(gLanguageModelAttune);
+        }
+        if (!gLanguageModelAttune.isContextModelLoaded()) {
+            LTLoadContextModel(gLanguageModelAttune);
         }
         if (!gVariantAnnotator.loaded()) {
             LTLoadVariantAnnotatorData();
@@ -463,6 +483,79 @@ static void LTLoadVariantAnnotatorData()
 + (Attune::UserOverrideModel *)userOverrideModel
 {
     return &gUserOverrideModel;
+}
+
++ (void)startPersonalLearningWithPath:(NSString *)path
+{
+    gPersonalModelPath = [path copy];
+    NSString *text = [NSString stringWithContentsOfFile:path encoding:NSUTF8StringEncoding error:nil];
+    if (text != nil) {
+        gPersonalModel.load(text.UTF8String);
+    }
+    gPersonalModelNeedsSaving = NO;
+    [self syncPersonalLearningWithPreferences];
+}
+
++ (void)stopPersonalLearningStorage
+{
+    gPersonalModelPath = nil;
+    gPersonalModelNeedsSaving = NO;
+}
+
++ (void)syncPersonalLearningWithPreferences
+{
+    gLanguageModelAttune.setPersonalModel(Preferences.personalLearningEnabled ? &gPersonalModel : nullptr);
+}
+
++ (void)learnWords:(const std::vector<Attune::PersonalModel::Word>&)words
+{
+    if (!Preferences.personalLearningEnabled || !gPersonalModel.observe(words)) {
+        return;
+    }
+    if (gPersonalModelNeedsSaving) {
+        return;
+    }
+    gPersonalModelNeedsSaving = YES;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(kPersonalModelSaveDelay * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        [self savePersonalLearning];
+    });
+}
+
++ (void)savePersonalLearning
+{
+    if (!gPersonalModelNeedsSaving) {
+        return;
+    }
+    gPersonalModelNeedsSaving = NO;
+    if (gPersonalModelPath == nil) {
+        return;
+    }
+    NSFileManager *manager = [NSFileManager defaultManager];
+    [manager createDirectoryAtPath:gPersonalModelPath.stringByDeletingLastPathComponent
+        withIntermediateDirectories:YES
+                         attributes:@{ NSFilePosixPermissions : @0700 }
+                              error:nil];
+    NSData *data = [@(gPersonalModel.serialize().c_str()) dataUsingEncoding:NSUTF8StringEncoding];
+    if (![data writeToFile:gPersonalModelPath options:NSDataWritingAtomic error:nil]) {
+        NSLog(@"Failed to save the personal model");
+        return;
+    }
+    [manager setAttributes:@{ NSFilePosixPermissions : @0600 } ofItemAtPath:gPersonalModelPath error:nil];
+}
+
++ (BOOL)clearPersonalLearning
+{
+    gPersonalModel.clear();
+    gPersonalModelNeedsSaving = NO;
+    if (gPersonalModelPath == nil || ![[NSFileManager defaultManager] fileExistsAtPath:gPersonalModelPath]) {
+        return YES;
+    }
+    return [[NSFileManager defaultManager] removeItemAtPath:gPersonalModelPath error:nil];
+}
+
++ (NSInteger)learnedWordCount
+{
+    return (NSInteger)gPersonalModel.wordCount();
 }
 
 + (Attune::VariantAnnotator *)variantAnnotator

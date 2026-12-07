@@ -40,7 +40,7 @@ data.txt: curation/compilers/postprocess.py curation/mandarin/grid.py data-raw.t
 associated-phrases-v2.txt: data.txt curation/builders/phrase_deriver.py associated-punctuation.txt
 	$(PYTHON) -m curation.builders.phrase_deriver $< $@ associated-punctuation.txt
 
-PhraseFreq.txt: curation/builders/frequency_builder.py phrase.occ exclusion.txt
+PhraseFreq.txt: curation/builders/frequency_builder.py phrase.occ colloquial.occ exclusion.txt
 	$(PYTHON) -m curation.builders.frequency_builder
 
 clean:

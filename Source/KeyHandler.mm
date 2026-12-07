@@ -31,6 +31,7 @@
 #import "reading_grid.h"
 
 #import <algorithm>
+#import <cmath>
 #import <optional>
 #import <sstream>
 #import <string>
@@ -78,6 +79,14 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
     Formosa::Gramambular2::ReadingGrid::WalkResult _latestWalk;
 
     NSString *_inputMode;
+
+    // 最近一次由 AI 換上的詞，採納後視為使用者選過。
+    std::vector<Formosa::Gramambular2::ReadingGrid::NodePtr> _appliedAINodes;
+
+    // 清空組字區時暫存含有選字的內容。清空後確實送出才學習，取消組字則不學。
+    NSString *_clearedText;
+    std::vector<Attune::PersonalModel::Word> _clearedWords;
+    BOOL _learnedCurrentText;
 }
 
 @synthesize delegate = _delegate;
@@ -206,6 +215,17 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
         return;
     }
     Formosa::Gramambular2::ReadingGrid::NodePtr currentNode = *nodeIter;
+    if (currentNode != nullptr && currentNode->value() == candidate.value) {
+        // 記下選字前的原字。原本的斷詞不同時無法對應，留空。
+        std::string replacedValue;
+        size_t previousEnd = 0;
+        auto previousIter = prevWalk.findNodeAt(actualCursor, &previousEnd);
+        if (previousIter != prevWalk.nodes.cend() && previousEnd == accumulatedCursor &&
+            (*previousIter)->spanningLength() == currentNode->spanningLength()) {
+            replacedValue = Attune::AttuneLM::OriginalValue((*previousIter)->currentUnigram());
+        }
+        currentNode->confirmByUser(replacedValue);
+    }
     if (currentNode != nullptr && currentNode->currentUnigram().score() > -8) {
         _userOverrideModel->observe(prevWalk, _latestWalk, self.actualCandidateCursorIndex, [NSDate date].timeIntervalSince1970);
     }
@@ -307,10 +327,64 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
 
     [self _walk];
     // Cursor is already at accumulatedCursor, so no more work here.
+
+    nodeIter = _latestWalk.findNodeAt(actualPrefixCursorIndex);
+    if (nodeIter != _latestWalk.nodes.cend() && (*nodeIter)->value() == associatedPhraseValue) {
+        (*nodeIter)->confirmByUser("");
+    }
+}
+
+- (std::vector<Attune::PersonalModel::Word>)_wordsToLearn
+{
+    std::vector<Attune::PersonalModel::Word> words;
+    if (!Preferences.personalLearningEnabled || _inputMode != InputModeBopomofo ||
+        std::none_of(_latestWalk.nodes.begin(), _latestWalk.nodes.end(), [](const auto& node) {
+            return node->isConfirmedByUser();
+        })) {
+        return words;
+    }
+    for (const auto& node : _latestWalk.nodes) {
+        const auto unigram = node->currentUnigram();
+        const std::string& value = Attune::AttuneLM::OriginalValue(unigram);
+        // 標點、英文、日期巨集等沒有逐字對應讀音的內容不學，只當作分隔。
+        const bool isWord = node->reading()[0] != '_' &&
+            Attune::CodePointCount(value) == node->spanningLength();
+        words.push_back({isWord ? value : "", isWord && node->isConfirmedByUser(), node->replacedValue()});
+    }
+    return words;
+}
+
+- (void)learnFromCommittedText:(NSString *)text
+{
+    std::vector<Attune::PersonalModel::Word> words;
+    if (_clearedText != nil && [_clearedText isEqualToString:text]) {
+        words = std::move(_clearedWords);
+    } else if (!_learnedCurrentText && _grid->length() > 0 &&
+        [((InputStateInputting *)[self buildInputtingState]).composingBuffer isEqualToString:text]) {
+        // 少數流程先送出文字，之後才清空組字區。
+        words = [self _wordsToLearn];
+        _learnedCurrentText = YES;
+    }
+    _clearedText = nil;
+    _clearedWords.clear();
+    if (!words.empty()) {
+        [LanguageModelManager learnWords:words];
+    }
 }
 
 - (void)clear
 {
+    _clearedText = nil;
+    _clearedWords.clear();
+    if (!_learnedCurrentText) {
+        _clearedWords = [self _wordsToLearn];
+        if (!_clearedWords.empty()) {
+            _clearedText = ((InputStateInputting *)[self buildInputtingState]).composingBuffer;
+        }
+    }
+    _learnedCurrentText = NO;
+    _appliedAINodes.clear();
+
     _bpmfReadingBuffer->clear();
     _grid->clear();
     _latestWalk = Formosa::Gramambular2::ReadingGrid::WalkResult {};
@@ -2702,12 +2776,16 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
     NSMutableArray<KeyHandlerGridPositionSnapshot *> *snapshots = [NSMutableArray array];
     const auto& readings = _grid->readings();
     size_t runningIndex = 0;
+    std::optional<Formosa::Gramambular2::LanguageModel::Unigram> previousUnigram;
 
     for (const auto& node : _latestWalk.nodes) {
         size_t spanLen = node->spanningLength();
         if (runningIndex + spanLen > readings.size()) {
             break;
         }
+        const auto unigram = node->currentUnigram();
+        BOOL isLearned = _languageModel->isLearned(previousUnigram ? &*previousUnigram : nullptr, unigram);
+        previousUnigram = unigram;
 
         std::string nodeReadingStr = node->reading();
         std::string nodeValueStr = node->value();
@@ -2738,6 +2816,7 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
                                                                                                      nodeReading:nodeReading
                                                                                                        nodeValue:nodeValue
                                                                                      isSingleCodePointPerReading:isOneToOne];
+            snapshot.isLearned = isLearned;
             [snapshots addObject:snapshot];
         }
 
@@ -2828,6 +2907,188 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
         return nil;
     }
     return @(layout->keySequenceFromSyllable(syllable).c_str());
+}
+
+- (NSArray<NSString *> *)aiSentenceCandidatesForReadings:(NSArray<NSString *> *)readings
+                                                  values:(NSArray<NSString *> *)values
+                                         similarReadings:(NSArray<NSArray<NSString *> *> *)similarReadings
+                                                   limit:(NSInteger)limit
+{
+    const size_t count = readings.count;
+    if (count == 0 || limit <= 0 || values.count != count || similarReadings.count != count) {
+        return @[];
+    }
+
+    constexpr size_t kMaximumWordLength = 6;
+    constexpr size_t kBeamWidth = 60;
+    constexpr size_t kEdgesPerLength = 24;
+    constexpr size_t kSingleCharacterCandidates = 12;
+    constexpr size_t kWordCandidates = 6;
+    constexpr size_t kSimilarWordCandidates = 3;
+    // 假設按錯一個音要付的代價。沒有按錯的句子因此不會輕易被換掉。
+    constexpr double kSimilarReadingPenalty = 2.0;
+    // 使用者詞的分數為 0，若不設上限，讀音相近的句子都會被它佔滿。
+    constexpr double kSimilarWordScoreCeiling = -4.0;
+
+    using Unigram = Formosa::Gramambular2::LanguageModel::Unigram;
+    struct Edge {
+        double score;
+        Unigram word;
+        bool changesReading;
+    };
+    struct State {
+        double score;
+        std::string text;
+        bool changesReading;
+        // 最後一個詞，用來查它後面常接什麼。句首、標點與英文之後為空。
+        std::optional<Unigram> lastWord;
+    };
+    const bool hasContext = _languageModel->hasContext();
+
+    std::vector<std::string> keys;
+    std::vector<std::string> originals;
+    std::vector<std::vector<std::string>> similar(count);
+    for (size_t i = 0; i < count; ++i) {
+        keys.emplace_back(readings[i].UTF8String);
+        originals.emplace_back(values[i].UTF8String);
+        for (NSString *reading in similarReadings[i]) {
+            similar[i].emplace_back(reading.UTF8String);
+        }
+    }
+
+    std::vector<std::vector<State>> beams(count + 1);
+    beams[0].push_back({0, "", false, std::nullopt});
+    auto keepBest = [](std::vector<State>& states, size_t width) {
+        std::sort(states.begin(), states.end(), [](const State& a, const State& b) {
+            return a.score != b.score ? a.score > b.score : a.text < b.text;
+        });
+        std::unordered_set<std::string> seen;
+        std::vector<State> kept;
+        for (auto& state : states) {
+            if (kept.size() >= width) {
+                break;
+            }
+            if (seen.insert((state.changesReading ? "1" : "0") + state.text).second) {
+                kept.push_back(std::move(state));
+            }
+        }
+        states = std::move(kept);
+    };
+
+    for (size_t start = 0; start < count; ++start) {
+        keepBest(beams[start], kBeamWidth);
+        if (beams[start].empty()) {
+            continue;
+        }
+        if (keys[start].empty()) {
+            for (const auto& state : beams[start]) {
+                beams[start + 1].push_back({state.score, state.text + originals[start], state.changesReading, std::nullopt});
+            }
+            continue;
+        }
+
+        for (size_t length = 1; length <= kMaximumWordLength && start + length <= count; ++length) {
+            if (keys[start + length - 1].empty()) {
+                break;
+            }
+            std::vector<Edge> edges;
+            auto addWords = [&](size_t changedIndex, const std::string& changedReading) {
+                const bool changed = !changedReading.empty();
+                std::string key;
+                for (size_t i = start; i < start + length; ++i) {
+                    if (i > start) {
+                        key += Formosa::Gramambular2::ReadingGrid::kDefaultSeparator;
+                    }
+                    key += changed && i == changedIndex ? changedReading : keys[i];
+                }
+                if (!_languageModel->hasUnigrams(key)) {
+                    return;
+                }
+                // 使用者選過的詞提高分數，罕用字才有機會進入候選。
+                std::vector<std::pair<double, Unigram>> unigrams;
+                for (auto& unigram : _languageModel->getUnigrams(key)) {
+                    const double personal = unigram.score() < 0 ? _languageModel->wordProbability(unigram) : 0;
+                    const double score = personal > 0
+                        ? std::log10(std::pow(10.0, unigram.score()) + personal)
+                        : unigram.score();
+                    unigrams.emplace_back(score, std::move(unigram));
+                }
+                std::stable_sort(unigrams.begin(), unigrams.end(), [](const auto& a, const auto& b) {
+                    return a.first > b.first;
+                });
+                size_t remaining = changed ? kSimilarWordCandidates
+                    : length == 1 ? kSingleCharacterCandidates : kWordCandidates;
+                for (const auto& [wordScore, unigram] : unigrams) {
+                    if (remaining == 0) {
+                        break;
+                    }
+                    if (Attune::CodePointCount(unigram.value()) != length) {
+                        continue;
+                    }
+                    const double score = changed
+                        ? std::min(wordScore, kSimilarWordScoreCeiling) - kSimilarReadingPenalty
+                        : wordScore;
+                    edges.push_back({score, unigram, changed});
+                    --remaining;
+                }
+            };
+            addWords(start, "");
+            // 單字幾乎任何讀音都有字可填，只有能組成詞時才採信按錯音的假設。
+            if (length >= 2) {
+                for (size_t i = start; i < start + length; ++i) {
+                    for (const auto& reading : similar[i]) {
+                        addWords(i, reading);
+                    }
+                }
+            }
+            std::stable_sort(edges.begin(), edges.end(), [](const Edge& a, const Edge& b) {
+                return a.score > b.score;
+            });
+            if (edges.size() > kEdgesPerLength) {
+                edges.erase(edges.begin() + kEdgesPerLength, edges.end());
+            }
+            for (const auto& edge : edges) {
+                // 許多候選句的最後一個詞相同，同一組搭配只查一次。
+                std::unordered_map<std::string, double> scoresAfterWord;
+                for (const auto& state : beams[start]) {
+                    // 一句最多假設按錯一個音。放寬到兩個只會增加雜訊。
+                    if (edge.changesReading && state.changesReading) {
+                        continue;
+                    }
+                    double score = edge.score;
+                    if (hasContext && edge.score < 0) {
+                        auto [found, isNew] = scoresAfterWord.try_emplace(
+                            state.lastWord ? state.lastWord->value() : "", edge.score);
+                        if (isNew) {
+                            // 假設按錯音的代價同樣套用在搭配機率上。
+                            const double penalty = edge.changesReading ? kSimilarReadingPenalty : 0;
+                            const double probability = _languageModel->contextProbability(
+                                state.lastWord ? &*state.lastWord : nullptr, edge.word);
+                            found->second = std::log10(std::pow(10.0, edge.score) + probability * std::pow(10.0, -penalty));
+                        }
+                        score = found->second;
+                    }
+                    beams[start + length].push_back({state.score + score, state.text + edge.word.value(),
+                        state.changesReading || edge.changesReading, edge.word});
+                }
+            }
+        }
+    }
+
+    keepBest(beams[count], kBeamWidth * 2);
+    NSMutableArray<NSString *> *result = [NSMutableArray array];
+    NSMutableSet<NSString *> *seen = [NSMutableSet set];
+    for (const auto& state : beams[count]) {
+        NSString *text = @(state.text.c_str());
+        if (![seen containsObject:text]) {
+            [seen addObject:text];
+            [result addObject:text];
+        }
+        if (result.count >= (NSUInteger)limit) {
+            break;
+        }
+    }
+    return result;
 }
 
 - (BOOL)applyAIReplacements:(NSArray<KeyHandlerAIReplacement *> *)replacements
@@ -2988,6 +3249,9 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
                 if (!restored || !restored->selectOverrideUnigram(node->value(), node->overrideType())) {
                     return NO;
                 }
+                if (node->isConfirmedByUser()) {
+                    restored->confirmByUser(node->replacedValue());
+                }
             }
         } else {
             for (size_t index = start; index < start + length; ++index) {
@@ -3043,11 +3307,28 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
     }
 
     if (!previewOnly) {
+        _appliedAINodes.clear();
+        for (const auto& target : targets) {
+            const auto& node = trial.spans()[target.start].nodeOf(target.length);
+            if (node) {
+                _appliedAINodes.push_back(node);
+            }
+        }
         trial.setCursor(newCursor);
         *_grid = std::move(trial);
         _latestWalk = std::move(walk);
     }
     return YES;
+}
+
+- (void)confirmAppliedAIReplacements
+{
+    for (const auto& node : _appliedAINodes) {
+        if (node->isOverridden()) {
+            node->confirmByUser("");
+        }
+    }
+    _appliedAINodes.clear();
 }
 
 @end
@@ -3089,6 +3370,7 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
 @synthesize nodeReading = _nodeReading;
 @synthesize nodeValue = _nodeValue;
 @synthesize isSingleCodePointPerReading = _isSingleCodePointPerReading;
+@synthesize isLearned = _isLearned;
 
 - (instancetype)initWithGridIndex:(NSInteger)gridIndex
                           reading:(NSString *)reading

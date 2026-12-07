@@ -11,6 +11,12 @@ Use Makefile targets (automatically uses new curation/ structure):
   make clean    # Remove generated files
 ```
 
+## Updating the Context Data
+
+`data-context.txt` tells how likely a word follows another one. It is checked in
+because the corpora it is derived from are not part of this repository. See the
+comments in `curation/builders/context_builder.py` for how to regenerate it.
+
 ## Updating the bpmfvs Databases
 
 The bpmfvs files are precompiled since we work under the assumption that they

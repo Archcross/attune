@@ -65,6 +65,8 @@ extern InputMode InputModePlainBopomofo;
 @property (copy, nonatomic, readonly) NSString *nodeReading;
 @property (copy, nonatomic, readonly) NSString *nodeValue;
 @property (assign, nonatomic, readonly) BOOL isSingleCodePointPerReading;
+/// 使用者曾在同樣的前文選過這個詞。
+@property (assign, nonatomic) BOOL isLearned;
 @end
 
 /// 一段依原始格線位置描述的替換。每組新讀音與文字對應一個詞庫節點。
@@ -134,9 +136,23 @@ extern InputMode InputModePlainBopomofo;
 /// 以目前的注音配置判斷是否能提供大千鍵位。
 - (nullable NSString *)aiStandardKeysForReading:(NSString *)reading;
 
+/// 以詞庫列出與原讀音相同或相近的整句，依常用度由高到低排列。
+/// `similarReadings` 與 `readings` 等長，列出每個位置可能誤按的讀音；空字串讀音的位置沿用 `values` 原文。
+- (NSArray<NSString *> *)aiSentenceCandidatesForReadings:(NSArray<NSString *> *)readings
+                                                  values:(NSArray<NSString *> *)values
+                                         similarReadings:(NSArray<NSArray<NSString *> *> *)similarReadings
+                                                   limit:(NSInteger)limit
+    NS_SWIFT_NAME(aiSentenceCandidates(readings:values:similarReadings:limit:));
+
 /// 先在獨立格線驗證整段組字。預覽時保留目前格線與游標。
 - (BOOL)applyAIReplacements:(NSArray<KeyHandlerAIReplacement *> *)replacements
                 previewOnly:(BOOL)previewOnly NS_SWIFT_NAME(applyAIReplacements(_:previewOnly:));
+
+/// 使用者採納了最近一次套用的 AI 修改，視同親自選字。
+- (void)confirmAppliedAIReplacements;
+
+/// 從送出的文字學習使用者選過的詞。文字與組字區內容不符時不學。
+- (void)learnFromCommittedText:(NSString *)text NS_SWIFT_NAME(learn(fromCommittedText:));
 
 @property (strong, nonatomic) InputMode inputMode;
 @property (weak, nonatomic) id<KeyHandlerDelegate> delegate;

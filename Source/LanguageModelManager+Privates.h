@@ -23,6 +23,7 @@
 
 #import "LanguageModelManager.h"
 #import "AttuneLM.h"
+#import "PersonalModel.h"
 #import "UserOverrideModel.h"
 #import "VariantAnnotator.h"
 
@@ -33,6 +34,7 @@ NS_ASSUME_NONNULL_BEGIN
 @property (class, readonly, nonatomic) Attune::AttuneLM *languageModelPlainBopomofo;
 @property (class, readonly, nonatomic) Attune::UserOverrideModel *userOverrideModel;
 @property (class, readonly, nonatomic) Attune::VariantAnnotator *variantAnnotator;
++ (void)learnWords:(const std::vector<Attune::PersonalModel::Word>&)words;
 @end
 
 NS_ASSUME_NONNULL_END

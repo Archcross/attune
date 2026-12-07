@@ -33,6 +33,8 @@ struct HomophonePosition: Equatable, Sendable {
     let isUserSelected: Bool
     let isSingleCodePointPerReading: Bool
     var isUserPhrase: Bool = false
+    /// 使用者曾在同樣的前文選過這個詞。
+    var isLearned: Bool = false
     var nodeRange: Range<Int>?
 }
 
@@ -216,6 +218,10 @@ struct HomophoneCorrectionPlan: Equatable, Sendable {
     let replacements: [HomophoneReplacement]
     let correctedText: String
 
+    var requiringConsent: HomophoneCorrectionPlan {
+        HomophoneCorrectionPlan(tier: .suggestion, replacements: replacements, correctedText: correctedText)
+    }
+
     var hasInsertion: Bool { replacements.contains { $0.addedPositions > 0 } }
 
     func remap(_ index: Int) -> Int {
@@ -267,8 +273,9 @@ extension HomophoneCorrectionValidator {
         }
     }
 
+    /// 指定 `sc=` 只比對字元本身的文字系統。省略時「。」「、」「「」等共用標點也會被視為漢字。
     private static func isHan(_ text: String) -> Bool {
-        text.range(of: #"^\p{Han}$"#, options: .regularExpression) != nil
+        text.range(of: #"^\p{sc=Han}$"#, options: .regularExpression) != nil
     }
 
     private static func asciiLetter(_ text: String) -> UInt8? {
@@ -342,7 +349,7 @@ extension HomophoneCorrectionValidator {
         let protectedRanges = protectedPatterns.flatMap {
             $0.matches(in: folded, range: NSRange(location: 0, length: folded.utf16.count)).map(\.range)
         } + foreignWordRanges(in: folded) + protectedTermRanges(in: folded, terms: protectedTerms)
-        let hasKana = original.range(of: #"[\p{Hiragana}\p{Katakana}\p{Hangul}]"#, options: .regularExpression) != nil
+        let hasKana = original.range(of: #"[\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}]"#, options: .regularExpression) != nil
         var offset = 0
         for index in tokens.indices {
             let token = tokens[index]
@@ -366,8 +373,32 @@ extension HomophoneCorrectionValidator {
         "cannot", "neither", "never", "no", "none", "nor", "not", "without",
     ]
 
+    private static func changesMeaning(_ source: String, _ target: String) -> Bool {
+        !meaningMarkers.isDisjoint(with: source) || !meaningMarkers.isDisjoint(with: target)
+            || oppositeCharacters.contains([source, target])
+    }
+
+    /// 等長的兩段文字是否改動否定詞、數字或相反詞。
+    static func changesMeaning(from original: String, to corrected: String) -> Bool {
+        zip(original, corrected).contains { $0 != $1 && changesMeaning(String($0), String($1)) }
+    }
+
+    /// 標示片段中可由模型更動的中文字位置。
+    static func editableHanPositions(
+        in segment: HomophoneSegment, protectedTerms: [String] = []
+    ) -> [Bool] {
+        var result = Array(repeating: false, count: segment.positions.count)
+        for token in protectedTokens(segment.positions, protectedTerms: protectedTerms)
+        where token.kind == .han && !token.protected {
+            for index in token.positions { result[index] = true }
+        }
+        return result
+    }
+
     /// 英文逐詞、中文及標點逐字對齊。所有空白原位保留。
-    private static func alignedEdits(from old: [Token], to new: [Token]) -> [SegmentEdit]? {
+    private static func alignedEdits(
+        from old: [Token], to new: [Token], allowsMeaningChange: Bool = false
+    ) -> [SegmentEdit]? {
         guard old.count == new.count else { return nil }
         var edits: [SegmentEdit] = []
         for (index, pair) in zip(old, new).enumerated() {
@@ -377,9 +408,7 @@ extension HomophoneCorrectionValidator {
             switch source.kind {
             case .han:
                 if source.protected { continue }
-                guard meaningMarkers.isDisjoint(with: source.text),
-                    meaningMarkers.isDisjoint(with: target.text),
-                    !oppositeCharacters.contains([source.text, target.text])
+                guard allowsMeaningChange || !changesMeaning(source.text, target.text)
                 else { return nil }
                 if let previous = edits.last, previous.original.upperBound == index,
                     old[index - 1].kind == .han,
@@ -400,7 +429,8 @@ extension HomophoneCorrectionValidator {
             case .punctuation:
                 let a = punctuationPairs[source.text] ?? source.text
                 let b = punctuationPairs[target.text] ?? target.text
-                if a == b { continue }
+                // 逗號與句號的差別在於話是否說完，由使用者決定。
+                if a == b || Set([a, b]) == ["，", "。"] { continue }
                 guard !source.protected else { return nil }
             case .whitespace, .literal:
                 return nil
@@ -555,6 +585,7 @@ extension HomophoneCorrectionValidator {
         segment: HomophoneSegment,
         correctedText: String,
         protectedTerms: [String] = [],
+        allowsMeaningChange: Bool = false,
         candidateReadings: (String, [String]) -> [[String]],
         candidateValues: (String) -> Set<String>,
         standardKeys: (String) -> String?
@@ -565,6 +596,7 @@ extension HomophoneCorrectionValidator {
         else { return nil }
         if old.count == new.count {
             return replacementPlan(segment: segment, old: old, new: new, insertion: nil,
+                                   allowsMeaningChange: allowsMeaningChange,
                                    candidateReadings: candidateReadings, candidateValues: candidateValues,
                                    standardKeys: standardKeys)
         }
@@ -688,11 +720,13 @@ extension HomophoneCorrectionValidator {
 
     private static func replacementPlan(
         segment: HomophoneSegment, old: [Token], new: [Token], insertion: HomophoneReplacement?,
+        allowsMeaningChange: Bool = false,
         candidateReadings: (String, [String]) -> [[String]], candidateValues: (String) -> Set<String>,
         standardKeys: (String) -> String?
     ) -> HomophoneCorrectionPlan? {
         let positions = segment.positions
-        guard let edits = alignedEdits(from: old, to: new), insertion != nil || !edits.isEmpty,
+        guard let edits = alignedEdits(from: old, to: new, allowsMeaningChange: allowsMeaningChange),
+            insertion != nil || !edits.isEmpty,
             edits.reduce(insertion?.addedPositions ?? 0, { $0 + $1.original.count }) <= 8
         else { return nil }
 

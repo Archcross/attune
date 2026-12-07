@@ -297,6 +297,34 @@ final class PreferencesViewModel: NSObject, ObservableObject {
         }
     }
 
+    var personalLearningEnabled: Bool {
+        get { Preferences.personalLearningEnabled }
+        set {
+            objectWillChange.send()
+            Preferences.personalLearningEnabled = newValue
+            LanguageModelManager.syncPersonalLearningWithPreferences()
+        }
+    }
+
+    var learnedWordCount: Int { LanguageModelManager.learnedWordCount }
+
+    func clearPersonalLearning() {
+        let alert = NSAlert()
+        alert.messageText = NSLocalizedString("Clear all learned words?", comment: "")
+        alert.informativeText = NSLocalizedString("This cannot be undone.", comment: "")
+        alert.addButton(withTitle: NSLocalizedString("Clear", comment: ""))
+        alert.addButton(withTitle: NSLocalizedString("Cancel", comment: ""))
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        objectWillChange.send()
+        if !LanguageModelManager.clearPersonalLearning() {
+            let failure = NSAlert()
+            failure.alertStyle = .warning
+            failure.messageText = NSLocalizedString(
+                "The learned words file could not be deleted.", comment: "")
+            failure.runModal()
+        }
+    }
+
     @Published private(set) var isAIHomophoneCorrectionAvailable: Bool = false
     @Published private(set) var aiHomophoneCorrectionStatusMessage: String = ""
 

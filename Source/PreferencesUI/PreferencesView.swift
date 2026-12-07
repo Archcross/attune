@@ -629,6 +629,41 @@ private struct UserPhrasesPreferencesView: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             }
+
+            Divider()
+                .padding(.vertical, 5)
+
+            VStack(alignment: .leading, spacing: 8) {
+                Text(localized("Personal Learning:"))
+
+                Toggle(
+                    localized("Learn from the words I choose"),
+                    isOn: $preferences.personalLearningEnabled)
+
+                Text(
+                    localized(
+                        "Remembers words you pick or accept with ⌥, along with their neighboring words and counts. Whole sentences are never saved, and nothing leaves this Mac. AI will not change learned words without asking."
+                    )
+                )
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+                HStack(spacing: 8) {
+                    Button(localized("Clear Learned Words…")) {
+                        preferences.clearPersonalLearning()
+                    }
+                    .disabled(preferences.learnedWordCount == 0)
+
+                    Text(
+                        String(
+                            format: NSLocalizedString("%ld words learned", comment: ""),
+                            preferences.learnedWordCount)
+                    )
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                }
+            }
         }
     }
 }

@@ -30,7 +30,8 @@
 
 namespace Formosa::Gramambular2 {
 
-// Represents an n-gram model. For our purposes, only unigrams are used.
+// Represents an n-gram model. Unigrams are mandatory. A model may additionally
+// tell how likely a word follows another one.
 class LanguageModel {
  public:
   class Unigram;
@@ -40,6 +41,27 @@ class LanguageModel {
   // Returns unigrams matching the reading, or an empty vector if none is found.
   virtual std::vector<Unigram> getUnigrams(const std::string& reading) = 0;
   virtual bool hasUnigrams(const std::string& reading) = 0;
+
+  // Whether the methods below can return anything other than 0. If not, the
+  // reading grid only considers the top unigram of each node.
+  [[nodiscard]] virtual bool hasContext() const { return false; }
+
+  // Both methods below return (already weighted) probabilities, not logarithms,
+  // or 0 if nothing is known. They only add to the probability of the unigram,
+  // never reduce it.
+
+  // The additional probability of a word regardless of where it appears.
+  [[nodiscard]] virtual double wordProbability(
+      const Unigram& /*current*/) const {
+    return 0;
+  }
+
+  // The probability that the current word follows the previous one, which is
+  // nullptr at the beginning.
+  [[nodiscard]] virtual double contextProbability(
+      const Unigram* /*previous*/, const Unigram& /*current*/) const {
+    return 0;
+  }
 
   // An immutable unigram with an actual value, along with a score, which is
   // usually a log probability from a language model.

@@ -25,6 +25,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <limits>
 #include <memory>
 #include <stack>
@@ -128,6 +129,9 @@ std::optional<ReadingGrid::NodePtr> ReadingGrid::findInSpan(
 
 namespace {
 
+// log10(2), more than the score of any word with all its probabilities.
+constexpr double kMaximumContextScore = 0.30103;
+
 int64_t GetEpochNowInMicroseconds() {
   auto now = std::chrono::system_clock::now();
   int64_t timestamp =
@@ -151,6 +155,9 @@ ReadingGrid::WalkResult ReadingGrid::walk() {
   WalkResult result;
   if (spans_.empty()) {
     return result;
+  }
+  if (lm_.hasContext()) {
+    return walkWithContext();
   }
   int64_t start = GetEpochNowInMicroseconds();
 
@@ -185,6 +192,8 @@ ReadingGrid::WalkResult ReadingGrid::walk() {
         continue;
       }
       ++evaluatedEdges;
+      // A previous walk may have picked another unigram from the context.
+      node->selectUnigramFromContext(0);
 
       // Performs a relaxation on a transition. This updates the destination
       // state if the path through the current node yields a higher score than
@@ -215,6 +224,128 @@ ReadingGrid::WalkResult ReadingGrid::walk() {
   std::reverse(result.nodes.begin(), result.nodes.end());
   assert(totalReadingLen == readingLen);
   result.totalReadings = totalReadingLen;
+
+  result.elapsedMicroseconds = GetEpochNowInMicroseconds() - start;
+  return result;
+}
+
+// Same as walk(), but a state is a (position, word) pair instead of a position,
+// since how likely a word is depends on the word before it. The probability of
+// a word is that of its unigram plus that of following the previous word. Words
+// never seen together are therefore scored exactly as in walk().
+ReadingGrid::WalkResult ReadingGrid::walkWithContext() {
+  WalkResult result;
+  int64_t start = GetEpochNowInMicroseconds();
+
+  struct State {
+    double score = 0;
+    ReadingGrid::NodePtr node;
+    size_t unigramIndex = 0;
+    size_t fromPosition = 0;
+    size_t fromState = 0;
+  };
+
+  const size_t readingLen = readings_.size();
+  std::vector<std::vector<State>> states(readingLen + 1);
+  states[0].emplace_back();
+
+  const auto byScore = [](const State& s1, const State& s2) {
+    return s1.score > s2.score;
+  };
+
+  for (size_t i = 0; i < readingLen; ++i) {
+    std::vector<State>& previousStates = states[i];
+    if (previousStates.empty()) {
+      continue;
+    }
+    // Nothing points to these states yet, so it is safe to reorder them.
+    std::stable_sort(previousStates.begin(), previousStates.end(), byScore);
+    if (previousStates.size() > kContextStatesPerPosition) {
+      previousStates.resize(kContextStatesPerPosition);
+    }
+    ++result.vertices;
+
+    const ReadingGrid::Span& span = spans_[i];
+    for (size_t spanLen = 1; spanLen <= span.maxLength(); ++spanLen) {
+      const ReadingGrid::NodePtr& node = span.nodeOf(spanLen);
+      if (node == nullptr) {
+        continue;
+      }
+
+      // An overridden node only has one possible value.
+      const auto& unigrams = node->unigrams();
+      const bool overridden = node->isOverridden();
+      const size_t begin = overridden ? node->currentUnigramIndex() : 0;
+      const size_t end = overridden ? begin + 1 : unigrams.size();
+      for (size_t index = begin; index < end; ++index) {
+        const LanguageModel::Unigram& unigram = unigrams[index];
+        double unigramScore = overridden ? node->score() : unigram.score();
+        // User phrases and overrides have a score of 0 or more. They are meant
+        // to prevail already.
+        const double wordProbability =
+            unigramScore < 0 ? lm_.wordProbability(unigram) : 0;
+        if (!overridden && index >= kContextUnigramsPerNode &&
+            wordProbability <= 0) {
+          continue;
+        }
+        ++result.edges;
+        const double probability =
+            std::pow(10.0, unigramScore) + wordProbability;
+        if (wordProbability > 0) {
+          unigramScore = std::log10(probability);
+        }
+        State best;
+        best.score = -std::numeric_limits<double>::infinity();
+        for (size_t j = 0; j < previousStates.size(); ++j) {
+          const State& previous = previousStates[j];
+          double score = previous.score + unigramScore;
+          // All probabilities add up to less than 2, so once the best score
+          // cannot be beaten even with that, there is no need to look it up.
+          if (unigramScore < 0 && previous.score + kMaximumContextScore <=
+                                      best.score) {
+            break;
+          }
+          if (unigramScore < 0) {
+            const double contextProbability = lm_.contextProbability(
+                previous.node == nullptr
+                    ? nullptr
+                    : &previous.node->unigrams()[previous.unigramIndex],
+                unigram);
+            if (contextProbability > 0) {
+              score = previous.score +
+                      std::log10(probability + contextProbability);
+            }
+          }
+          if (score > best.score) {
+            best.score = score;
+            best.fromState = j;
+          }
+        }
+        best.node = node;
+        best.unigramIndex = index;
+        best.fromPosition = i;
+        states[i + spanLen].push_back(std::move(best));
+      }
+    }
+  }
+
+  // Pick the best final state. The first one wins a tie, as in walk().
+  const std::vector<State>& finalStates = states[readingLen];
+  assert(!finalStates.empty());
+  size_t stateIndex = static_cast<size_t>(std::distance(
+      finalStates.begin(),
+      std::min_element(finalStates.begin(), finalStates.end(), byScore)));
+
+  for (size_t curr = readingLen; curr > 0;) {
+    const State& state = states[curr][stateIndex];
+    state.node->selectUnigramFromContext(state.unigramIndex);
+    result.totalReadings += state.node->spanningLength();
+    result.nodes.push_back(state.node);
+    stateIndex = state.fromState;
+    curr = state.fromPosition;
+  }
+  std::reverse(result.nodes.begin(), result.nodes.end());
+  assert(result.totalReadings == readingLen);
 
   result.elapsedMicroseconds = GetEpochNowInMicroseconds() - start;
   return result;
@@ -490,6 +621,15 @@ bool ReadingGrid::Node::isOverridden() const {
 void ReadingGrid::Node::reset() {
   unigramIter_ = unigrams_.begin();
   overrideType_ = OverrideType::kNone;
+  confirmedByUser_ = false;
+  replacedValue_.clear();
+}
+
+void ReadingGrid::Node::confirmByUser(const std::string& replacedValue) {
+  if (!confirmedByUser_) {
+    confirmedByUser_ = true;
+    replacedValue_ = replacedValue;
+  }
 }
 
 bool ReadingGrid::Node::selectOverrideUnigram(
@@ -503,6 +643,12 @@ bool ReadingGrid::Node::selectOverrideUnigram(
     }
   }
   return false;
+}
+
+void ReadingGrid::Node::selectUnigramFromContext(size_t index) {
+  if (!isOverridden() && index < unigrams_.size()) {
+    unigramIter_ = std::next(unigrams_.begin(), static_cast<ptrdiff_t>(index));
+  }
 }
 
 std::vector<ReadingGrid::NodePtr>::const_iterator
@@ -618,6 +764,20 @@ ReadingGrid::ScoreRankedLanguageModel::getUnigrams(const std::string& reading) {
 bool ReadingGrid::ScoreRankedLanguageModel::hasUnigrams(
     const std::string& reading) {
   return lm_->hasUnigrams(reading);
+}
+
+bool ReadingGrid::ScoreRankedLanguageModel::hasContext() const {
+  return lm_->hasContext();
+}
+
+double ReadingGrid::ScoreRankedLanguageModel::wordProbability(
+    const Unigram& current) const {
+  return lm_->wordProbability(current);
+}
+
+double ReadingGrid::ScoreRankedLanguageModel::contextProbability(
+    const Unigram* previous, const Unigram& current) const {
+  return lm_->contextProbability(previous, current);
 }
 
 }  // namespace Formosa::Gramambular2

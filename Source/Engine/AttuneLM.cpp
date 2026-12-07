@@ -57,6 +57,14 @@ void AttuneLM::loadAssociatedPhrasesV2(const char* associatedPhrasesPath) {
   }
 }
 
+void AttuneLM::loadContextModel(const char* contextModelPath) {
+  if (contextModelPath) {
+    contextModel_.open(contextModelPath);
+  }
+}
+
+bool AttuneLM::isContextModelLoaded() const { return contextModel_.isLoaded(); }
+
 void AttuneLM::loadUserPhrases(const char* userPhrasesDataPath,
                                    const char* excludedPhrasesDataPath) {
   userPhrases_.close();
@@ -231,6 +239,38 @@ bool AttuneLM::hasUnigrams(const std::string& key) {
   return !getUnigrams(key).empty();
 }
 
+bool AttuneLM::hasContext() const {
+  return contextModel_.isLoaded() ||
+         (personalModel_ != nullptr && !personalModel_->isEmpty());
+}
+
+double AttuneLM::wordProbability(const Unigram& current) const {
+  return personalModel_ == nullptr
+             ? 0
+             : personalModel_->wordProbability(OriginalValue(current));
+}
+
+double AttuneLM::contextProbability(const Unigram* previous,
+                                    const Unigram& current) const {
+  static const std::string none;
+  const std::string& first =
+      previous == nullptr ? none : OriginalValue(*previous);
+  const std::string& second = OriginalValue(current);
+  double probability = contextModel_.probability(first, second);
+  if (personalModel_ != nullptr) {
+    probability += personalModel_->contextProbability(first, second);
+  }
+  return probability;
+}
+
+bool AttuneLM::isLearned(const Unigram* previous,
+                         const Unigram& current) const {
+  return personalModel_ != nullptr &&
+         personalModel_->isConfirmed(
+             previous == nullptr ? std::string() : OriginalValue(*previous),
+             OriginalValue(current));
+}
+
 std::vector<std::string> AttuneLM::candidateReadingsForValue(
     const std::string& value) const {
   std::vector<std::string> sourceValues{value};
@@ -390,6 +430,10 @@ void AttuneLM::loadAssociatedPhrasesV2(
     std::unique_ptr<ParselessPhraseDB> db) {
   associatedPhrasesV2_.close();
   associatedPhrasesV2_.open(std::move(db));
+}
+
+void AttuneLM::loadContextModel(std::unique_ptr<ParselessPhraseDB> db) {
+  contextModel_.open(std::move(db));
 }
 
 void AttuneLM::loadUserPhrases(const char* data, size_t length) {
