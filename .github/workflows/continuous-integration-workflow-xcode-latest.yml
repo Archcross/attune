@@ -80,8 +80,6 @@ jobs:
       - name: "Collect test results"
         if: github.event_name == 'push'
         run: bash .github/collect_swift_coverage.sh
-      - name: Create commit comment
+      - name: "Publish coverage summary"
         if: github.event_name == 'push'
-        uses: peter-evans/commit-comment@v4
-        with:
-          body-path: 'codecov_comment.md'
+        run: cat codecov_comment.md >> "$GITHUB_STEP_SUMMARY"
