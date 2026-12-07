@@ -714,7 +714,7 @@ private struct AdvancedPreferencesView: View {
             PreferenceRow {
                 Text(
                     localized(
-                        "Protected terms will not be modified by AI. Press ⌃⌥↩ while composing to check the full buffer."
+                        "Protected terms will not be modified by AI. Press ⌥↩ while composing to check the full buffer."
                     )
                 )
                 .font(.caption)

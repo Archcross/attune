@@ -289,7 +289,7 @@
 "AI suggestion: %@ (tap ⌥)" = "AI suggestion: %@ (tap ⌥ to accept)";
 "AI Protected Terms:" = "AI Protected Terms:";
 "Comma or newline separated (e.g. names, terms)" = "Comma or newline separated (e.g. names, terms)";
-"Protected terms will not be modified by AI. Press ⌃⌥↩ while composing to check the full buffer.";
+"Protected terms will not be modified by AI. Press ⌥↩ while composing to check the full buffer.";
 "AI Checking…" = "AI Checking…";
 "AI No Changes Needed" = "AI No Changes Needed";
 "AI Check Timed Out" = "AI Check Timed Out";

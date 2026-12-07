@@ -2091,4 +2091,26 @@ final class HomophoneCorrectionTests {
             nil,
         ])
     }
+
+    @Test("組字中手動校對快速鍵僅接受 Option+Return，避免與視窗管理衝突")
+    @MainActor
+    func testManualAICorrectionShortcutMatchesOptionReturnOnly() {
+        let cases: [(Int, NSEvent.ModifierFlags, Bool)] = [
+            (kVK_Return, .option, true),
+            (kVK_ANSI_KeypadEnter, .option, true),
+            (kVK_Return, [.option, .capsLock], true),
+            (kVK_ANSI_KeypadEnter, [.option, .numericPad], true),
+            (kVK_Return, [.control, .option], false),
+            (kVK_Return, [], false),
+            (kVK_Return, .shift, false),
+            (kVK_Return, .control, false),
+            (kVK_Return, .command, false),
+            (kVK_Space, .option, false),
+        ]
+        for (keyCode, modifiers, expected) in cases {
+            #expect(
+                AttuneInputMethodController.isManualAICorrectionKeyDown(
+                    keyCode: UInt16(keyCode), modifierFlags: modifiers) == expected)
+        }
+    }
 }

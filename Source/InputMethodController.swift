@@ -390,6 +390,17 @@ class AttuneInputMethodController: IMKInputController {
                 correction.cancelPendingCorrection()
                 return false
             }
+            var handledSuggestion = false
+            if canHandleAISuggestion(client: client) {
+                let action = AICorrectionSuggestionKeyAction(
+                    keyCode: event.keyCode, modifierFlags: event.modifierFlags)
+                if action != .passThrough || Self.shouldDismissAISuggestionOnKeyDown(event) {
+                    if correction.handleSuggestionKey(action) {
+                        return true
+                    }
+                    handledSuggestion = true
+                }
+            }
             if Self.isManualAICorrectionKeyDown(event),
                 let originClient = client as? IMKTextInput,
                 correction.triggerManualCorrection(
@@ -413,15 +424,7 @@ class AttuneInputMethodController: IMKInputController {
                 }
                 return true
             }
-            if canHandleAISuggestion(client: client) {
-                let action = AICorrectionSuggestionKeyAction(
-                    keyCode: event.keyCode, modifierFlags: event.modifierFlags)
-                if action != .passThrough || Self.shouldDismissAISuggestionOnKeyDown(event) {
-                    if correction.handleSuggestionKey(action) {
-                        return true
-                    }
-                }
-            } else {
+            if !handledSuggestion && !canHandleAISuggestion(client: client) {
                 correction.beginInput()
             }
             if let textToCommit = ShiftEnterNewlineHandler.composingTextToCommit(
@@ -562,13 +565,19 @@ class AttuneInputMethodController: IMKInputController {
         return aiSuggestionAnchor == AICorrectionFieldAnchor(client: textInput)
     }
 
-    private static func isManualAICorrectionKeyDown(_ event: NSEvent) -> Bool {
-        let keyCode = Int(event.keyCode)
-        guard keyCode == kVK_Return || keyCode == kVK_ANSI_KeypadEnter else {
+    static func isManualAICorrectionKeyDown(
+        keyCode: UInt16, modifierFlags: NSEvent.ModifierFlags
+    ) -> Bool {
+        let key = Int(keyCode)
+        guard key == kVK_Return || key == kVK_ANSI_KeypadEnter else {
             return false
         }
-        let modifiers = event.modifierFlags.intersection([.option, .command, .shift, .control, .function])
-        return modifiers == [.control, .option]
+        let modifiers = modifierFlags.intersection([.option, .command, .shift, .control, .function])
+        return modifiers == [.option]
+    }
+
+    private static func isManualAICorrectionKeyDown(_ event: NSEvent) -> Bool {
+        isManualAICorrectionKeyDown(keyCode: event.keyCode, modifierFlags: event.modifierFlags)
     }
 
     private static func shouldDismissAISuggestionOnKeyDown(_ event: NSEvent) -> Bool {

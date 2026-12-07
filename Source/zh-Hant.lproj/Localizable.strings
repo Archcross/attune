@@ -289,7 +289,7 @@
 "AI suggestion: %@ (tap ⌥)" = "建議：%@（單按 ⌥ 採納）";
 "AI Protected Terms:" = "AI 專名白名單：";
 "Comma or newline separated (e.g. names, terms)" = "以逗號、頓號或換行分隔（例：人名、公司名）";
-"Protected terms will not be modified by AI. Press ⌃⌥↩ while composing to check the full buffer." = "白名單內的詞彙不會被 AI 改寫。組字中按 ⌃⌥↩ 可手動校對整段文字。";
+"Protected terms will not be modified by AI. Press ⌥↩ while composing to check the full buffer." = "白名單內的詞彙不會被 AI 改寫。組字中按 ⌥↩ 可手動校對整段文字。";
 "AI Checking…" = "AI 校對中…";
 "AI No Changes Needed" = "AI 確認無誤";
 "AI Check Timed Out" = "AI 校對逾時";
