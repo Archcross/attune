@@ -1096,10 +1096,10 @@ final class HomophoneCorrectionTests {
         #expect(engine.snapshots.map(\.currentValue).joined() == (switchField ? "開門，" : "開書，"))
     }
 
-    @Test("第二級晚到結果在開始拼音、版本改變或切欄位後失效")
+    @Test("晚到的建議在繼續打字後仍會出現，原文改變或切欄位後失效")
     @MainActor
-    func testLateSuggestionIsInvalidated() async {
-        for change in 0..<3 {
+    func testLateSuggestionSurvivesTyping() async {
+        for change in 0..<4 {
             let engine = MockHomophoneEngine()
             engine.dictionary = ["ㄕㄨ": ["書"], "ㄎㄞ-ㄕㄨ": ["開書"]]
             let model = MockHomophoneModel { _ in
@@ -1117,19 +1117,26 @@ final class HomophoneCorrectionTests {
             coordinator.handleCompositionUpdated(
                 isInputtingState: true, canApply: { activeField },
                 onSuggestion: { _ in suggestions += 1; return true }
-            ) { _ in Issue.record("晚到結果不應套用") }
+            ) { _ in Issue.record("建議未經採納不應套用") }
 
             switch change {
             case 0:
+                coordinator.beginInput()
                 engine.isReadingBufferEmpty = false
                 coordinator.handleCompositionUpdated(isInputtingState: true) { _ in }
             case 1:
                 coordinator.beginInput()
+                engine.append(reading: "ㄚ", value: "阿")
+                coordinator.handleCompositionUpdated(isInputtingState: true) { _ in }
+            case 2:
+                engine.snapshots.removeLast(2)
+                coordinator.handleCompositionUpdated(isInputtingState: true) { _ in }
             default:
                 activeField = false
             }
             try? await Task.sleep(nanoseconds: 80_000_000)
-            #expect(suggestions == 0)
+            await waitUntil { (suggestions > 0) == (change < 2) }
+            #expect((suggestions > 0) == (change < 2))
             #expect(engine.appliedReplacements.isEmpty)
         }
     }
@@ -1192,7 +1199,7 @@ final class HomophoneCorrectionTests {
             coordinator.handleCompositionUpdated(
                 isInputtingState: true, onSuggestion: { displayed = $0; return true }
             ) { applied = $0.composingBuffer }
-            if stale { coordinator.beginInput() }
+            if stale { coordinator.cancelPendingCorrection() }
             try? await Task.sleep(for: .milliseconds(60))
             await waitUntil {
                 (model.requestCount == 1)
@@ -2154,9 +2161,9 @@ final class HomophoneCorrectionTests {
         #expect(HomophoneCorrectionCoordinator.timeoutNanoseconds(forCharacterCount: 40) == 2_500_000_000)
     }
 
-    @Test("建議條於句段後方輕微續打內保持留存且仍可套用，超過上限或回頭改動則關閉")
+    @Test("繼續打字時建議與標示保留且仍可套用，原文改動才關閉")
     @MainActor
-    func testSuggestionSurvivesLightTrailingTypingAndStillApplies() async {
+    func testSuggestionSurvivesTrailingTypingAndStillApplies() async {
         let engine = MockHomophoneEngine()
         engine.dictionary = ["ㄕㄨ": ["書"], "ㄎㄞ-ㄕㄨ": ["開書"]]
         let model = MockHomophoneModel { _ in "開書，" }
@@ -2206,14 +2213,16 @@ final class HomophoneCorrectionTests {
         #expect(applied == "開書，阿吧")
         #expect(engine.snapshots.map(\.currentValue).joined() == "開書，阿吧")
 
-        // 第二輪：後方續打超過 6 字時應自動關閉建議
+        // 第二輪：後方續打很多字仍保留，退格到原文才關閉
         let engine2 = MockHomophoneEngine()
         engine2.dictionary = ["ㄕㄨ": ["書"], "ㄎㄞ-ㄕㄨ": ["開書"]]
         var dismissals2 = 0
         var displayed2 = false
+        var marks2: [[NSRange]] = []
         let coordinator2 = HomophoneCorrectionCoordinator(
             model: MockHomophoneModel { _ in "開書，" }, engine: engine2, isEnabledProvider: { true },
-            onSuggestionDismissed: { dismissals2 += 1 })
+            onSuggestionDismissed: { dismissals2 += 1 },
+            onSuggestionMarksChanged: { marks2.append($0) })
         engine2.append(reading: "ㄎㄞ", value: "開")
         engine2.append(reading: "ㄇㄣˊ", value: "門")
         coordinator2.handleCompositionUpdated(isInputtingState: true) { _ in }
@@ -2224,12 +2233,81 @@ final class HomophoneCorrectionTests {
         try? await Task.sleep(nanoseconds: 40_000_000)
         await waitUntil { displayed2 }
         #expect(displayed2)
-        for _ in 0..<7 {
+        for _ in 0..<20 {
             engine2.append(reading: "ㄚ", value: "阿")
+            coordinator2.beginInput()
             coordinator2.handleCompositionUpdated(isInputtingState: true) { _ in }
         }
+        engine2.snapshots.removeLast(20)
+        coordinator2.handleCompositionUpdated(isInputtingState: true) { _ in }
+        #expect(dismissals2 == 0)
+        #expect(marks2 == [[NSRange(location: 1, length: 1)]])
+        engine2.snapshots.removeLast()
+        coordinator2.handleCompositionUpdated(isInputtingState: true) { _ in }
         #expect(dismissals2 == 1)
+        #expect(marks2.last == [])
         #expect(!coordinator2.handleSuggestionKey(.accept))
+    }
+
+    @Test("前一段還在檢查時後一段排隊，兩段的建議依序採納")
+    @MainActor
+    func testRequestsQueueAndSuggestionsTakeTurns() async {
+        for ignoresFirst in [false, true] {
+            let engine = MockHomophoneEngine()
+            engine.dictionary = ["ㄕㄨ": ["書"], "ㄎㄞ-ㄕㄨ": ["開書"], "ㄍㄨㄢ-ㄕㄨ": ["關書"]]
+            var requests: [String] = []
+            let model = MockHomophoneModel { request in
+                await MainActor.run { requests.append(request.text) }
+                try? await Task.sleep(nanoseconds: 60_000_000)
+                return request.text.replacingOccurrences(of: "門", with: "書")
+            }
+            var displayed: String?
+            var marks: [NSRange] = []
+            var scopes: [AICorrectionAnalysisScope?] = []
+            let coordinator = HomophoneCorrectionCoordinator(
+                model: model, engine: engine, isEnabledProvider: { true },
+                onSuggestionDismissed: { displayed = nil },
+                onAnalysisStateChanged: { scopes.append($0) },
+                onSuggestionMarksChanged: { marks = $0 })
+            for (reading, value) in [
+                ("ㄎㄞ", "開"), ("ㄇㄣˊ", "門"), ("_punctuation", "，"),
+                ("ㄍㄨㄢ", "關"), ("ㄇㄣˊ", "門"), ("_punctuation", "，"),
+            ] {
+                coordinator.beginInput()
+                engine.append(reading: reading, value: value)
+                coordinator.handleCompositionUpdated(
+                    isInputtingState: true, onSuggestion: { displayed = $0; return true }) { _ in }
+            }
+            await waitUntil { marks.count == 2 }
+            #expect(requests == ["開門，", "關門，"])
+            #expect(scopes == [
+                AICorrectionAnalysisScope(utf16Range: NSRange(location: 0, length: 3), isManual: false),
+                AICorrectionAnalysisScope(utf16Range: NSRange(location: 3, length: 3), isManual: false),
+                nil,
+            ])
+            #expect(displayed == "開書，")
+            #expect(marks == [NSRange(location: 1, length: 1), NSRange(location: 4, length: 1)])
+
+            #expect(coordinator.handleSuggestionKey(ignoresFirst ? .ignore : .accept))
+            #expect(displayed == "關書，")
+            #expect(marks == [NSRange(location: 4, length: 1)])
+            #expect(coordinator.handleSuggestionKey(.accept))
+            #expect(displayed == nil)
+            #expect(marks.isEmpty)
+            #expect(engine.snapshots.map(\.currentValue).joined()
+                == (ignoresFirst ? "開門，關書，" : "開書，關書，"))
+        }
+    }
+
+    @Test("建議標示畫在要改的字下方，直排畫在側邊")
+    func testSuggestionMarkPlacement() {
+        let rect = NSRect(x: 100, y: 200, width: 18, height: 22)
+        let horizontal = AICorrectionWaveLayout.markPlacement(textRect: rect, usesVerticalText: false)
+        #expect(horizontal.frame.minX == 100 && horizontal.frame.width == 18)
+        #expect(horizontal.frame.minY < 200 && horizontal.frame.maxY < rect.midY)
+        let vertical = AICorrectionWaveLayout.markPlacement(textRect: rect, usesVerticalText: true)
+        #expect(vertical.frame.minY == 200 && vertical.frame.height == 22)
+        #expect(vertical.frame.maxX > rect.maxX && vertical.frame.minX > rect.midX)
     }
 
     // MARK: - 台灣近音補強、AI 專名白名單、前文語境與模式 C 手動校對測試
@@ -2577,7 +2655,7 @@ final class HomophoneCorrectionTests {
             frame: (Int) -> NSRect?
         ) throws -> [NSRect] {
             AICorrectionHighlightLayout.rects(
-                for: try #require(AICorrectionHighlight(from: original, to: corrected)),
+                for: try #require(AICorrectionHighlight(from: original, to: corrected)).utf16Ranges,
                 in: corrected, usesVerticalText: vertical, frameProvider: frame)
         }
         // 宿主只回報 1pt 寬的插入點時，以下一個字的起點推算。

@@ -102,13 +102,19 @@ class AttuneInputMethodController: IMKInputController {
     private let aiAnalysisWaveController = AICorrectionWaveOverlayController()
     private var aiSuggestionAnchor: AICorrectionFieldAnchor?
     private var activeAIAnalysisScope: AICorrectionAnalysisScope?
+    private var aiSuggestionMarks: [NSRange] = []
+    private var aiSuggestionMarkControllers: [AICorrectionWaveOverlayController] = []
     private var activeAIHighlight: AICorrectionHighlight?
     private var isManualAICheckTooltipShowing = false
     private(set) lazy var homophoneCorrectionCoordinator = HomophoneCorrectionCoordinator(
         model: HomophoneCorrectionModelFactory.makeDefaultModel(),
         engine: KeyHandlerHomophoneEngine(keyHandler: keyHandler),
         onSuggestionDismissed: { [weak self] in self?.hideAISuggestion() },
-        onAnalysisStateChanged: { [weak self] scope in self?.handleAIAnalysisStateChanged(scope) }
+        onAnalysisStateChanged: { [weak self] scope in self?.handleAIAnalysisStateChanged(scope) },
+        onSuggestionMarksChanged: { [weak self] marks in
+            self?.aiSuggestionMarks = marks
+            self?.updateAISuggestionMarks()
+        }
     )
 
     // Share the stored issues, so a set of issues is shown as notification only once.
@@ -302,15 +308,13 @@ class AttuneInputMethodController: IMKInputController {
                 correction.cancelPendingCorrection()
                 return false
             }
-            var handledSuggestion = false
             if canHandleAISuggestion(client: client) {
                 let action = AICorrectionSuggestionKeyAction(
                     keyCode: event.keyCode, modifierFlags: event.modifierFlags)
-                if action != .passThrough || Self.shouldDismissAISuggestionOnKeyDown(event) {
-                    if correction.handleSuggestionKey(action) {
-                        return true
-                    }
-                    handledSuggestion = true
+                if action != .passThrough || Self.shouldDismissAISuggestionOnKeyDown(event),
+                    correction.handleSuggestionKey(action)
+                {
+                    return true
                 }
             }
             if Self.isManualAICorrectionKeyDown(event),
@@ -334,9 +338,7 @@ class AttuneInputMethodController: IMKInputController {
                 }
                 return true
             }
-            if !handledSuggestion && !canHandleAISuggestion(client: client) {
-                correction.beginInput()
-            }
+            correction.beginInput()
             if let textToCommit = ShiftEnterNewlineHandler.composingTextToCommit(
                 event: event,
                 state: state,
@@ -484,6 +486,7 @@ class AttuneInputMethodController: IMKInputController {
         isManualAICorrectionKeyDown(keyCode: event.keyCode, modifierFlags: event.modifierFlags)
     }
 
+    /// 送出、移動游標或使用快捷鍵時收起建議。打字與退格不在此列，原文改變時由協調器收起。
     private static func shouldDismissAISuggestionOnKeyDown(_ event: NSEvent) -> Bool {
         let modifiers = event.modifierFlags.intersection([.command, .control])
         if !modifiers.isEmpty {
@@ -492,8 +495,7 @@ class AttuneInputMethodController: IMKInputController {
         switch Int(event.keyCode) {
         case kVK_Return, kVK_ANSI_KeypadEnter, kVK_Tab, kVK_Escape,
             kVK_LeftArrow, kVK_RightArrow, kVK_UpArrow, kVK_DownArrow,
-            kVK_Home, kVK_End, kVK_PageUp, kVK_PageDown,
-            kVK_Delete, kVK_ForwardDelete:
+            kVK_Home, kVK_End, kVK_PageUp, kVK_PageDown:
             return true
         default:
             return false
@@ -578,6 +580,35 @@ class AttuneInputMethodController: IMKInputController {
         aiAnalysisWaveController.hide()
     }
 
+    /// 建議等待採納時，在要改的字下方保留波浪。宿主沒有回報位置時只顯示建議文字。
+    private func updateAISuggestionMarks() {
+        var placements: [AICorrectionWaveLayout.Placement] = []
+        if let location = aiSuggestionMarks.first?.location,
+            let client = currentClient as? IMKTextInput, isActiveAIClient(client),
+            let inputting = state as? InputState.Inputting,
+            let anchor = candidateTextFrameWithOrientation(at: location, client: client)
+        {
+            placements = AICorrectionHighlightLayout.rects(
+                for: aiSuggestionMarks, in: inputting.composingBuffer,
+                usesVerticalText: anchor.usesVerticalText,
+                frameProvider: { [weak self] in self?.candidateTextFrame(at: $0, client: client) }
+            ).map {
+                AICorrectionWaveLayout.markPlacement(
+                    textRect: $0, usesVerticalText: anchor.usesVerticalText)
+            }
+        }
+        while aiSuggestionMarkControllers.count < placements.count {
+            aiSuggestionMarkControllers.append(AICorrectionWaveOverlayController(animates: false))
+        }
+        for (index, controller) in aiSuggestionMarkControllers.enumerated() {
+            if placements.indices.contains(index) {
+                controller.show(placement: placements[index])
+            } else {
+                controller.hide()
+            }
+        }
+    }
+
     private func candidateTextFrameWithOrientation(
         at index: Int, client: IMKTextInput
     ) -> (rect: NSRect, usesVerticalText: Bool)? {
@@ -635,7 +666,7 @@ class AttuneInputMethodController: IMKInputController {
             let anchor = candidateTextFrameWithOrientation(at: location, client: client)
         else { return [] }
         return AICorrectionHighlightLayout.rects(
-            for: highlight, in: inputting.composingBuffer, usesVerticalText: anchor.usesVerticalText,
+            for: highlight.utf16Ranges, in: inputting.composingBuffer, usesVerticalText: anchor.usesVerticalText,
             frameProvider: { [weak self] in self?.candidateTextFrame(at: $0, client: client) })
     }
 
@@ -913,6 +944,7 @@ extension AttuneInputMethodController {
         if let scope = activeAIAnalysisScope, isActiveAIClient(client) {
             updateAIAnalysisWave(scope: scope, client: client)
         }
+        if !aiSuggestionMarks.isEmpty { updateAISuggestionMarks() }
         updateAICorrectionHighlight(inputting: state, client: client)
     }
 

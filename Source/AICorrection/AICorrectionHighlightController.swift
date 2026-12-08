@@ -62,14 +62,14 @@ struct AICorrectionHighlight: Equatable, Sendable {
     }
 }
 
-/// 由宿主回報的字元矩形計算黃底位置。位置無法確定時不顯示，避免標到別的字。
+/// 由宿主回報的字元矩形計算要標示的文字位置。位置無法確定時不顯示，避免標到別的字。
 enum AICorrectionHighlightLayout {
     /// 比例文字的單字寬度不會超過行高的這個倍數，超過代表宿主回報的是整段或整行。
     private static let maximumAdvanceRatio: CGFloat = 2.0
     private static let minimumReportedRatio: CGFloat = 0.3
 
     static func rects(
-        for highlight: AICorrectionHighlight,
+        for utf16Ranges: [NSRange],
         in composingBuffer: String,
         usesVerticalText: Bool,
         frameProvider: (Int) -> NSRect?
@@ -92,7 +92,7 @@ enum AICorrectionHighlightLayout {
         }
 
         var result: [NSRect] = []
-        for range in highlight.utf16Ranges {
+        for range in utf16Ranges {
             var line: NSRect?
             for (offset, start) in starts.enumerated() where NSLocationInRange(start, range) {
                 let next = offset + 1 < starts.count ? starts[offset + 1] : end

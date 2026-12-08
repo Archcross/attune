@@ -146,6 +146,20 @@ enum AICorrectionWaveLayout {
             isFallbackIndicator: isFallbackIndicator)
     }
 
+    /// 在指定的文字矩形旁畫一段波浪，標出等待採納的建議要改哪裡。
+    static func markPlacement(textRect: NSRect, usesVerticalText: Bool) -> Placement {
+        Placement(
+            frame: usesVerticalText
+                ? NSRect(
+                    x: textRect.maxX - verticalLeadingOffset, y: textRect.minY,
+                    width: bandThickness, height: textRect.height)
+                : NSRect(
+                    x: textRect.minX, y: textRect.minY - horizontalBottomOffset,
+                    width: textRect.width, height: bandThickness),
+            usesVerticalText: usesVerticalText,
+            isFallbackIndicator: false)
+    }
+
     static func isValidFrame(_ rect: NSRect?) -> Bool {
         guard let rect else { return false }
         guard rect.origin.x.isFinite, rect.origin.y.isFinite,
@@ -442,17 +456,19 @@ final class AICorrectionWaveView: NSView {
     }
 }
 
-/// 在進行裝置端 AI 分析時，顯示於組字區下方的透明動態波浪底線覆蓋層視窗控制器。
+/// 顯示於組字區下方的透明波浪底線視窗。檢查中會動，標示建議時靜止。
 @MainActor
 final class AICorrectionWaveOverlayController: NSWindowController {
     private let waveView: AICorrectionWaveView
+    private let animates: Bool
     private var currentPlacement: AICorrectionWaveLayout.Placement?
 
     var isVisible: Bool {
         window?.isVisible == true
     }
 
-    init() {
+    init(animates: Bool = true) {
+        self.animates = animates
         let initialFrame = NSRect(x: 0.0, y: 0.0, width: 36.0, height: AICorrectionWaveLayout.bandThickness)
         let panel = NSPanel(
             contentRect: initialFrame,
@@ -503,7 +519,7 @@ final class AICorrectionWaveOverlayController: NSWindowController {
 
         window.setFrame(placement.frame, display: false)
         waveView.frame = NSRect(origin: .zero, size: placement.frame.size)
-        waveView.configure(usesVerticalText: placement.usesVerticalText, animate: true)
+        waveView.configure(usesVerticalText: placement.usesVerticalText, animate: animates)
         window.orderFront(nil)
         currentPlacement = placement
     }

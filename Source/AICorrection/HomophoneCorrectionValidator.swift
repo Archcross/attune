@@ -222,6 +222,18 @@ struct HomophoneCorrectionPlan: Equatable, Sendable {
         HomophoneCorrectionPlan(tier: .suggestion, replacements: replacements, correctedText: correctedText)
     }
 
+    /// 原文中會被改掉的位置。補字沒有對應的原文，標示它後面的字。
+    var markedIndices: [Int] {
+        replacements.flatMap { edit -> [Int] in
+            let characters = edit.nodes.flatMap { $0.value.map(String.init) }
+            guard characters.count == edit.originalValues.count else {
+                return Array(edit.startIndex..<max(edit.endIndex, edit.startIndex + 1))
+            }
+            return characters.indices.filter { characters[$0] != edit.originalValues[$0] }
+                .map { edit.startIndex + $0 }
+        }
+    }
+
     var hasInsertion: Bool { replacements.contains { $0.addedPositions > 0 } }
 
     func remap(_ index: Int) -> Int {
