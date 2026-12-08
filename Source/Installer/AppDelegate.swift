@@ -201,6 +201,14 @@ class AppDelegate: NSWindowController, NSApplicationDelegate {
             return
         }
 
+        // 下載的安裝程式帶有隔離標記，複製時會一起帶過去，系統就會擋下剛裝好的輸入法。
+        // 使用者已經允許並執行安裝程式，這裡只清除它剛放進去的這一份。
+        let xattrTask = Process()
+        xattrTask.launchPath = "/usr/bin/xattr"
+        xattrTask.arguments = ["-dr", "com.apple.quarantine", (kTargetPartialPath as NSString).expandingTildeInPath]
+        xattrTask.launch()
+        xattrTask.waitUntilExit()
+
         guard let imeBundle = Bundle(path: (kTargetPartialPath as NSString).expandingTildeInPath),
               let imeIdentifier = imeBundle.bundleIdentifier
                 else {
