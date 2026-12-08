@@ -146,7 +146,7 @@ enum AICorrectionWaveLayout {
             isFallbackIndicator: isFallbackIndicator)
     }
 
-    private static func isValidFrame(_ rect: NSRect?) -> Bool {
+    static func isValidFrame(_ rect: NSRect?) -> Bool {
         guard let rect else { return false }
         guard rect.origin.x.isFinite, rect.origin.y.isFinite,
             rect.size.width.isFinite, rect.size.height.isFinite
@@ -176,11 +176,11 @@ enum AICorrectionWaveLayout {
         return nil
     }
 
-    private static func isSameRow(_ a: NSRect, _ b: NSRect) -> Bool {
+    static func isSameRow(_ a: NSRect, _ b: NSRect) -> Bool {
         abs(a.minY - b.minY) <= max(4.0, max(a.height, b.height) * 0.6)
     }
 
-    private static func isSameColumn(_ a: NSRect, _ b: NSRect) -> Bool {
+    static func isSameColumn(_ a: NSRect, _ b: NSRect) -> Bool {
         abs(a.minX - b.minX) <= max(4.0, max(a.width, b.width) * 0.6)
     }
 

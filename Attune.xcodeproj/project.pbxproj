@@ -91,6 +91,7 @@
 		A10000042F00000100000003 /* HomophoneCorrectionValidator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000042F00000100000004 /* HomophoneCorrectionValidator.swift */; };
 		A10000042F00000100000005 /* HomophoneCorrectionCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000042F00000100000006 /* HomophoneCorrectionCoordinator.swift */; };
 		A10000042F0000010000000C /* AICorrectionWaveOverlayController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000042F0000010000000D /* AICorrectionWaveOverlayController.swift */; };
+		A10000042F0000010000000E /* AICorrectionHighlightController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000042F0000010000000F /* AICorrectionHighlightController.swift */; };
 		A1000004A00000010000000C /* HomophoneCandidateSelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000004A00000010000000D /* HomophoneCandidateSelection.swift */; };
 		A10000042F00000100000008 /* FoundationModels.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A10000042F00000100000009 /* FoundationModels.framework */; settings = {ATTRIBUTES = (Weak, ); }; };
 		D485D3B92796A8A000657FF3 /* PreferencesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D485D3B82796A8A000657FF3 /* PreferencesTests.swift */; };
@@ -257,6 +258,7 @@
 		A10000042F00000100000004 /* HomophoneCorrectionValidator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomophoneCorrectionValidator.swift; sourceTree = "<group>"; };
 		A10000042F00000100000006 /* HomophoneCorrectionCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomophoneCorrectionCoordinator.swift; sourceTree = "<group>"; };
 		A10000042F0000010000000D /* AICorrectionWaveOverlayController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AICorrectionWaveOverlayController.swift; sourceTree = "<group>"; };
+		A10000042F0000010000000F /* AICorrectionHighlightController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AICorrectionHighlightController.swift; sourceTree = "<group>"; };
 		A1000004A00000010000000D /* HomophoneCandidateSelection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomophoneCandidateSelection.swift; sourceTree = "<group>"; };
 		A10000042F00000100000009 /* FoundationModels.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = FoundationModels.framework; path = System/Library/Frameworks/FoundationModels.framework; sourceTree = SDKROOT; };
 		D485D3B82796A8A000657FF3 /* PreferencesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferencesTests.swift; sourceTree = "<group>"; };
@@ -531,6 +533,7 @@
 				A10000042F00000100000004 /* HomophoneCorrectionValidator.swift */,
 				A10000042F00000100000006 /* HomophoneCorrectionCoordinator.swift */,
 				A10000042F0000010000000D /* AICorrectionWaveOverlayController.swift */,
+				A10000042F0000010000000F /* AICorrectionHighlightController.swift */,
 				A1000004A00000010000000D /* HomophoneCandidateSelection.swift */,
 			);
 			path = AICorrection;
@@ -802,6 +805,7 @@
 				A10000042F00000100000003 /* HomophoneCorrectionValidator.swift in Sources */,
 				A10000042F00000100000005 /* HomophoneCorrectionCoordinator.swift in Sources */,
 				A10000042F0000010000000C /* AICorrectionWaveOverlayController.swift in Sources */,
+				A10000042F0000010000000E /* AICorrectionHighlightController.swift in Sources */,
 				A1000004A00000010000000C /* HomophoneCandidateSelection.swift in Sources */,
 				D44FB74527915565003C80A6 /* Preferences.swift in Sources */,
 				6A660A702EAF371000D53D7B /* ByteBlockBackedDictionary.cpp in Sources */,

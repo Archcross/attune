@@ -2551,6 +2551,79 @@ final class HomophoneCorrectionTests {
         #expect(missing == nil)
     }
 
+    @Test("校正標示只涵蓋真正改掉的字，並在該段文字改變時失效")
+    func testCorrectionHighlightRanges() throws {
+        let single = try #require(AICorrectionHighlight(from: "所以活鄧取消了。", to: "所以活動取消了。"))
+        #expect(single.utf16Ranges == [NSRange(location: 3, length: 1)])
+        #expect(single.matches("所以活動取消了。"))
+        #expect(single.matches("所以活動取消了。改ㄊ"))
+        #expect(!single.matches("所以活"))
+        #expect(!single.matches("那所以活動取消了。"))
+
+        // 兩處修改、含雙碼元字元與漏字補回。
+        let multiple = try #require(AICorrectionHighlight(from: "😀再家開匯", to: "😀在家開會"))
+        #expect(multiple.utf16Ranges == [NSRange(location: 2, length: 1), NSRange(location: 5, length: 1)])
+        let inserted = try #require(AICorrectionHighlight(from: "今天天很好", to: "今天天氣很好"))
+        #expect(inserted.utf16Ranges == [NSRange(location: 3, length: 1)])
+
+        #expect(AICorrectionHighlight(from: "好好的", to: "好的") == nil)
+        #expect(AICorrectionHighlight(from: "一樣", to: "一樣") == nil)
+    }
+
+    @Test("校正標示位置涵蓋插入點寬度、末字、換行、直排，並在位置不可靠時不顯示")
+    func testCorrectionHighlightLayout() throws {
+        func rects(
+            _ original: String, _ corrected: String, vertical: Bool = false,
+            frame: (Int) -> NSRect?
+        ) throws -> [NSRect] {
+            AICorrectionHighlightLayout.rects(
+                for: try #require(AICorrectionHighlight(from: original, to: corrected)),
+                in: corrected, usesVerticalText: vertical, frameProvider: frame)
+        }
+        // 宿主只回報 1pt 寬的插入點時，以下一個字的起點推算。
+        let caret: (Int) -> NSRect? = { NSRect(x: 100 + CGFloat($0) * 18, y: 200, width: 1, height: 22) }
+        #expect(try rects("活鄧取消", "活動取消", frame: caret)
+            == [NSRect(x: 118, y: 200, width: 18, height: 22)])
+        // 末字沒有下一個位置時，沿用回報寬度或前一個字的寬度。
+        #expect(try rects("活鄧", "活動", frame: { $0 < 2 ? caret($0) : nil })
+            == [NSRect(x: 118, y: 200, width: 18, height: 22)])
+        #expect(try rects("活鄧", "活動", frame: {
+            $0 < 2 ? NSRect(x: 100 + CGFloat($0) * 18, y: 200, width: 18, height: 22) : nil
+        }) == [NSRect(x: 118, y: 200, width: 18, height: 22)])
+        // 連續兩字跨行時分成兩塊。
+        #expect(try rects("甲乙丙丁", "甲活動丁", frame: {
+            $0 < 2
+                ? NSRect(x: 500 + CGFloat($0) * 20, y: 200, width: 20, height: 22)
+                : NSRect(x: 120 + CGFloat($0 - 2) * 20, y: 170, width: 20, height: 22)
+        }) == [NSRect(x: 520, y: 200, width: 20, height: 22), NSRect(x: 120, y: 170, width: 20, height: 22)])
+        // 直排由上往下。
+        #expect(try rects("活鄧取", "活動取", vertical: true, frame: {
+            NSRect(x: 600, y: 400 - CGFloat($0) * 20, width: 22, height: 20)
+        }) == [NSRect(x: 600, y: 380, width: 22, height: 20)])
+        // 每個位置都回報同一個游標，或完全沒有位置時不顯示。
+        #expect(try rects("活鄧取消", "活動取消", frame: { _ in
+            NSRect(x: 320, y: 240, width: 0, height: 18)
+        }).isEmpty)
+        #expect(try rects("活鄧取消", "活動取消", frame: { _ in nil }).isEmpty)
+    }
+
+    @Test("校正標示停留 2 秒後淡出並收起")
+    @MainActor
+    func testCorrectionHighlightFadesOut() async throws {
+        let controller = AICorrectionHighlightController()
+        controller.show(rects: [NSRect(x: 100, y: 100, width: 18, height: 22)])
+        #expect(controller.isVisible)
+        try await Task.sleep(nanoseconds: 1_500_000_000)
+        #expect(controller.isVisible)
+        controller.move(to: [NSRect(x: 140, y: 100, width: 18, height: 22)])
+        #expect(controller.window?.frame.minX == 140)
+        try await Task.sleep(nanoseconds: 2_000_000_000)
+        #expect(!controller.isVisible)
+
+        controller.show(rects: [])
+        #expect(!controller.isVisible)
+    }
+
     @Test("HomophoneCorrectionCoordinator 分析狀態回呼能正確配對開始、完成、逾時、取消與覆蓋")
     @MainActor
     func testCoordinatorEmitsAnalysisScopeLifecycleEvents() async {

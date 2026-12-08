@@ -86,6 +86,7 @@ class AttuneInputMethodController: IMKInputController {
     private static let tooltipController = TooltipController()
     private static let modeTooltipController = TooltipController()
     private static let aiCorrectionTooltipController = TooltipController()
+    private static let aiCorrectionHighlightController = AICorrectionHighlightController()
     private static let shiftToggleLogger = Logger(
         subsystem: "com.archcross.inputmethod.Attune", category: "ShiftToggle")
 
@@ -101,6 +102,7 @@ class AttuneInputMethodController: IMKInputController {
     private let aiAnalysisWaveController = AICorrectionWaveOverlayController()
     private var aiSuggestionAnchor: AICorrectionFieldAnchor?
     private var activeAIAnalysisScope: AICorrectionAnalysisScope?
+    private var activeAIHighlight: AICorrectionHighlight?
     private var isManualAICheckTooltipShowing = false
     private(set) lazy var homophoneCorrectionCoordinator = HomophoneCorrectionCoordinator(
         model: HomophoneCorrectionModelFactory.makeDefaultModel(),
@@ -176,6 +178,7 @@ class AttuneInputMethodController: IMKInputController {
         isManualAICheckTooltipShowing = false
         activeAIAnalysisScope = nil
         hideAIAnalysisWave()
+        hideAICorrectionHighlight()
         AttuneInputMethodController.modeTooltipController.hide()
         AttuneInputMethodController.aiCorrectionTooltipController.hide()
         homophoneCorrectionCoordinator.reset()
@@ -210,6 +213,7 @@ class AttuneInputMethodController: IMKInputController {
     override func commitComposition(_ client: Any!) {
         activeAIAnalysisScope = nil
         hideAIAnalysisWave()
+        hideAICorrectionHighlight()
         homophoneCorrectionCoordinator.reset()
         keyHandler.handleForceCommit(stateCallback: { newState in
             self.handle(state: newState, client: client)
@@ -232,6 +236,7 @@ class AttuneInputMethodController: IMKInputController {
         if [.leftMouseDown, .rightMouseDown, .otherMouseDown].contains(event.type) {
             aiSuggestionTapDetector.cancel()
             homophoneCorrectionCoordinator.cancelPendingCorrection()
+            hideAICorrectionHighlight()
             return false
         }
         if let client {
@@ -317,9 +322,7 @@ class AttuneInputMethodController: IMKInputController {
                         self?.showAISuggestion(text, client: originClient) == true
                     },
                     onApply: { [weak self] updatedState in
-                        guard let self, self.isActiveAIClient(originClient) else { return }
-                        self.handle(state: updatedState, client: originClient)
-                        self.showAICorrectionIndicator(client: originClient)
+                        self?.applyAICorrection(updatedState, client: originClient)
                     },
                     onOutcome: { [weak self] outcome in
                         self?.handleManualAICorrectionOutcome(outcome, client: originClient)
@@ -407,9 +410,7 @@ class AttuneInputMethodController: IMKInputController {
                         self?.showAISuggestion(text, client: originClient) == true
                     }
                 ) { [weak self] updatedState in
-                    guard let self, self.isActiveAIClient(originClient) else { return }
-                    self.handle(state: updatedState, client: originClient)
-                    self.showAICorrectionIndicator(client: originClient)
+                    self?.applyAICorrection(updatedState, client: originClient)
                 }
             }
         }
@@ -600,6 +601,50 @@ class AttuneInputMethodController: IMKInputController {
         return nil
     }
 
+    private func applyAICorrection(_ updatedState: InputState.Inputting, client: IMKTextInput) {
+        guard isActiveAIClient(client), let original = state as? InputState.Inputting else { return }
+        let highlight = AICorrectionHighlight(
+            from: original.composingBuffer, to: updatedState.composingBuffer)
+        hideAICorrectionHighlight()
+        handle(state: updatedState, client: client)
+        showAICorrectionIndicator(client: client)
+        guard let highlight else { return }
+        let rects = aiCorrectionHighlightRects(highlight, inputting: updatedState, client: client)
+        guard !rects.isEmpty else { return }
+        activeAIHighlight = highlight
+        Self.aiCorrectionHighlightController.show(rects: rects)
+    }
+
+    /// 繼續打字時讓黃底跟著校正過的字。那段文字改變時收起。
+    private func updateAICorrectionHighlight(inputting: InputState.Inputting, client: IMKTextInput) {
+        guard let highlight = activeAIHighlight else { return }
+        guard Self.aiCorrectionHighlightController.isVisible,
+            isActiveAIClient(client), highlight.matches(inputting.composingBuffer)
+        else {
+            hideAICorrectionHighlight()
+            return
+        }
+        Self.aiCorrectionHighlightController.move(
+            to: aiCorrectionHighlightRects(highlight, inputting: inputting, client: client))
+    }
+
+    private func aiCorrectionHighlightRects(
+        _ highlight: AICorrectionHighlight, inputting: InputState.Inputting, client: IMKTextInput
+    ) -> [NSRect] {
+        guard let location = highlight.utf16Ranges.first?.location,
+            let anchor = candidateTextFrameWithOrientation(at: location, client: client)
+        else { return [] }
+        return AICorrectionHighlightLayout.rects(
+            for: highlight, in: inputting.composingBuffer, usesVerticalText: anchor.usesVerticalText,
+            frameProvider: { [weak self] in self?.candidateTextFrame(at: $0, client: client) })
+    }
+
+    private func hideAICorrectionHighlight() {
+        guard activeAIHighlight != nil else { return }
+        activeAIHighlight = nil
+        Self.aiCorrectionHighlightController.hide()
+    }
+
     private func showAICorrectionIndicator(client: Any?) {
         isManualAICheckTooltipShowing = false
         guard let client = client as? IMKTextInput, let inputting = state as? InputState.Inputting,
@@ -692,6 +737,7 @@ extension AttuneInputMethodController {
         if !(newState is InputState.Inputting) {
             homophoneCorrectionCoordinator.cancelPendingCorrection()
             hideAIAnalysisWave()
+            hideAICorrectionHighlight()
         }
 
         switch newState {
@@ -867,6 +913,7 @@ extension AttuneInputMethodController {
         if let scope = activeAIAnalysisScope, isActiveAIClient(client) {
             updateAIAnalysisWave(scope: scope, client: client)
         }
+        updateAICorrectionHighlight(inputting: state, client: client)
     }
 
     private func handle(state: InputState.Marking, previous: InputState, client: Any?) {
