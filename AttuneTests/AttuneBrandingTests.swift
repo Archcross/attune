@@ -40,8 +40,9 @@ final class AttuneBrandingTests {
         #expect(
             info?["InputMethodConnectionName"] as? String
                 == "com.archcross.inputmethod.Attune_Connection")
-        #expect(info?["UpdateInfoEndpoint"] == nil)
-        #expect(info?["UpdateInfoSite"] == nil)
+        #expect(
+            info?["UpdateInfoEndpoint"] as? String
+                == "https://github.com/Archcross/attune/releases/latest/download/attune-update.plist")
 
         let componentDict = info?["ComponentInputModeDict"] as? [String: Any]
         let modeList = componentDict?["tsInputModeListKey"] as? [String: Any]
@@ -125,7 +126,7 @@ final class AttuneBrandingTests {
     func testVersionAndArchCrossCopyrightMetadata() {
         let info = Bundle.main.infoDictionary
         #expect(info?["CFBundleShortVersionString"] as? String == "0.1 beta")
-        #expect(info?["CFBundleVersion"] as? String == "1")
+        #expect(info?["CFBundleVersion"] as? String == "2")
 
         let copyright = info?["NSHumanReadableCopyright"] as? String ?? ""
         #expect(copyright.contains("ArchCross"))

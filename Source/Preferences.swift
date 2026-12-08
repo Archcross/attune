@@ -83,6 +83,8 @@ private let kBig5InputEnabledKey = "Big5InputEnabled"
 // Need to be populated to true by default upon first start, so the key is not private.
 let kBeepUponInputErrorKey = "BeepUponInputError"
 
+private let kCheckUpdateAutomaticallyKey = "CheckUpdateAutomatically"
+
 private let kEnableUserPhrasesInPlainBopomofo = "EnableUserPhrasesInPlainBopomofo"
 private let kAllowChangingPriorTone = "AllowChangingPriorTone"
 
@@ -292,6 +294,7 @@ class Preferences: NSObject {
         Preferences.addPhraseHookEnabled = Preferences.addPhraseHookEnabled
         Preferences.addPhraseHookPath = Preferences.addPhraseHookPath
         Preferences.beepUponInputError = Preferences.beepUponInputError
+        Preferences.checkUpdateAutomatically = Preferences.checkUpdateAutomatically
         Preferences.enableUserPhrasesInPlainBopomofo = Preferences.enableUserPhrasesInPlainBopomofo
         Preferences.allowMovingCursorWhenChoosingCandidates =
             Preferences.allowMovingCursorWhenChoosingCandidates
@@ -647,6 +650,11 @@ extension Preferences {
 }
 
 extension Preferences {
+    @UserDefault(key: kCheckUpdateAutomaticallyKey, defaultValue: true)
+    static var checkUpdateAutomatically: Bool
+}
+
+extension Preferences {
     @UserDefault(key: kEnableUserPhrasesInPlainBopomofo, defaultValue: false)
     @objc static var enableUserPhrasesInPlainBopomofo: Bool
 }
@@ -726,6 +734,8 @@ extension Preferences {
         lines.append("  - Add Phrase Hook Path: \(Preferences.addPhraseHookPath)")
         lines.append(
             "  - Beep Upon Errors: \(Preferences.beepUponInputError ? "Enabled" : "Disabled")")
+        lines.append(
+            "  - Check for Updates: \(Preferences.checkUpdateAutomatically ? "Enabled" : "Disabled")")
         lines.append(
             "  - Moving Cursor When Choosing Candidates: \(Preferences.allowMovingCursorWhenChoosingCandidates)"
         )

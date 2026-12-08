@@ -21,48 +21,76 @@
 // FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 // OTHER DEALINGS IN THE SOFTWARE.
 
+import Foundation
 import Testing
 
 @testable import Attune
 
 @Suite("Version Update API Tests")
-final class VersionUpdateApiTests {
-    @Test("Version Update API returns noNeedToUpdate when endpoint is unconfigured")
-    func testFetchVersionUpdateInfo() async {
-        let forcedResult = await withCheckedContinuation { continuation in
-            _ = VersionUpdateApi.check(forced: true) { result in
-                continuation.resume(returning: result)
-            }
-        }
+struct VersionUpdateApiTests {
+    private let currentInfo: [String: Any] = [
+        "CFBundleIdentifier": "com.archcross.inputmethod.Attune",
+        "CFBundleVersion": "9",
+        "CFBundleShortVersionString": "0.1 beta",
+    ]
 
-        switch forcedResult {
-        case let .failure(error):
-            Issue.record(error)
-        case let .success(apiResult):
-            switch apiResult {
-            case .noNeedToUpdate:
-                break
-            default:
-                Issue.record("Expected .noNeedToUpdate when UpdateInfoEndpoint is absent")
-            }
-        }
+    private func report(
+        version: String = "10", overriding overrides: [String: Any] = [:], statusCode: Int = 200,
+        preferredLanguages: [String] = ["zh-Hant-TW"]
+    ) throws -> VersionUpdateReport? {
+        var remote: [String: Any] = [
+            "CFBundleIdentifier": "com.archcross.inputmethod.Attune",
+            "CFBundleVersion": version,
+            "CFBundleShortVersionString": "0.2 beta",
+            "UpdateInfoSite": "https://github.com/Archcross/attune/releases/latest",
+            "Description": ["en": "What's new", "zh-Hant": "更新內容"],
+        ]
+        remote.merge(overrides) { $1 }
+        return try VersionUpdateApi.report(
+            data: PropertyListSerialization.data(
+                fromPropertyList: remote, format: .xml, options: 0),
+            statusCode: statusCode, currentInfo: currentInfo,
+            preferredLanguages: preferredLanguages)
+    }
 
-        let backgroundResult = await withCheckedContinuation { continuation in
-            _ = VersionUpdateApi.check(forced: false) { result in
-                continuation.resume(returning: result)
-            }
-        }
+    @Test("A higher build number is reported, compared as a number")
+    func newerVersion() throws {
+        let update = try #require(try report())
+        #expect(update.currentVersion == "9")
+        #expect(update.remoteVersion == "10")
+        #expect(update.remoteShortVersion == "0.2 beta")
+        #expect(
+            update.siteUrl.absoluteString == "https://github.com/Archcross/attune/releases/latest")
+        #expect(update.versionDescription == "更新內容")
+    }
 
-        switch backgroundResult {
-        case let .failure(error):
-            Issue.record(error)
-        case let .success(apiResult):
-            switch apiResult {
-            case .ignored:
-                break
-            default:
-                Issue.record("Expected .ignored when UpdateInfoEndpoint is absent")
-            }
+    @Test("The description follows the preferred language")
+    func descriptionLanguage() throws {
+        #expect(try report(preferredLanguages: ["en-US"])?.versionDescription == "What's new")
+        #expect(try report(overriding: ["Description": [String: String]()])?.versionDescription == "")
+    }
+
+    @Test("The same or an older version needs no update", arguments: ["9", "8", "1"])
+    func upToDate(version: String) throws {
+        #expect(try report(version: version) == nil)
+    }
+
+    @Test("A missing file is an error, not an up-to-date result")
+    func missingFile() {
+        #expect(throws: VersionUpdateApiError.self) { try report(statusCode: 404) }
+    }
+
+    @Test("Version information from another app or with an unsafe link is rejected")
+    func invalidInfo() {
+        #expect(throws: VersionUpdateApiError.self) {
+            try report(overriding: ["CFBundleIdentifier": "com.example.other"])
+        }
+        #expect(throws: VersionUpdateApiError.self) {
+            try report(overriding: ["UpdateInfoSite": "file:///Applications"])
+        }
+        #expect(throws: VersionUpdateApiError.self) {
+            try VersionUpdateApi.report(
+                data: Data("<html></html>".utf8), statusCode: 200, currentInfo: currentInfo)
         }
     }
 }

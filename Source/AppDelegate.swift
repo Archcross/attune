@@ -25,30 +25,26 @@ import Cocoa
 import FSEventStreamHelper
 import InputMethodKit
 
-private let kCheckUpdateAutomatically = "CheckUpdateAutomatically"
 private let kNextUpdateCheckDateKey = "NextUpdateCheckDate"
 private let kUpdateInfoEndpointKey = "UpdateInfoEndpoint"
 private let kUpdateInfoSiteKey = "UpdateInfoSite"
 private let kNextCheckInterval: TimeInterval = 86400.0
+/// 按下「以後再說」之後，隔這麼久才再提醒。
+private let kPostponedCheckInterval: TimeInterval = 7 * 86400.0
 private let kTimeoutInterval: TimeInterval = 60.0
 
-struct VersionUpdateReport {
-    var siteUrl: URL?
-    var currentShortVersion: String = ""
-    var currentVersion: String = ""
-    var remoteShortVersion: String = ""
-    var remoteVersion: String = ""
-    var versionDescription: String = ""
-}
-
-enum VersionUpdateApiResult {
-    case shouldUpdate(report: VersionUpdateReport)
-    case noNeedToUpdate
-    case ignored
+struct VersionUpdateReport: Equatable {
+    var siteUrl: URL
+    var currentShortVersion: String
+    var currentVersion: String
+    var remoteShortVersion: String
+    var remoteVersion: String
+    var versionDescription: String
 }
 
 enum VersionUpdateApiError: Error, LocalizedError {
     case connectionError(message: String)
+    case invalidVersionInfo
 
     var errorDescription: String? {
         switch self {
@@ -57,110 +53,74 @@ enum VersionUpdateApiError: Error, LocalizedError {
                 format: NSLocalizedString(
                     "There may be no internet connection or the server failed to respond.\n\nError message: %@",
                     comment: ""), message)
+        case .invalidVersionInfo:
+            return NSLocalizedString(
+                "The version information could not be read. Please try again later.", comment: "")
         }
     }
 }
 
+/// 下載版本資訊檔並與目前版本比較。只下載檔案，不附帶任何使用者資料。
 struct VersionUpdateApi {
+    /// 有新版時回傳內容，已是最新版時回傳 nil。結果在主執行緒送回。
     static func check(
-        forced: Bool, callback: @escaping (Result<VersionUpdateApiResult, Error>) -> Void
-    ) -> URLSessionTask? {
-        guard let infoDict = Bundle.main.infoDictionary,
-            let updateInfoURLString = infoDict[kUpdateInfoEndpointKey] as? String,
-            !updateInfoURLString.isEmpty,
-            let updateInfoURL = URL(string: (updateInfoURLString + (forced ? "?manual=yes" : "")))
-        else {
-            DispatchQueue.main.async {
-                forced ? callback(.success(.noNeedToUpdate)) : callback(.success(.ignored))
-            }
-            return nil
-        }
-
+        endpoint: URL, callback: @escaping (Result<VersionUpdateReport?, Error>) -> Void
+    ) -> URLSessionTask {
         let request = URLRequest(
-            url: updateInfoURL, cachePolicy: .reloadIgnoringLocalCacheData,
+            url: endpoint, cachePolicy: .reloadIgnoringLocalCacheData,
             timeoutInterval: kTimeoutInterval)
         let task = URLSession.shared.dataTask(with: request) { data, response, error in
-            if let error = error {
-                DispatchQueue.main.async {
-                    forced
-                        ? callback(
-                            .failure(
-                                VersionUpdateApiError.connectionError(
-                                    message: error.localizedDescription)))
-                        : callback(.success(.ignored))
+            let result = Result<VersionUpdateReport?, Error> {
+                if let error {
+                    throw VersionUpdateApiError.connectionError(message: error.localizedDescription)
                 }
-                return
+                return try report(
+                    data: data ?? Data(),
+                    statusCode: (response as? HTTPURLResponse)?.statusCode ?? 0,
+                    currentInfo: Bundle.main.infoDictionary ?? [:])
             }
-
-            do {
-                guard
-                    let plist = try PropertyListSerialization.propertyList(
-                        from: data ?? Data(), options: [], format: nil) as? [AnyHashable: Any],
-                    let remoteVersion = plist[kCFBundleVersionKey] as? String,
-                    let infoDict = Bundle.main.infoDictionary
-                else {
-                    DispatchQueue.main.async {
-                        forced ? callback(.success(.noNeedToUpdate)) : callback(.success(.ignored))
-                    }
-                    return
-                }
-
-                // TODO: Validate info (e.g. bundle identifier)
-                // TODO: Use HTML to display change log, need a new key like UpdateInfoChangeLogURL for this
-
-                let currentVersion = infoDict[kCFBundleVersionKey as String] as? String ?? ""
-                let result = currentVersion.compare(
-                    remoteVersion, options: .numeric, range: nil, locale: nil)
-
-                if result != .orderedAscending {
-                    DispatchQueue.main.async {
-                        forced ? callback(.success(.noNeedToUpdate)) : callback(.success(.ignored))
-                    }
-                    return
-                }
-
-                guard let siteInfoURLString = plist[kUpdateInfoSiteKey] as? String,
-                    let siteInfoURL = URL(string: siteInfoURLString)
-                else {
-                    DispatchQueue.main.async {
-                        forced ? callback(.success(.noNeedToUpdate)) : callback(.success(.ignored))
-                    }
-                    return
-                }
-
-                var report = VersionUpdateReport(siteUrl: siteInfoURL)
-                var versionDescription = ""
-                let versionDescriptions = plist["Description"] as? [AnyHashable: Any]
-                if let versionDescriptions = versionDescriptions {
-                    var locale = "en"
-                    let supportedLocales = ["en", "zh-Hant", "zh-Hans"]
-                    let preferredTags = Bundle.preferredLocalizations(from: supportedLocales)
-                    if let first = preferredTags.first {
-                        locale = first
-                    }
-                    versionDescription =
-                        versionDescriptions[locale] as? String ?? versionDescriptions["en"]
-                        as? String ?? ""
-                    if !versionDescription.isEmpty {
-                        versionDescription = "\n\n" + versionDescription
-                    }
-                }
-                report.currentShortVersion = infoDict["CFBundleShortVersionString"] as? String ?? ""
-                report.currentVersion = currentVersion
-                report.remoteShortVersion = plist["CFBundleShortVersionString"] as? String ?? ""
-                report.remoteVersion = remoteVersion
-                report.versionDescription = versionDescription
-                DispatchQueue.main.async {
-                    callback(.success(.shouldUpdate(report: report)))
-                }
-            } catch {
-                DispatchQueue.main.async {
-                    forced ? callback(.success(.noNeedToUpdate)) : callback(.success(.ignored))
-                }
-            }
+            DispatchQueue.main.async { callback(result) }
         }
         task.resume()
         return task
+    }
+
+    static func report(
+        data: Data, statusCode: Int, currentInfo: [String: Any],
+        preferredLanguages: [String] = Locale.preferredLanguages
+    ) throws -> VersionUpdateReport? {
+        guard statusCode == 200 else {
+            throw VersionUpdateApiError.connectionError(message: "HTTP \(statusCode)")
+        }
+        guard
+            let plist = try? PropertyListSerialization.propertyList(
+                from: data, options: [], format: nil) as? [String: Any],
+            plist[kCFBundleIdentifierKey as String] as? String
+                == currentInfo[kCFBundleIdentifierKey as String] as? String,
+            let remoteVersion = plist[kCFBundleVersionKey as String] as? String,
+            let remoteShortVersion = plist["CFBundleShortVersionString"] as? String,
+            let site = plist[kUpdateInfoSiteKey] as? String,
+            let siteURL = URL(string: site), siteURL.scheme == "https",
+            let currentVersion = currentInfo[kCFBundleVersionKey as String] as? String
+        else {
+            throw VersionUpdateApiError.invalidVersionInfo
+        }
+
+        guard currentVersion.compare(remoteVersion, options: .numeric) == .orderedAscending else {
+            return nil
+        }
+
+        let descriptions = plist["Description"] as? [String: String] ?? [:]
+        let language = Bundle.preferredLocalizations(
+            from: descriptions.keys.sorted(), forPreferences: preferredLanguages
+        ).first
+        return VersionUpdateReport(
+            siteUrl: siteURL,
+            currentShortVersion: currentInfo["CFBundleShortVersionString"] as? String ?? "",
+            currentVersion: currentVersion,
+            remoteShortVersion: remoteShortVersion,
+            remoteVersion: remoteVersion,
+            versionDescription: language.flatMap { descriptions[$0] } ?? "")
     }
 }
 
@@ -197,11 +157,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NonModalAlertWindowControlle
         if !isRunningUnderUnitTests() {
             Preferences.associatedPhrasesEnabled = false
             Preferences.shiftEnterEnabled = false
-        }
-
-        if UserDefaults.standard.object(forKey: kCheckUpdateAutomatically) == nil {
-            UserDefaults.standard.set(true, forKey: kCheckUpdateAutomatically)
-            UserDefaults.standard.synchronize()
         }
 
         if UserDefaults.standard.object(forKey: kBeepUponInputErrorKey) == nil {
@@ -252,83 +207,79 @@ class AppDelegate: NSObject, NSApplicationDelegate, NonModalAlertWindowControlle
         preferencesWindowController?.showAndActivate()
     }
 
-    @objc(checkForUpdate)
+    /// 自動檢查，每天最多一次。沒有新版或連線失敗時不打擾使用者。
     func checkForUpdate() {
+        // 執行測試時不連網。
+        guard !isRunningUnderUnitTests(), Preferences.checkUpdateAutomatically else {
+            return
+        }
+        if let nextDate = UserDefaults.standard.object(forKey: kNextUpdateCheckDateKey) as? Date,
+            Date() < nextDate
+        {
+            return
+        }
         checkForUpdate(forced: false)
     }
 
-    @objc(checkForUpdateForced:)
+    /// `forced` 表示使用者主動要求檢查，不論結果都要回應。
     func checkForUpdate(forced: Bool) {
-        if checkTask != nil {
-            // busy
+        guard checkTask == nil,
+            let endpoint = (Bundle.main.object(forInfoDictionaryKey: kUpdateInfoEndpointKey)
+                as? String).flatMap(URL.init(string:))
+        else {
             return
         }
 
-        // time for update?
-        if !forced {
-            if UserDefaults.standard.bool(forKey: kCheckUpdateAutomatically) == false {
-                return
-            }
-            let now = Date()
-            let date = UserDefaults.standard.object(forKey: kNextUpdateCheckDateKey) as? Date ?? now
-            if now.compare(date) == .orderedAscending {
-                return
-            }
-        }
-
-        let nextUpdateDate = Date(timeInterval: kNextCheckInterval, since: Date())
-        UserDefaults.standard.set(nextUpdateDate, forKey: kNextUpdateCheckDateKey)
-
-        checkTask = VersionUpdateApi.check(forced: forced) { result in
-            defer {
-                self.checkTask = nil
-            }
+        scheduleNextUpdateCheck(after: kNextCheckInterval)
+        checkTask = VersionUpdateApi.check(endpoint: endpoint) { result in
+            self.checkTask = nil
             switch result {
-            case .success(let apiResult):
-                switch apiResult {
-                case .shouldUpdate(let report):
-                    self.updateNextStepURL = report.siteUrl
-                    let content = String(
-                        format: NSLocalizedString(
-                            "You're currently using ArchCross Attune %@ (%@), a new version %@ (%@) is now available. Do you want to visit ArchCross Attune's website to download the version?%@",
-                            comment: ""),
-                        report.currentShortVersion,
-                        report.currentVersion,
-                        report.remoteShortVersion,
-                        report.remoteVersion,
-                        report.versionDescription)
-                    NonModalAlertWindowController.shared.show(
-                        title: NSLocalizedString("New Version Available", comment: ""),
-                        content: content,
-                        confirmButtonTitle: NSLocalizedString("Visit Website", comment: ""),
-                        cancelButtonTitle: NSLocalizedString("Not Now", comment: ""),
-                        delegate: self)
-                case .noNeedToUpdate:
-                    NonModalAlertWindowController.shared.show(
-                        title: NSLocalizedString("Check for Update Completed", comment: ""),
-                        content: NSLocalizedString("ArchCross Attune is up to date.", comment: ""),
-                        confirmButtonTitle: NSLocalizedString("OK", comment: ""),
-                        cancelButtonTitle: nil, delegate: self)
-                case .ignored:
-                    break
-                }
+            case .success(let report?):
+                self.showUpdate(report, forced: forced)
+            case .success(nil):
+                guard forced else { return }
+                NonModalAlertWindowController.shared.show(
+                    title: NSLocalizedString("Check for Update Completed", comment: ""),
+                    content: NSLocalizedString("ArchCross Attune is up to date.", comment: ""),
+                    confirmButtonTitle: NSLocalizedString("OK", comment: ""),
+                    cancelButtonTitle: nil, delegate: nil)
             case .failure(let error):
-                switch error {
-                case VersionUpdateApiError.connectionError(let message):
-                    let title = NSLocalizedString("Update Check Failed", comment: "")
-                    let content = String(
-                        format: NSLocalizedString(
-                            "There may be no internet connection or the server failed to respond.\n\nError message: %@",
-                            comment: ""), message)
-                    let buttonTitle = NSLocalizedString("Dismiss", comment: "")
-                    NonModalAlertWindowController.shared.show(
-                        title: title, content: content, confirmButtonTitle: buttonTitle,
-                        cancelButtonTitle: nil, delegate: nil)
-                default:
-                    break
-                }
+                guard forced else { return }
+                NonModalAlertWindowController.shared.show(
+                    title: NSLocalizedString("Update Check Failed", comment: ""),
+                    content: error.localizedDescription,
+                    confirmButtonTitle: NSLocalizedString("Dismiss", comment: ""),
+                    cancelButtonTitle: nil, delegate: nil)
             }
         }
+    }
+
+    private func showUpdate(_ report: VersionUpdateReport, forced: Bool) {
+        var content = String(
+            format: NSLocalizedString(
+                "You're currently using ArchCross Attune %@ (%@), and version %@ (%@) is now available. Do you want to open the download page?",
+                comment: ""),
+            report.currentShortVersion,
+            report.currentVersion,
+            report.remoteShortVersion,
+            report.remoteVersion)
+        if !report.versionDescription.isEmpty {
+            content += "\n\n" + report.versionDescription
+        }
+        // 自動檢查時使用者可能正在打字，視窗不搶走鍵盤焦點。
+        NonModalAlertWindowController.shared.show(
+            title: NSLocalizedString("New Version Available", comment: ""),
+            content: content,
+            confirmButtonTitle: NSLocalizedString("Open Download Page", comment: ""),
+            cancelButtonTitle: NSLocalizedString("Not Now", comment: ""),
+            delegate: self, takesFocus: forced)
+        // 顯示時會先關閉舊的視窗並清掉舊網址，所以在顯示之後才設定。
+        updateNextStepURL = report.siteUrl
+    }
+
+    private func scheduleNextUpdateCheck(after interval: TimeInterval) {
+        UserDefaults.standard.set(
+            Date(timeIntervalSinceNow: interval), forKey: kNextUpdateCheckDateKey)
     }
 
     func nonModalAlertWindowControllerDidConfirm(_ controller: NonModalAlertWindowController) {
@@ -339,6 +290,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NonModalAlertWindowControlle
     }
 
     func nonModalAlertWindowControllerDidCancel(_ controller: NonModalAlertWindowController) {
+        if updateNextStepURL != nil {
+            scheduleNextUpdateCheck(after: kPostponedCheckInterval)
+        }
         updateNextStepURL = nil
     }
 }

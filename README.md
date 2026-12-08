@@ -2,7 +2,8 @@
 
 專為 macOS 打造的智慧注音輸入法，基於 MIT 授權之[小麥注音輸入法（McBopomofo）](https://github.com/openvanilla/McBopomofo)開發，保留其經典選字引擎與流暢輸入手感，並針對日常中文打字習慣加入多項現代化增強功能。
 
-功能介紹與使用說明：<https://archcross.com/tools/attune/>
+- 功能介紹與使用說明：<https://archcross.com/tools/attune/>
+- 下載：[GitHub Releases](https://github.com/Archcross/attune/releases/latest)，免費。安裝步驟見下方「下載與安裝」。
 
 知音採用獨立的系統識別碼（`com.archcross.inputmethod.Attune`）與使用者詞庫目錄（`~/Library/Application Support/Attune`），可與既有小麥注音並存安裝，互不覆蓋設定與詞庫。
 
@@ -42,6 +43,12 @@
 - 只儲存詞與次數，不儲存整句，也不傳送到裝置以外的地方。檔案位於 `~/Library/Application Support/com.archcross.inputmethod.Attune/learned-words.txt`，只有目前使用者可讀寫。
 - 預設開啟，可於「知音偏好設定 → AI 與學習」關閉或清除學習紀錄。
 
+### 6. 檢查更新
+
+- 每天最多一次，從 GitHub 下載版本資訊檔並與目前版本比較。有新版時顯示通知，由你決定是否前往下載頁；按「以後再說」會隔 7 天再提醒。
+- 檢查時只下載檔案，不送出輸入內容或使用紀錄。
+- 預設開啟，可於「知音偏好設定 → 基本」關閉，或按「立即檢查」。
+
 ## 系統需求
 
 - **執行環境**：macOS 13.0 以上版本（AI 文字校正功能需於 macOS 26 以上且啟用 Apple Intelligence 的 Mac 上運作）。
@@ -50,7 +57,18 @@
   - Xcode 26 以上版本
   - Python 3.9 以上版本
 
-## 建置與安裝
+## 下載與安裝
+
+1. 到 [Releases](https://github.com/Archcross/attune/releases/latest) 下載 `Attune-版本.zip`，解壓縮後雙按 `AttuneInstaller.app`。
+2. 知音沒有經過 Apple 公證，第一次打開會被 macOS 擋下，先按「完成」。
+3. 選擇「蘋果」選單 >「系統設定」>「隱私權與安全性」，往下捲到「安全性」，在 AttuneInstaller 那一行按「打開」，再按「強制打開」並輸入登入密碼。這個按鈕在嘗試打開後約一小時內才會出現。
+4. 在安裝程式按「同意並安裝」，再依系統提示啟用知音。沒有出現提示時，到「系統設定 → 鍵盤 → 輸入方式」加入「知音」。
+
+安裝程式會把知音放到 `~/Library/Input Methods`，並清除這一份的隔離標記（macOS 對下載檔案加上的標記），讓系統能啟動它。更新時重複相同步驟即可，設定、使用者詞庫與學習紀錄都會保留。
+
+步驟 2、3 依照 Apple 的說明〈[打開未識別開發者的 Mac App](https://support.apple.com/zh-tw/guide/mac-help/mh40616/mac)〉。
+
+## 自行建置
 
 1. 使用 Xcode 開啟 `Attune.xcodeproj`，選擇 `AttuneInstaller`（Release）建置後執行產出的 `AttuneInstaller.app`。
 2. 或透過終端機執行建置與單元測試：
@@ -62,6 +80,14 @@ xcodebuild -project Attune.xcodeproj -scheme AttuneInstaller -configuration Rele
 # 執行單元測試
 xcodebuild -project Attune.xcodeproj -scheme Attune -configuration Debug -derivedDataPath /tmp/attune-derived test
 ```
+
+3. 產生發布檔。先把 `Source/Attune-Info.plist` 與 `Source/Installer/Installer-Info.plist` 的 `CFBundleVersion` 加 1，並更新 `Source/UpdateDescription.plist` 的更新說明，再執行：
+
+```bash
+Source/Tools/package-release.sh
+```
+
+產出的 `Attune-版本.zip` 與 `attune-update.plist` 都要上傳到同一個 GitHub Release，且不可標為 pre-release，否則已安裝的知音查不到新版。
 
 > 提示：macOS 會限制同一次登入階段內強制終止輸入法進程的次數。若重複更新安裝後發現新版未生效，登出目前帳號再重新登入即可。
 

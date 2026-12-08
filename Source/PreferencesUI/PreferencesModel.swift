@@ -211,6 +211,25 @@ final class PreferencesViewModel: NSObject, ObservableObject {
         }
     }
 
+    var checkUpdateAutomatically: Bool {
+        get { Preferences.checkUpdateAutomatically }
+        set {
+            objectWillChange.send()
+            Preferences.checkUpdateAutomatically = newValue
+        }
+    }
+
+    let versionText: String = {
+        let info = Bundle.main.infoDictionary
+        let shortVersion = info?["CFBundleShortVersionString"] as? String ?? ""
+        let version = info?[kCFBundleVersionKey as String] as? String ?? ""
+        return "\(shortVersion) (\(version))"
+    }()
+
+    func checkForUpdate() {
+        (NSApp.delegate as? AppDelegate)?.checkForUpdate(forced: true)
+    }
+
     var useCustomUserPhraseLocation: Bool {
         get { Preferences.useCustomUserPhraseLocation }
         set {

@@ -19,7 +19,7 @@
 	<key>CFBundleSignature</key>
 	<string>ATUN</string>
 	<key>CFBundleVersion</key>
-	<string>1</string>
+	<string>2</string>
 	<key>ComponentInputModeDict</key>
 	<dict>
 		<key>tsInputModeListKey</key>
@@ -310,5 +310,7 @@
 	</array>
 	<key>tsInputMethodIconFileKey</key>
 	<string>Bopomofo.tiff</string>
+	<key>UpdateInfoEndpoint</key>
+	<string>https://github.com/Archcross/attune/releases/latest/download/attune-update.plist</string>
 </dict>
 </plist>

@@ -26,10 +26,10 @@
 "Not Now" = "以後再說";
 
 /* No comment provided by engineer. */
-"Visit Website" = "前往網站";
+"Open Download Page" = "開啟下載頁";
 
 /* No comment provided by engineer. */
-"You're currently using ArchCross Attune %@ (%@), a new version %@ (%@) is now available. Do you want to visit ArchCross Attune's website to download the version?%@" = "目前使用的知音版本是 %1$@ (%2$@)，網路上有更新版本 %3$@ (%4$@) 可供下載。是否要前往知音網站下載新版來安裝？%5$@";
+"You're currently using ArchCross Attune %@ (%@), and version %@ (%@) is now available. Do you want to open the download page?" = "目前使用的知音版本是 %1$@ (%2$@)，已有新版 %3$@ (%4$@) 可供下載。要開啟下載頁嗎？";
 
 "Convert to Simplified Chinese" = "輸出簡體中文";
 
@@ -95,7 +95,7 @@
 
 "Check for Update Completed" = "版本檢查完成";
 
-"ArchCross Attune is up to date." = "您的知音不需要更新。";
+"ArchCross Attune is up to date." = "目前使用的知音已是最新版本。";
 
 "Look up \"%1$@\" in %2$@" = "在%2$@查詢「%1$@」";
 
@@ -221,7 +221,7 @@
 "Moving cursor is not allowed" = "不使用";
 "JK keys move the cursor" = "使用 JK 按鍵移動游標";
 "HL keys move the cursor" = "使用 HL 按鍵移動游標";
-"Check for updates automatically" = "定期檢查是否有新版";
+"Check for updates automatically" = "自動檢查更新";
 "Chinese Conversion Style:" = "中文簡繁轉換模式：";
 "Convert output" = "轉換輸出結果";
 "Convert models" = "轉換詞庫";
@@ -330,3 +330,7 @@
 "View Learned Words…" = "檢視…";
 "Most used first." = "常用的排在前面。";
 "Done" = "完成";
+"The version information could not be read. Please try again later." = "無法讀取版本資訊，請稍後再試。";
+"At most once a day, Attune downloads version information from GitHub. Nothing you type is sent." = "每天最多一次，只從 GitHub 下載版本資訊，不會送出你打的字。";
+"Check Now" = "立即檢查";
+"Current Version" = "目前版本";

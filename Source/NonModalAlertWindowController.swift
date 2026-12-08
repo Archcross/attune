@@ -37,9 +37,9 @@ class NonModalAlertWindowController: NSObject {
     private weak var delegate: NonModalAlertWindowControllerDelegate?
     private var alert: NSAlert?
 
-    @objc func show(
+    func show(
         title: String, content: String, confirmButtonTitle: String, cancelButtonTitle: String?,
-        delegate: NonModalAlertWindowControllerDelegate?
+        delegate: NonModalAlertWindowControllerDelegate?, takesFocus: Bool = true
     ) {
         if alert != nil {
             cancel(nil)
@@ -65,8 +65,12 @@ class NonModalAlertWindowController: NSObject {
         alert.layout()
         alert.window.level = NSWindow.Level(Int(CGShieldingWindowLevel()) + 1)
         alert.window.center()
-        alert.window.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
+        if takesFocus {
+            alert.window.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+        } else {
+            alert.window.orderFrontRegardless()
+        }
     }
 
     @objc private func confirm(_ sender: Any?) {

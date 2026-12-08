@@ -26,10 +26,10 @@
 "Not Now" = "Not Now";
 
 /* No comment provided by engineer. */
-"Visit Website" = "Visit Website";
+"Open Download Page" = "Open Download Page";
 
 /* No comment provided by engineer. */
-"You're currently using ArchCross Attune %@ (%@), a new version %@ (%@) is now available. Do you want to visit ArchCross Attune's website to download the version?%@" = "You're currently using ArchCross Attune %@ (%@), a new version %@ (%@) is now available. Do you want to visit ArchCross Attune's website to download the version?%@";
+"You're currently using ArchCross Attune %@ (%@), and version %@ (%@) is now available. Do you want to open the download page?" = "You're currently using ArchCross Attune %1$@ (%2$@), and version %3$@ (%4$@) is now available. Do you want to open the download page?";
 
 "Convert to Simplified Chinese" = "Convert to Simplified Chinese";
 
@@ -332,3 +332,7 @@
 "View Learned Words…" = "View…";
 "Most used first." = "Most used first.";
 "Done" = "Done";
+"The version information could not be read. Please try again later." = "The version information could not be read. Please try again later.";
+"At most once a day, Attune downloads version information from GitHub. Nothing you type is sent." = "At most once a day, Attune downloads version information from GitHub. Nothing you type is sent.";
+"Check Now" = "Check Now";
+"Current Version" = "Current Version";

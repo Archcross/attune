@@ -483,6 +483,22 @@ private struct BasicPreferencesView: View {
                 Toggle(
                     localized("Beep upon input error"), isOn: $preferences.beepUponInputError)
             }
+
+            Section {
+                Toggle(isOn: $preferences.checkUpdateAutomatically) {
+                    Text(localized("Check for updates automatically"))
+                    Text(
+                        localized(
+                            "At most once a day, Attune downloads version information from GitHub. Nothing you type is sent."
+                        ))
+                }
+                LabeledContent {
+                    Button(localized("Check Now")) { preferences.checkForUpdate() }
+                } label: {
+                    Text(localized("Current Version"))
+                    Text(verbatim: preferences.versionText)
+                }
+            }
         }
     }
 }
