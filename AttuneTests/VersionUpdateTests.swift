@@ -31,7 +31,7 @@ struct VersionUpdateApiTests {
     private let currentInfo: [String: Any] = [
         "CFBundleIdentifier": "com.archcross.inputmethod.Attune",
         "CFBundleVersion": "9",
-        "CFBundleShortVersionString": "0.1 beta",
+        "CFBundleShortVersionString": "0.1",
     ]
 
     private func report(
@@ -41,7 +41,7 @@ struct VersionUpdateApiTests {
         var remote: [String: Any] = [
             "CFBundleIdentifier": "com.archcross.inputmethod.Attune",
             "CFBundleVersion": version,
-            "CFBundleShortVersionString": "0.2 beta",
+            "CFBundleShortVersionString": "0.2",
             "UpdateInfoSite": "https://github.com/Archcross/attune/releases/latest",
             "Description": ["en": "What's new", "zh-Hant": "更新內容"],
         ]
@@ -58,7 +58,7 @@ struct VersionUpdateApiTests {
         let update = try #require(try report())
         #expect(update.currentVersion == "9")
         #expect(update.remoteVersion == "10")
-        #expect(update.remoteShortVersion == "0.2 beta")
+        #expect(update.remoteShortVersion == "0.2")
         #expect(
             update.siteUrl.absoluteString == "https://github.com/Archcross/attune/releases/latest")
         #expect(update.versionDescription == "更新內容")

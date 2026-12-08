@@ -125,8 +125,8 @@ final class AttuneBrandingTests {
     @Test("Test version and ArchCross copyright metadata")
     func testVersionAndArchCrossCopyrightMetadata() {
         let info = Bundle.main.infoDictionary
-        #expect(info?["CFBundleShortVersionString"] as? String == "0.1 beta")
-        #expect(info?["CFBundleVersion"] as? String == "2")
+        #expect(info?["CFBundleShortVersionString"] as? String == "0.1")
+        #expect(info?["CFBundleVersion"] as? String == "3")
 
         let copyright = info?["NSHumanReadableCopyright"] as? String ?? ""
         #expect(copyright.contains("ArchCross"))
