@@ -32,6 +32,8 @@
 
 #import <algorithm>
 #import <cmath>
+#import <limits>
+#import <numeric>
 #import <optional>
 #import <sstream>
 #import <string>
@@ -2929,6 +2931,8 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
     constexpr double kSimilarReadingPenalty = 2.0;
     // 使用者詞的分數為 0，若不設上限，讀音相近的句子都會被它佔滿。
     constexpr double kSimilarWordScoreCeiling = -4.0;
+    // 比原句差太多的句子不列入。模型偶爾會挑中它們，但實測幾乎都是把對的字改錯。
+    constexpr double kMaximumScoreLoss = 1.6;
 
     using Unigram = Formosa::Gramambular2::LanguageModel::Unigram;
     struct Edge {
@@ -3076,9 +3080,18 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
     }
 
     keepBest(beams[count], kBeamWidth * 2);
+    const std::string originalText = std::accumulate(originals.begin(), originals.end(), std::string());
+    const auto original = std::find_if(beams[count].begin(), beams[count].end(),
+        [&](const State& state) { return state.text == originalText; });
+    const double minimumScore = original == beams[count].end()
+        ? -std::numeric_limits<double>::infinity()
+        : original->score - kMaximumScoreLoss;
     NSMutableArray<NSString *> *result = [NSMutableArray array];
     NSMutableSet<NSString *> *seen = [NSMutableSet set];
     for (const auto& state : beams[count]) {
+        if (state.score < minimumScore) {
+            break;
+        }
         NSString *text = @(state.text.c_str());
         if (![seen containsObject:text]) {
             [seen addObject:text];

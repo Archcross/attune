@@ -446,6 +446,34 @@ final class HomophoneCorrectionTests {
         #expect(duplicate == nil)
     }
 
+    @Test("前一個子句只有一個字時，和後面的句子一起檢查")
+    func testSingleCharacterClauseJoinsNext() {
+        let positions = makePositions([
+            ("ㄔㄚˊ", "查", false),
+            ("_punctuation_Standard_<", "，", false),
+            ("ㄈㄤˋ", "放", false),
+            ("ㄗㄞˋ", "在", false),
+            ("ㄓㄨㄛ", "桌", false),
+            ("ㄕㄤˋ", "上", false),
+            ("_punctuation_Standard_<", "，", false),
+            ("ㄍㄨㄛˋ", "過", false),
+            ("ㄌㄞˊ", "來", false),
+            ("ㄋㄚˊ", "拿", false),
+            ("ㄅㄟ", "杯", false),
+        ])
+        func trailing(_ count: Int) -> String? {
+            HomophoneCorrectionValidator.extractTrailingSegment(
+                positions: Array(positions.prefix(count)), alreadyCorrectedUpTo: 0)?.text
+        }
+        #expect(trailing(6) == "查，放在桌上")
+        #expect(
+            HomophoneCorrectionValidator.extractSegmentBeforePunctuation(
+                positions: positions, punctuationGridIndex: 6, alreadyCorrectedUpTo: 2)?.text
+                == "查，放在桌上")
+        // 前一個子句超過一個字時，各自檢查。
+        #expect(trailing(11) == "過來拿杯")
+    }
+
     @Test("擷取停頓校正尾端片段時應遵循最短 4 字、只取標點之後與手動選字保護")
     func testTrailingSegmentExtractionForIdleCorrection() {
         // 長度不足 4 字不擷取。
@@ -1704,6 +1732,26 @@ final class HomophoneCorrectionTests {
         #expect(text(handler) == "那個按的進度")
     }
 
+    @Test("比原句差太多的同音句不列入選項")
+    @MainActor
+    func testSentenceCandidatesExcludeUnlikelyOnes() {
+        let savedLayout = Preferences.keyboardLayout
+        defer { Preferences.keyboardLayout = savedLayout }
+        Preferences.keyboardLayout = .standard
+        LanguageModelManager.loadDataModels()
+        func candidates(_ readings: [String], _ values: [String]) -> [String] {
+            KeyHandler().aiSentenceCandidates(
+                readings: readings, values: values,
+                similarReadings: readings.map { _ in [] }, limit: 20)
+        }
+        let readings = ["ㄨㄛˇ", "ㄗㄞˋ", "ㄐㄧㄚ"]
+        let correct = candidates(readings, ["我", "在", "家"])
+        #expect(correct.first == "我在家")
+        #expect(!correct.contains("我在枷"))
+        // 原句本身不通順時，通順的句子一定在選項內。
+        #expect(candidates(readings, ["我", "再", "家"]).contains("我在家"))
+    }
+
     // MARK: - 個人化學習測試
 
     /// 以空白的學習紀錄執行，結束後清除並停用，不影響其他測試。
@@ -2097,6 +2145,7 @@ final class HomophoneCorrectionTests {
         }
         #expect(!needs("在做一次", "再做一次"))
         #expect(needs("在做一次", "再做一次", confident: false))
+        #expect(needs("晚點再說", "晚點在說"))
         #expect(needs("寫的很好", "寫得很好"))
         #expect(needs("甲乙丙丁", "子丑寅卯"))
         #expect(HomophoneCorrectionValidator.changesMeaning(from: "部會", to: "不會"))
@@ -2296,6 +2345,40 @@ final class HomophoneCorrectionTests {
         #expect(dismissals2 == 1)
         #expect(marks2.last == [])
         #expect(!coordinator2.handleSuggestionKey(.accept))
+    }
+
+    @Test("建議過了時限就換下一個或收起，文字維持原樣")
+    @MainActor
+    func testSuggestionsExpire() async {
+        #expect(HomophoneCorrectionCoordinator.defaultSuggestionLifetimeNanoseconds == 10_000_000_000)
+        let engine = MockHomophoneEngine()
+        engine.dictionary = ["ㄕㄨ": ["書"], "ㄎㄞ-ㄕㄨ": ["開書"], "ㄍㄨㄢ-ㄕㄨ": ["關書"]]
+        var displayed: [String?] = []
+        var marks: [NSRange] = []
+        let coordinator = HomophoneCorrectionCoordinator(
+            model: MockHomophoneModel { $0.text.replacingOccurrences(of: "門", with: "書") },
+            engine: engine, suggestionLifetimeNanoseconds: 200_000_000,
+            isEnabledProvider: { true },
+            onSuggestionDismissed: { displayed.append(nil) },
+            onSuggestionMarksChanged: { marks = $0 })
+        for (reading, value) in [
+            ("ㄎㄞ", "開"), ("ㄇㄣˊ", "門"), ("_punctuation", "，"),
+            ("ㄍㄨㄢ", "關"), ("ㄇㄣˊ", "門"), ("_punctuation", "，"),
+        ] {
+            coordinator.beginInput()
+            engine.append(reading: reading, value: value)
+            coordinator.handleCompositionUpdated(
+                isInputtingState: true,
+                onSuggestion: {
+                    if displayed.last != $0 { displayed.append($0) }
+                    return true
+                }) { _ in }
+        }
+        await waitUntil { displayed.last == .some(nil) }
+        #expect(displayed == ["開書，", "關書，", nil])
+        #expect(marks.isEmpty)
+        #expect(!coordinator.handleSuggestionKey(.accept))
+        #expect(engine.snapshots.map(\.currentValue).joined() == "開門，關門，")
     }
 
     @Test("前一段還在檢查時後一段排隊，兩段的建議依序採納")

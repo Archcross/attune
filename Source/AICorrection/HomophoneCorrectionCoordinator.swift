@@ -157,6 +157,8 @@ final class KeyHandlerHomophoneEngine: HomophoneCorrectionEngine {
 final class HomophoneCorrectionCoordinator {
     nonisolated static let defaultManualTimeoutNanoseconds: UInt64 = 3_000_000_000
     nonisolated static let defaultIdleDebounceNanoseconds: UInt64 = 600_000_000
+    /// 建議顯示這麼久仍未處理，就視為不採納。
+    nonisolated static let defaultSuggestionLifetimeNanoseconds: UInt64 = 10_000_000_000
 
     enum ManualCorrectionOutcome: Equatable, Sendable {
         case applied
@@ -217,6 +219,7 @@ final class HomophoneCorrectionCoordinator {
     }
 
     private struct Result {
+        let id = UUID()
         let request: Request
         let plan: HomophoneCorrectionPlan
     }
@@ -225,6 +228,7 @@ final class HomophoneCorrectionCoordinator {
     private let engine: any HomophoneCorrectionEngine
     private let timeoutNanoseconds: UInt64?
     private let idleDebounceNanoseconds: UInt64
+    private let suggestionLifetimeNanoseconds: UInt64
     private let isEnabledProvider: () -> Bool
     private let protectedTermsProvider: () -> [String]
     private let onSuggestionDismissed: @MainActor () -> Void
@@ -240,7 +244,11 @@ final class HomophoneCorrectionCoordinator {
     private var waitingRequests: [Request] = []
     private var pendingCorrections: [Result] = []
     /// 等待採納的建議。畫面一次只顯示最早的一個，處理完才輪到下一個。
-    private var suggestions: [Result] = []
+    private var suggestions: [Result] = [] {
+        didSet { restartSuggestionTimerIfNeeded() }
+    }
+    private var displayedSuggestionID: UUID?
+    private var suggestionTimer: Task<Void, Never>?
     private var suggestionMarks: [NSRange] = []
     private var activeAnalysisScope: AICorrectionAnalysisScope?
     private var userSelectedIndices: Set<Int> = []
@@ -254,6 +262,7 @@ final class HomophoneCorrectionCoordinator {
         engine: any HomophoneCorrectionEngine,
         timeoutNanoseconds: UInt64? = nil,
         idleDebounceNanoseconds: UInt64 = HomophoneCorrectionCoordinator.defaultIdleDebounceNanoseconds,
+        suggestionLifetimeNanoseconds: UInt64 = HomophoneCorrectionCoordinator.defaultSuggestionLifetimeNanoseconds,
         isEnabledProvider: @escaping () -> Bool = { Preferences.aiHomophoneCorrectionEnabled },
         protectedTermsProvider: @escaping () -> [String] = { Preferences.aiProtectedTerms },
         onSuggestionDismissed: @escaping @MainActor () -> Void = {},
@@ -264,6 +273,7 @@ final class HomophoneCorrectionCoordinator {
         self.engine = engine
         self.timeoutNanoseconds = timeoutNanoseconds
         self.idleDebounceNanoseconds = idleDebounceNanoseconds
+        self.suggestionLifetimeNanoseconds = suggestionLifetimeNanoseconds
         self.isEnabledProvider = isEnabledProvider
         self.protectedTermsProvider = protectedTermsProvider
         self.onSuggestionDismissed = onSuggestionDismissed
@@ -275,6 +285,7 @@ final class HomophoneCorrectionCoordinator {
         inferenceTask?.cancel()
         timeoutTask?.cancel()
         idleTask?.cancel()
+        suggestionTimer?.cancel()
     }
 
     func reset() {
@@ -298,6 +309,26 @@ final class HomophoneCorrectionCoordinator {
     func beginInput() {
         idleTask?.cancel()
         idleTask = nil
+    }
+
+    /// 從建議輪到顯示時開始計時，繼續打字不會重新計算。
+    private func restartSuggestionTimerIfNeeded() {
+        guard displayedSuggestionID != suggestions.first?.id else { return }
+        displayedSuggestionID = suggestions.first?.id
+        suggestionTimer?.cancel()
+        suggestionTimer = nil
+        guard let id = displayedSuggestionID else { return }
+        let lifetime = suggestionLifetimeNanoseconds
+        suggestionTimer = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: lifetime)
+            guard let self, !Task.isCancelled, self.suggestions.first?.id == id else { return }
+            guard self.suggestions.count > 1 else {
+                self.dismissSuggestions()
+                return
+            }
+            self.suggestions.removeFirst()
+            self.refreshSuggestions()
+        }
     }
 
     private func dismissSuggestions() {

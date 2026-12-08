@@ -64,7 +64,7 @@ enum HomophoneCandidateSelection {
 
     /// 不可改成的寫法，反向的更正仍然有效。「重作」「界面」是並存的寫法，其餘是簡體或異體。
     private static let rejectedReplacements: [Character: Character] = [
-        "做": "作", "介": "界", "裡": "里", "後": "后", "採": "采", "體": "体", "麼": "麽",
+        "做": "作", "介": "界", "裡": "里", "後": "后", "採": "采", "於": "于", "體": "体", "麼": "麽",
     ]
 
     /// 兩種寫法算同一個字，或不該往這個方向改。
@@ -168,7 +168,10 @@ enum HomophoneCandidateSelection {
     static func needsConsent(original: String, decision: Decision) -> Bool {
         let changes = zip(original, decision.text).filter { $0 != $1 }
         return !decision.isConfident || changes.count > maximumAutomaticChanges
-            || changes.contains { particles.contains($0) && particles.contains($1) }
+            || changes.contains {
+                // 「在」較常用，引擎會選「再」多半是前後文支持，反向才自動更正。
+                particles.contains($0) && particles.contains($1) || ($0 == "再" && $1 == "在")
+            }
     }
 
     /// 以改寫結果中的英文詞取代對應位置的英文詞，中文維持挑選結果。

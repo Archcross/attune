@@ -103,7 +103,7 @@ enum HomophoneCorrectionValidator {
         guard positions.indices.contains(punctuationGridIndex),
             isCorrectionBoundary(positions, at: punctuationGridIndex)
         else { return nil }
-        return extractSegment(positions, start: lastBoundaryStart(positions, end: punctuationGridIndex, lowerBound: alreadyCorrectedUpTo),
+        return extractSegment(positions, start: clauseStart(positions, end: punctuationGridIndex, lowerBound: alreadyCorrectedUpTo),
                               end: punctuationGridIndex, minimumLength: minimumSegmentLength,
                               limit: maximumSegmentLength - 1, protectedTerms: protectedTerms)
     }
@@ -114,7 +114,7 @@ enum HomophoneCorrectionValidator {
         minimumLength: Int = minimumIdleSegmentLength,
         protectedTerms: [String] = []
     ) -> HomophoneSegment? {
-        extractSegment(positions, start: lastBoundaryStart(positions, end: positions.count, lowerBound: alreadyCorrectedUpTo),
+        extractSegment(positions, start: clauseStart(positions, end: positions.count, lowerBound: alreadyCorrectedUpTo),
                        end: positions.count, minimumLength: minimumLength,
                        limit: maximumSegmentLength, protectedTerms: protectedTerms)
     }
@@ -142,6 +142,21 @@ enum HomophoneCorrectionValidator {
             .joined()
         guard !prefixText.isEmpty else { return "" }
         return String(prefixText.suffix(maxLength).drop(while: \.isWhitespace))
+    }
+
+    private static let sentenceEndings: Set<String> = ["。", "！", "？", ".", "!", "?"]
+
+    /// 「錢，花在哪裡」的「錢」單獨一個字無從判斷，和後面的句子一起檢查。
+    private static func clauseStart(
+        _ positions: [HomophonePosition], end: Int, lowerBound: Int
+    ) -> Int {
+        let start = lastBoundaryStart(positions, end: end, lowerBound: lowerBound)
+        guard start >= 2, start < end, isCorrectionBoundary(positions, at: start - 1),
+            !sentenceEndings.contains(positions[start - 1].currentValue),
+            isCorrectableBopomofoPosition(positions[start - 2]),
+            start == 2 || isCorrectionBoundary(positions, at: start - 3)
+        else { return start }
+        return start - 2
     }
 
     private static func lastBoundaryStart(
