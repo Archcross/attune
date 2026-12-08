@@ -1998,9 +1998,11 @@ final class HomophoneCorrectionTests {
             HomophoneCandidateSelection.decide(
                 original: "丙", sentences: sentences, first: first, second: second)
         }
-        #expect(decide("乙", "乙") == .init(text: "乙", isUnanimous: true))
-        #expect(decide("甲", "乙") == .init(text: "甲", isUnanimous: false))
-        #expect(decide("乙", "甲") == .init(text: "甲", isUnanimous: false))
+        #expect(decide("乙", "乙") == .init(text: "乙", isConfident: true))
+        #expect(decide("甲", "乙") == .init(text: "甲", isConfident: true))
+        #expect(decide("乙", "甲") == .init(text: "甲", isConfident: true))
+        #expect(decide("甲", "丙") == .init(text: "甲", isConfident: false))
+        #expect(decide("丙", "甲") == .init(text: "甲", isConfident: false))
         #expect(decide("乙", "丙").text == "丙")
         #expect(decide("乙", nil).text == "丙")
 
@@ -2016,6 +2018,49 @@ final class HomophoneCorrectionTests {
         #expect(runoff("丙", "甲", "丙").isEmpty)
         #expect(runoff("丙", "甲", nil).isEmpty)
         #expect(runoff("乙", "甲", "丙").isEmpty)
+    }
+
+    @Test("落單的字能合成同音詞時列出，原本就成詞或讀音不同時不列")
+    func testWordFormingSentences() {
+        var positions = makePositions([("ㄕㄡˇ", "手", false), ("ㄕˋ", "是", false), ("ㄧˋ", "意", false)])
+        let dictionary: [String: Set<String>] = ["ㄕˋ-ㄧˋ": ["示意", "適意", "釋義"], "ㄕㄡˇ-ㄕˋ": ["手勢"]]
+        func sentences(_ ranked: [String], words: [String: Set<String>]? = nil) -> [String] {
+            HomophoneCandidateSelection.wordFormingSentences(
+                segment: HomophoneSegment(positions: positions), ranked: ranked,
+                candidateValues: { (words ?? dictionary)[$0] ?? [] }, isApplicable: { _ in true })
+        }
+        for index in positions.indices { positions[index].nodeRange = index..<(index + 1) }
+        #expect(sentences(["手是意", "手市意", "手事業", "守示意", "手示意"]) == ["手示意"])
+        #expect(sentences(["手示意", "手適意", "手釋義"]) == ["手示意", "手適意"])
+        #expect(sentences(["手勢意"]) == ["手勢意"])
+        // 原本的兩字也是詞，代表不是選字拆錯。
+        #expect(sentences(["手示意"], words: ["ㄕˋ-ㄧˋ": ["示意", "是意"]]).isEmpty)
+        // 兩字都屬於較長的詞時不拆開。
+        for index in positions.indices { positions[index].nodeRange = 0..<3 }
+        #expect(sentences(["手示意"]).isEmpty)
+    }
+
+    @Test("挑選沒有結論時逐一與原句比較，兩種順序都勝出才建議")
+    @MainActor
+    func testWordFormingSentenceOnlySuggestsAfterTwoWins() async throws {
+        // 這條路晚上很按
+        let keys = "5k4wul6xj4j03g;4cp304"
+        let probe = MockSelectionModel(choices: [])
+        let original = try await runSelection(keys: keys, model: probe).composed
+        try #require(probe.recordedLists.count > 2)
+        #expect(probe.recordedLists[2].first == original && probe.recordedLists[2].count == 2)
+        let target = try #require(probe.recordedLists[2].last)
+
+        let wins = MockSelectionModel(choices: [original, original, target, target])
+        let accepted = try await runSelection(keys: keys, model: wins)
+        #expect(accepted.suggestion == target && accepted.final == original)
+        #expect(wins.recordedLists[3] == [target, original])
+        #expect(wins.rewrittenTexts.isEmpty)
+
+        let split = MockSelectionModel(choices: [original, original, target, original, original])
+        let kept = try await runSelection(keys: keys, model: split)
+        #expect(kept.suggestion == nil && kept.final == original)
+        #expect(split.rewrittenTexts == [original])
     }
 
     @Test("通用寫法沿用原字，且原句一定在選項內")
@@ -2036,16 +2081,22 @@ final class HomophoneCorrectionTests {
         // 「重做」「重作」並存，不把「做」改成「作」；反向的更正仍然有效。
         #expect(sentences("重做報表", ["重作報表", "重做報表"]).isEmpty)
         #expect(sentences("在作一次", ["再做一次", "在作一次"]) == ["再做一次", "在作一次"])
+        // 不改成簡體或異體；反向的更正仍然有效。
+        #expect(sentences("做什麼", ["做什麽", "做什麼"]).isEmpty)
+        #expect(sentences("做什麽", ["做什麼", "做什麽"]) == ["做什麼", "做什麽"])
+        #expect(sentences("等在家裡", ["等在家里", "等在家裡"]).isEmpty)
+        #expect(sentences("稍後採用介面", ["稍后採用介面", "稍後采用介面", "稍後採用界面"]).isEmpty)
+        #expect(sentences("等在家里", ["等在家裡", "等在家里"]) == ["等在家裡", "等在家里"])
     }
 
-    @Test("助詞、改動過多與意見不一時須先確認")
+    @Test("助詞、改動過多與沒有把握時須先確認")
     func testSelectionNeedsConsent() {
-        func needs(_ original: String, _ text: String, unanimous: Bool = true) -> Bool {
+        func needs(_ original: String, _ text: String, confident: Bool = true) -> Bool {
             HomophoneCandidateSelection.needsConsent(
-                original: original, decision: .init(text: text, isUnanimous: unanimous))
+                original: original, decision: .init(text: text, isConfident: confident))
         }
         #expect(!needs("在做一次", "再做一次"))
-        #expect(needs("在做一次", "再做一次", unanimous: false))
+        #expect(needs("在做一次", "再做一次", confident: false))
         #expect(needs("寫的很好", "寫得很好"))
         #expect(needs("甲乙丙丁", "子丑寅卯"))
         #expect(HomophoneCorrectionValidator.changesMeaning(from: "部會", to: "不會"))
@@ -2153,9 +2204,7 @@ final class HomophoneCorrectionTests {
 
     @Test("依句段字數動態放寬推論逾時")
     func testDynamicTimeoutBySegmentLength() {
-        #expect(HomophoneCorrectionCoordinator.timeoutNanoseconds(forCharacterCount: 4) == 1_200_000_000)
-        #expect(HomophoneCorrectionCoordinator.timeoutNanoseconds(forCharacterCount: 8) == 1_200_000_000)
-        #expect(HomophoneCorrectionCoordinator.timeoutNanoseconds(forCharacterCount: 9) == 1_800_000_000)
+        #expect(HomophoneCorrectionCoordinator.timeoutNanoseconds(forCharacterCount: 4) == 1_800_000_000)
         #expect(HomophoneCorrectionCoordinator.timeoutNanoseconds(forCharacterCount: 16) == 1_800_000_000)
         #expect(HomophoneCorrectionCoordinator.timeoutNanoseconds(forCharacterCount: 17) == 2_500_000_000)
         #expect(HomophoneCorrectionCoordinator.timeoutNanoseconds(forCharacterCount: 40) == 2_500_000_000)
@@ -2379,6 +2428,10 @@ final class HomophoneCorrectionTests {
                     AppleFoundationHomophoneModel.normalizeResponse(
                         "昨天開會討論，", precedingContext: "昨天開會討論，")
                         == "昨天開會討論，")
+                #expect(
+                    AppleFoundationHomophoneModel.normalizeResponse(
+                        "知音很聰明。\n前文參考：昨天開會討論，", precedingContext: "昨天開會討論，")
+                        == "知音很聰明。")
             }
         #endif
     }

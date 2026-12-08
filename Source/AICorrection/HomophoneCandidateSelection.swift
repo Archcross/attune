@@ -32,19 +32,21 @@ enum HomophoneCandidateSelection {
     static let maximumSentences = 8
     /// 向詞庫索取的句數。合併通用寫法與排除不可套用的句子後才取前幾名。
     static let searchLimit = 40
+    /// 逐一與原句比較的句數上限。
+    static let maximumWordFormingSentences = 2
     /// 自動套用時最多改動的字數，超過即先詢問使用者。
     static let maximumAutomaticChanges = 3
 
     struct Decision: Equatable, Sendable {
         let text: String
-        /// 兩次挑選結果相同。
-        let isUnanimous: Bool
+        /// 兩次挑選結果相同，或兩次都認為原句要改、其中一次又與詞庫排名第一的句子相同。
+        let isConfident: Bool
     }
 
     /// 兩種寫法都通用，或單看句子無法判斷的字。一律沿用使用者原本的字。
     private static let interchangeable: [Character: Character] = {
         let groups = [
-            "畫劃", "台檯臺", "念唸", "記紀", "週周", "裡裏", "占佔", "杯盃", "游遊", "布佈", "才纔",
+            "畫劃画", "台檯臺", "念唸", "記紀", "週周", "裡裏", "占佔", "杯盃", "游遊", "布佈", "才纔",
             "秘祕", "污汙", "群羣", "床牀", "搜蒐", "煙菸", "證証", "只祇", "吃喫", "著着", "峰峯",
             "線綫", "註注", "什甚", "他她它牠祂", "你妳",
         ]
@@ -60,9 +62,14 @@ enum HomophoneCandidateSelection {
         interchangeable[character] ?? character
     }
 
-    /// 兩種寫法算同一個字。「重做」「重作」這類並存的寫法以「做」為準，不把「做」改成「作」。
+    /// 不可改成的寫法，反向的更正仍然有效。「重作」「界面」是並存的寫法，其餘是簡體或異體。
+    private static let rejectedReplacements: [Character: Character] = [
+        "做": "作", "介": "界", "裡": "里", "後": "后", "採": "采", "體": "体", "麼": "麽",
+    ]
+
+    /// 兩種寫法算同一個字，或不該往這個方向改。
     private static func isSameForm(_ original: Character, _ replacement: Character) -> Bool {
-        fold(original) == fold(replacement) || (original == "做" && replacement == "作")
+        fold(original) == fold(replacement) || rejectedReplacements[original] == replacement
     }
 
     /// 等長的句子若只是換成通用寫法，沿用使用者原本的字。
@@ -101,16 +108,50 @@ enum HomophoneCandidateSelection {
         return result.count > 1 ? result : []
     }
 
+    /// 找出只把相鄰兩字換成同音詞的句子。被換掉的兩字原本合不成詞，且至少一字落單。
+    ///
+    /// 組字時拆成單字的詞（「是意」與「示意」）常被排名較前的句子擠掉，逐句與原句比較才看得出來。
+    static func wordFormingSentences(
+        segment: HomophoneSegment, ranked: [String], candidateValues: (String) -> Set<String>,
+        isApplicable: (String) -> Bool
+    ) -> [String] {
+        let positions = segment.positions
+        let original = positions.map(\.currentValue)
+        guard original.allSatisfy({ $0.count == 1 }) else { return [] }
+        var result: [String] = []
+        for candidate in ranked where candidate.count == original.count {
+            let sentence = restoringOriginalForms(in: candidate, original: segment.text)
+            let values = sentence.map(String.init)
+            let changes = values.indices.filter { values[$0] != original[$0] }
+            guard let first = changes.first, let last = changes.last, last - first <= 1 else { continue }
+            let starts = first == last ? [first - 1, first] : [first]
+            let formsWord = starts.contains { start in
+                guard start >= 0, start + 1 < positions.count,
+                    positions[start...(start + 1)].contains(where: { $0.nodeRange?.count == 1 })
+                else { return false }
+                let words = candidateValues(positions[start].reading + "-" + positions[start + 1].reading)
+                return words.contains(values[start] + values[start + 1])
+                    && !words.contains(original[start] + original[start + 1])
+            }
+            guard formsWord, !result.contains(sentence), isApplicable(sentence) else { continue }
+            result.append(sentence)
+            if result.count == maximumWordFormingSentences { break }
+        }
+        return result
+    }
+
     /// 以兩次挑選與詞庫排名投票，至少兩票相同才改動原句。
     static func decide(
         original: String, sentences: [String], first: String?, second: String?
     ) -> Decision {
         guard let top = sentences.first, let first, let second else {
-            return Decision(text: original, isUnanimous: false)
+            return Decision(text: original, isConfident: false)
         }
-        if first == second { return Decision(text: first, isUnanimous: true) }
-        if first == top || second == top { return Decision(text: top, isUnanimous: false) }
-        return Decision(text: original, isUnanimous: false)
+        if first == second { return Decision(text: first, isConfident: true) }
+        if first == top || second == top {
+            return Decision(text: top, isConfident: first != original && second != original)
+        }
+        return Decision(text: original, isConfident: false)
     }
 
     /// 兩次都認為原句需要修改、但選出不同句子而無法決定時，列出供再次挑選的句子。
@@ -123,10 +164,10 @@ enum HomophoneCandidateSelection {
         return [first, original, second]
     }
 
-    /// 改動較多、只差助詞，或兩次挑選不一致時，先讓使用者確認。
+    /// 改動較多、只差助詞，或沒有把握時，先讓使用者確認。
     static func needsConsent(original: String, decision: Decision) -> Bool {
         let changes = zip(original, decision.text).filter { $0 != $1 }
-        return !decision.isUnanimous || changes.count > maximumAutomaticChanges
+        return !decision.isConfident || changes.count > maximumAutomaticChanges
             || changes.contains { particles.contains($0) && particles.contains($1) }
     }
 

@@ -271,8 +271,11 @@ struct UnavailableHomophoneCorrectionModel: HomophoneCorrectionModel {
             return number - 1
         }
 
+        /// 模型有時會在校正後的句子下一行照抄提示內容。送出的句子只有一行，因此只取第一行。
         internal static func normalizeResponse(_ raw: String, precedingContext: String) -> String {
             let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+                .prefix { !$0.isNewline }
+                .trimmingCharacters(in: .whitespaces)
             if !precedingContext.isEmpty,
                 trimmed.hasPrefix(precedingContext),
                 trimmed.count > precedingContext.count

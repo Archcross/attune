@@ -155,7 +155,6 @@ final class KeyHandlerHomophoneEngine: HomophoneCorrectionEngine {
 /// 協調裝置端校正、組字版本與採納流程。
 @MainActor
 final class HomophoneCorrectionCoordinator {
-    nonisolated static let defaultTimeoutNanoseconds: UInt64 = 1_200_000_000
     nonisolated static let defaultManualTimeoutNanoseconds: UInt64 = 3_000_000_000
     nonisolated static let defaultIdleDebounceNanoseconds: UInt64 = 600_000_000
 
@@ -168,13 +167,7 @@ final class HomophoneCorrectionCoordinator {
     }
 
     nonisolated static func timeoutNanoseconds(forCharacterCount count: Int) -> UInt64 {
-        if count <= 8 {
-            return 1_200_000_000
-        }
-        if count <= 16 {
-            return 1_800_000_000
-        }
-        return 2_500_000_000
+        count <= 16 ? 1_800_000_000 : 2_500_000_000
     }
 
     /// 計算指定待校對區段在完整組字位置序列中的 UTF-16 字元範圍。
@@ -586,9 +579,9 @@ final class HomophoneCorrectionCoordinator {
             request.onOutcome(.timedOut)
             self.startNextRequest()
         }
-        let sentences = selectableSentences(for: segment, protectedTerms: protectedTerms)
+        let options = selectableSentences(for: segment, protectedTerms: protectedTerms)
         inferenceTask = Task { @MainActor [weak self, model] in
-            let response = try? await Self.resolve(input, sentences: sentences, model: model)
+            let response = try? await Self.resolve(input, options: options, model: model)
             guard let self, !Task.isCancelled, self.requestID == id else { return }
             self.timeoutTask?.cancel()
             self.timeoutTask = nil
@@ -616,25 +609,39 @@ final class HomophoneCorrectionCoordinator {
         let selection: HomophoneCandidateSelection.Decision?
     }
 
+    private struct SelectionOptions: Sendable {
+        /// 一次列出讓模型挑選的句子，包含原句。
+        var sentences: [String] = []
+        /// 挑選後仍維持原句時，逐一與原句比較的句子。
+        var wordForming: [String] = []
+    }
+
     private func selectableSentences(
         for segment: HomophoneSegment, protectedTerms: [String]
-    ) -> [String] {
+    ) -> SelectionOptions {
         let editable = HomophoneCorrectionValidator.editableHanPositions(
             in: segment, protectedTerms: protectedTerms)
-        guard editable.contains(true) else { return [] }
+        guard editable.contains(true) else { return SelectionOptions() }
         let ranked = engine.sentenceCandidates(
             readings: zip(segment.readings, editable).map { $1 ? $0 : "" },
             values: segment.positions.map(\.currentValue),
             limit: HomophoneCandidateSelection.searchLimit)
-        return HomophoneCandidateSelection.sentences(original: segment.text, ranked: ranked) {
-            makePlan(for: segment, text: $0, protectedTerms: protectedTerms, allowsMeaningChange: true) != nil
+        func isApplicable(_ text: String) -> Bool {
+            makePlan(for: segment, text: text, protectedTerms: protectedTerms, allowsMeaningChange: true) != nil
         }
+        return SelectionOptions(
+            sentences: HomophoneCandidateSelection.sentences(
+                original: segment.text, ranked: ranked, isApplicable: isApplicable),
+            wordForming: HomophoneCandidateSelection.wordFormingSentences(
+                segment: segment, ranked: ranked, candidateValues: engine.validCandidateValues,
+                isApplicable: isApplicable))
     }
 
     /// 先由候選句挑選中文，再以改寫處理候選句無法涵蓋的英文拼字、漏字與標點。
     private static func resolve(
-        _ input: HomophoneCorrectionRequest, sentences: [String], model: any HomophoneCorrectionModel
+        _ input: HomophoneCorrectionRequest, options: SelectionOptions, model: any HomophoneCorrectionModel
     ) async throws -> Response {
+        let sentences = options.sentences
         var decision: HomophoneCandidateSelection.Decision?
         if !sentences.isEmpty {
             func choose(_ options: [String]) async throws -> String? {
@@ -652,9 +659,20 @@ final class HomophoneCorrectionCoordinator {
             let finalists = HomophoneCandidateSelection.runoff(
                 original: input.text, decision: vote, first: first, second: second)
             if !finalists.isEmpty, let winner = try await choose(finalists) {
-                decision = .init(text: winner, isUnanimous: false)
+                decision = .init(text: winner, isConfident: false)
             }
             try Task.checkCancellation()
+            if decision?.text == input.text {
+                // 兩種順序都勝過原句才採用，而且只作為建議。
+                for sentence in options.wordForming {
+                    guard try await choose([input.text, sentence]) == sentence,
+                        try await choose([sentence, input.text]) == sentence
+                    else { continue }
+                    decision = .init(text: sentence, isConfident: false)
+                    break
+                }
+                try Task.checkCancellation()
+            }
         }
         guard let decision, decision.text != input.text else {
             let rewrite = try await model.correct(input)
