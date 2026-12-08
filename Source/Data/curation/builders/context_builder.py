@@ -42,6 +42,9 @@ PREFERRED = {
     "台風": "颱風",
 }
 
+# 「的」與「得」都通用的寫法。
+LEGITIMATE_DE = {"多的是"}
+
 MIN_PTT_COUNT = 2
 DISCOUNT = 0.75
 PTT_WEIGHT = 0.21
@@ -128,6 +131,18 @@ def count_web(lines, scores):
     return pairs
 
 
+def is_misspelled_complement(first, second, scores):
+    """語料常把「買得到」打成「買的到」。「得」的寫法已是詞庫裡的詞時，這種搭配是錯字。"""
+    complement = second.removesuffix("的")
+    return (
+        len(first) > 1
+        and first.endswith("的")
+        and complement != ""
+        and first[:-1] + "得" + complement in scores
+        and first + complement not in LEGITIMATE_DE
+    )
+
+
 def probabilities(ptt, web, scores):
     result = collections.defaultdict(float)
     for pairs, weight, prior, minimum, discount in (
@@ -138,6 +153,8 @@ def probabilities(ptt, web, scores):
         for (first, _), count in pairs.items():
             totals[first] += count
         for (first, second), count in pairs.items():
+            if is_misspelled_complement(first, second, scores):
+                continue
             if count >= minimum and first in scores and second in scores:
                 result[first, second] += weight * (count - discount) / (totals[first] + prior)
     # 加分不到一倍的搭配影響不大，不收，檔案可以小四成。

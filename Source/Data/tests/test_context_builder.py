@@ -23,6 +23,15 @@ class ContextBuilderTest(unittest.TestCase):
         self.assertIn(("他的", "心"), table)
         self.assertNotIn(("他的", "新"), table)
 
+    def test_misspelled_complements_are_dropped(self):
+        scores = {w: -4.0 for w in ("買的", "買得到", "到", "到的", "人", "多的", "多得是", "是")}
+        pairs = [("買的", "到"), ("買的", "到的"), ("買的", "人"), ("多的", "是")]
+        table = builder.probabilities({pair: 100 for pair in pairs}, {}, scores)
+        self.assertNotIn(("買的", "到"), table)
+        self.assertNotIn(("買的", "到的"), table)
+        self.assertIn(("買的", "人"), table)
+        self.assertIn(("多的", "是"), table)
+
     def test_rows_are_sorted_by_bytes(self):
         rows = builder.rows({("心", "新"): 0.1, ("他的", "心"): 0.01, ("他", "心"): 0.001})
         self.assertEqual(rows, sorted(rows, key=str.encode))
