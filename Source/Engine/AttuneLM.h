@@ -137,11 +137,6 @@ class AttuneLM : public Formosa::Gramambular2::LanguageModel {
   void setPhraseReplacementEnabled(bool enabled);
   bool phraseReplacementEnabled() const;
 
-  void setExternalConverterEnabled(bool enabled);
-  bool externalConverterEnabled() const;
-  void setExternalConverter(
-      std::function<std::string(const std::string&)> externalConverter);
-
   void setMacroConverter(
       std::function<std::string(const std::string&)> macroConverter);
   std::string convertMacro(const std::string& input) const;
@@ -204,9 +199,6 @@ class AttuneLM : public Formosa::Gramambular2::LanguageModel {
   std::optional<std::filesystem::path> phraseReplacementPath_;
 
   bool phraseReplacementEnabled_ = false;
-
-  bool externalConverterEnabled_ = false;
-  std::function<std::string(const std::string&)> externalConverter_;
 
   std::function<std::string(const std::string&)> macroConverter_;
 };

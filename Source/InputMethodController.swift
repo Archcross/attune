@@ -27,7 +27,6 @@ import Cocoa
 import InputMethodKit
 import InputSourceHelper
 import NotifierUI
-import OpenCCBridge
 import SystemCharacterInfo
 import TooltipUI
 import os
@@ -828,22 +827,11 @@ extension AttuneInputMethodController {
             keyHandler.learn(fromCommittedText: text)
         }
 
-        func convertToSimplifiedChineseIfRequired(_ text: String) -> String {
-            if !Preferences.chineseConversionEnabled {
-                return text
-            }
-            if Preferences.chineseConversionStyle == .model {
-                return text
-            }
-            return OpenCCBridge.shared.convertToSimplified(text) ?? ""
-        }
-
-        let buffer = convertToSimplifiedChineseIfRequired(text)
-        if buffer.isEmpty {
+        if text.isEmpty {
             return
         }
         (client as? IMKTextInput)?.insertText(
-            buffer, replacementRange: NSRange(location: NSNotFound, length: NSNotFound))
+            text, replacementRange: NSRange(location: NSNotFound, length: NSNotFound))
     }
 
     private func handle(state: InputState.Deactivated, previous: InputState, client: Any?) {

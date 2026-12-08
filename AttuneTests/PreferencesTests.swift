@@ -160,15 +160,6 @@ final class PreferencesTests {
         #expect(Preferences.chooseCandidateUsingSpace == true)
     }
 
-    @Test("Test Chinese conversion toggle")
-    func testChineseConversionEnabled() {
-        #expect(Preferences.chineseConversionEnabled == false)
-        Preferences.chineseConversionEnabled = true
-        #expect(Preferences.chineseConversionEnabled == true)
-        _ = Preferences.toggleChineseConversionEnabled()
-        #expect(Preferences.chineseConversionEnabled == false)
-    }
-
     @Test("Test half-width punctuation toggle")
     func testHalfWidthPunctuationEnabled() {
         #expect(Preferences.halfWidthPunctuationEnabled == false)
@@ -211,13 +202,6 @@ final class PreferencesTests {
         #expect(Preferences.phraseReplacementEnabled == false)
         Preferences.phraseReplacementEnabled = true
         #expect(Preferences.phraseReplacementEnabled == true)
-    }
-
-    @Test("Test Chinese conversion style setting")
-    func testChineseConversionStyle() {
-        #expect(Preferences.chineseConversionStyle == .output)
-        Preferences.chineseConversionStyle = .model
-        #expect(Preferences.chineseConversionStyle == .model)
     }
 
     @Test("Test Shift key Chinese/English toggle preference default and persistence")

@@ -23,7 +23,6 @@
 
 import AppKit
 import BopomofoBraille
-import OpenCCBridge
 
 /// Exposes macOS Services for text transformations powered by Attune.
 ///
@@ -61,9 +60,7 @@ class ServiceProvider: NSObject {
             var drop = 0
             while drop < substringCount {
                 let candidate = String(substring.dropLast(drop))
-                if let converted = OpenCCBridge.shared.convertToTraditional(candidate),
-                   let match = LanguageModelManager.reading(for: converted)
-                {
+                if let match = LanguageModelManager.reading(for: candidate) {
                     // append the match and skip over the matched portion
                     matches.append(match)
                     matchFrom = firstWord.index(matchFrom, offsetBy: substringCount - drop)
@@ -311,11 +308,7 @@ extension ServiceProvider {
             maximumLength: kMaxLength,
             skipIfOutputIsEmpty: true
         ) { string in
-            guard let converted = OpenCCBridge.shared.convertToTraditional(string) else {
-                return nil
-            }
-
-            return converted.components(separatedBy: "\n").map { input in
+            string.components(separatedBy: "\n").map { input in
                 addReading(string: input)
             }.joined(separator: "\n")
         }
@@ -337,11 +330,7 @@ extension ServiceProvider {
             maximumLength: kMaxLength,
             skipIfOutputIsEmpty: true
         ) { string in
-            guard let converted = OpenCCBridge.shared.convertToTraditional(string) else {
-                return nil
-            }
-
-            return converted.components(separatedBy: "\n").map { input in
+            string.components(separatedBy: "\n").map { input in
                 addHanyuPinyin(string: input)
             }.joined(separator: "\n")
         }

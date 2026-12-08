@@ -55,9 +55,6 @@ jobs:
       - name: Test CandidateKit
         run: swift test --enable-code-coverage
         working-directory: Packages/CandidateKit
-      - name: Test OpenCCBridge
-        run: swift test --enable-code-coverage
-        working-directory: Packages/OpenCCBridge
       - name: Test BopomofoBraille
         run: swift test --enable-code-coverage
         working-directory: Packages/BopomofoBraille

@@ -31,8 +31,6 @@
 /* No comment provided by engineer. */
 "You're currently using ArchCross Attune %@ (%@), and version %@ (%@) is now available. Do you want to open the download page?" = "You're currently using ArchCross Attune %1$@ (%2$@), and version %3$@ (%4$@) is now available. Do you want to open the download page?";
 
-"Convert to Simplified Chinese" = "Convert to Simplified Chinese";
-
 "User Phrases" = "User Phrases";
 
 "Edit User Phrases" = "Edit User Phrases";
@@ -53,10 +51,6 @@
 
 "The phrase being marked \"%@\" is longer than the allowed %d characters." = "The phrase being marked \"%@\" is longer than the allowed %d characters.";
 
-"Chinese Conversion On" = "Chinese Conversion On";
-
-"Chinese Conversion Off" = "Chinese Conversion Off";
-
 "Edit Phrase Replacement Table" = "Edit Phrase Replacement Table";
 
 "Use Phrase Replacement" = "Use Phrase Replacement";
@@ -74,8 +68,6 @@
 "Candidate keys cannot be longer than 15 characters." = "Candidate keys cannot be longer than 15 characters.";
 
 "Phrase replacement mode is on. Not recommended to add user phrases." = "Phrase replacement mode is on. Not recommended to add user phrases.";
-
-"Model-based Chinese conversion is on. Not recommended to add user phrases." = "Model-based Chinese conversion is on. Not recommended to add user phrases.";
 
 "Half-Width Punctuation On" = "Half-Width Punctuation On";
 
@@ -222,9 +214,6 @@
 "JK keys move the cursor" = "JK keys move the cursor";
 "HL keys move the cursor" = "HL keys move the cursor";
 "Check for updates automatically" = "Check for updates automatically";
-"Chinese Conversion Style:" = "Chinese Conversion Style:";
-"Convert output" = "Convert output";
-"Convert models" = "Convert models";
 "Ctrl + Enter Key:" = "Ctrl + Enter Key:";
 "Ctrl + ` Key:" = "Ctrl + ` Key:";
 "Ctrl + `  Key:" = "Ctrl + `  Key:";
@@ -303,9 +292,6 @@
 "Clear" = "Clear";
 "The learned words file could not be deleted." = "The learned words file could not be deleted.";
 "AI and Learning" = "AI and Learning";
-"Output Text:" = "Output Text:";
-"Traditional Chinese" = "Traditional Chinese";
-"Simplified Chinese" = "Simplified Chinese";
 "Enabled" = "Enabled";
 "Candidates" = "Candidates";
 "Edit…" = "Edit…";

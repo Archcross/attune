@@ -178,14 +178,6 @@ final class PreferencesViewModel: NSObject, ObservableObject {
         }
     }
 
-    var chineseConversionEnabled: Bool {
-        get { Preferences.chineseConversionEnabled }
-        set {
-            objectWillChange.send()
-            Preferences.chineseConversionEnabled = newValue
-        }
-    }
-
     var halfWidthPunctuationEnabled: Bool {
         get { Preferences.halfWidthPunctuationEnabled }
         set {
@@ -268,14 +260,6 @@ final class PreferencesViewModel: NSObject, ObservableObject {
         set {
             objectWillChange.send()
             Preferences.addPhraseHookPath = newValue
-        }
-    }
-
-    var chineseConversionStyle: ChineseConversionStyle {
-        get { Preferences.chineseConversionStyle }
-        set {
-            objectWillChange.send()
-            Preferences.chineseConversionStyle = newValue
         }
     }
 

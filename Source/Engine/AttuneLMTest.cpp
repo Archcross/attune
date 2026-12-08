@@ -209,53 +209,6 @@ TEST(AttuneLMTest, MultipleSyllableUserPhrasesNeedNoRewrite) {
   EXPECT_LT(unigrams[1].score(), 0);
 }
 
-TEST(AttuneLMTest, ExternalConverterWhenNotSetThenEnablingItIsNoOp) {
-  AttuneLM lm;
-  auto db = std::make_unique<ParselessPhraseDB>(kPrimaryLMData,
-                                                sizeof(kPrimaryLMData));
-  lm.loadLanguageModel(std::move(db));
-  lm.setExternalConverterEnabled(true);
-
-  auto unigrams = lm.getUnigrams("ㄇㄧㄥˊ-ㄘˊ");
-  ASSERT_FALSE(unigrams.empty());
-  EXPECT_EQ(unigrams[0].value(), "名詞");
-}
-
-TEST(AttuneLMTest, ExternalConverter) {
-  AttuneLM lm;
-  auto db = std::make_unique<ParselessPhraseDB>(kPrimaryLMData,
-                                                sizeof(kPrimaryLMData));
-  lm.loadLanguageModel(std::move(db));
-
-  auto unigrams = lm.getUnigrams("ㄇㄧㄥˊ-ㄘˊ");
-  ASSERT_FALSE(unigrams.empty());
-  EXPECT_EQ(unigrams[0].value(), "名詞");
-
-  lm.setExternalConverterEnabled(true);
-  lm.setExternalConverter([](const auto& value) { return value + "!"; });
-
-  unigrams = lm.getUnigrams("ㄇㄧㄥˊ-ㄘˊ");
-  ASSERT_FALSE(unigrams.empty());
-  EXPECT_EQ(unigrams[0].value(), "名詞!");
-}
-
-TEST(AttuneLMTest, ExternalConverterConversionResultsAreDeduplicated) {
-  AttuneLM lm;
-  auto db = std::make_unique<ParselessPhraseDB>(kPrimaryLMData,
-                                                sizeof(kPrimaryLMData));
-  lm.loadLanguageModel(std::move(db));
-
-  auto unigrams = lm.getUnigrams("ㄇㄧㄥˊ");
-  ASSERT_GT(unigrams.size(), 1);
-
-  lm.setExternalConverterEnabled(true);
-  lm.setExternalConverter([](const auto&) { return "!"; });
-
-  unigrams = lm.getUnigrams("ㄇㄧㄥˊ");
-  ASSERT_EQ(unigrams.size(), 1);
-  EXPECT_EQ(unigrams[0].value(), "!");
-}
-
 TEST(AttuneLMTest, DefaultMacroConverterIsNoOp) {
   AttuneLM lm;
   auto db = std::make_unique<ParselessPhraseDB>(kPrimaryLMData,

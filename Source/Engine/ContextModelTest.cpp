@@ -91,10 +91,9 @@ TEST(ContextModelTest, AttuneLMUsesValuesBeforeConversion) {
   EXPECT_FALSE(lm->hasContext());
   lm->loadContextModel(DB(context));
   EXPECT_TRUE(lm->hasContext());
-  lm->setExternalConverter([](const std::string& value) {
+  lm->setMacroConverter([](const std::string& value) {
     return value == "他的" ? std::string("HIS") : value;
   });
-  lm->setExternalConverterEnabled(true);
 
   const auto previous = lm->getUnigrams("ㄊㄚ-ㄉㄜ˙");
   const auto current = lm->getUnigrams("ㄒㄧㄣ");

@@ -1557,18 +1557,15 @@ final class HomophoneCorrectionTests {
     @MainActor
     func testRealKeyHandlerCoordinatorEndToEndOnPunctuation() async throws {
         let savedLayout = Preferences.keyboardLayout
-        let savedConversion = Preferences.chineseConversionEnabled
         let savedAssociated = Preferences.associatedPhrasesEnabled
         let savedAnnotation = Preferences.bopomofoFontAnnotationSupportEnabled
         defer {
             Preferences.keyboardLayout = savedLayout
-            Preferences.chineseConversionEnabled = savedConversion
             Preferences.associatedPhrasesEnabled = savedAssociated
             Preferences.bopomofoFontAnnotationSupportEnabled = savedAnnotation
         }
 
         Preferences.keyboardLayout = .standard
-        Preferences.chineseConversionEnabled = false
         Preferences.associatedPhrasesEnabled = false
         Preferences.bopomofoFontAnnotationSupportEnabled = false
         LanguageModelManager.loadDataModels()
@@ -1690,13 +1687,10 @@ final class HomophoneCorrectionTests {
     @MainActor
     func testContextDecidesHomophones() throws {
         let savedLayout = Preferences.keyboardLayout
-        let savedConversion = Preferences.chineseConversionEnabled
         defer {
             Preferences.keyboardLayout = savedLayout
-            Preferences.chineseConversionEnabled = savedConversion
         }
         Preferences.keyboardLayout = .standard
-        Preferences.chineseConversionEnabled = false
         LanguageModelManager.loadDataModels()
         func text(_ handler: KeyHandler) -> String {
             handler.gridPositionSnapshots().map(\.currentValue).joined()
@@ -1758,7 +1752,6 @@ final class HomophoneCorrectionTests {
     @MainActor
     private func withPersonalLearning(_ body: () throws -> Void) throws {
         let savedLayout = Preferences.keyboardLayout
-        let savedConversion = Preferences.chineseConversionEnabled
         let savedLearning = Preferences.personalLearningEnabled
         defer {
             _ = LanguageModelManager.clearPersonalLearning()
@@ -1766,10 +1759,8 @@ final class HomophoneCorrectionTests {
             LanguageModelManager.syncPersonalLearningWithPreferences()
             Preferences.personalLearningEnabled = savedLearning
             Preferences.keyboardLayout = savedLayout
-            Preferences.chineseConversionEnabled = savedConversion
         }
         Preferences.keyboardLayout = .standard
-        Preferences.chineseConversionEnabled = false
         Preferences.personalLearningEnabled = true
         LanguageModelManager.loadDataModels()
         _ = LanguageModelManager.clearPersonalLearning()
@@ -2129,12 +2120,26 @@ final class HomophoneCorrectionTests {
         // 「重做」「重作」並存，不把「做」改成「作」；反向的更正仍然有效。
         #expect(sentences("重做報表", ["重作報表", "重做報表"]).isEmpty)
         #expect(sentences("在作一次", ["再做一次", "在作一次"]) == ["再做一次", "在作一次"])
-        // 不改成簡體或異體；反向的更正仍然有效。
-        #expect(sentences("做什麼", ["做什麽", "做什麼"]).isEmpty)
-        #expect(sentences("做什麽", ["做什麼", "做什麽"]) == ["做什麼", "做什麽"])
+        // 不改成簡體用字；反向的更正仍然有效。
         #expect(sentences("等在家裡", ["等在家里", "等在家裡"]).isEmpty)
         #expect(sentences("稍後採用介面", ["稍后採用介面", "稍後采用介面", "稍後採用界面"]).isEmpty)
         #expect(sentences("等在家里", ["等在家裡", "等在家里"]) == ["等在家裡", "等在家里"])
+    }
+
+    @Test("詞庫沒有簡體字，AI 改成簡體字的結果不會套用")
+    @MainActor
+    func testLexiconHasNoSimplifiedForms() {
+        LanguageModelManager.loadDataModels()
+        for mode in [InputMode.bopomofo, .plainBopomofo] {
+            let handler = KeyHandler()
+            handler.inputMode = mode
+            for character in "这个画们说体离听机着万" {
+                #expect(handler.aiCandidateReadings(forValue: String(character), originalReadings: []).isEmpty)
+            }
+            for character in "這個畫們說體離聽機著萬" {
+                #expect(!handler.aiCandidateReadings(forValue: String(character), originalReadings: []).isEmpty)
+            }
+        }
     }
 
     @Test("助詞、改動過多與沒有把握時須先確認")

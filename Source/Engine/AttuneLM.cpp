@@ -345,19 +345,6 @@ bool AttuneLM::phraseReplacementEnabled() const {
   return phraseReplacementEnabled_;
 }
 
-void AttuneLM::setExternalConverterEnabled(bool enabled) {
-  externalConverterEnabled_ = enabled;
-}
-
-bool AttuneLM::externalConverterEnabled() const {
-  return externalConverterEnabled_;
-}
-
-void AttuneLM::setExternalConverter(
-    std::function<std::string(const std::string&)> externalConverter) {
-  externalConverter_ = std::move(externalConverter);
-}
-
 void AttuneLM::setMacroConverter(
     std::function<std::string(const std::string&)> macroConverter) {
   macroConverter_ = std::move(macroConverter);
@@ -407,12 +394,6 @@ AttuneLM::filterAndTransformUnigrams(
       continue;
     }
 
-    if (externalConverterEnabled_ && externalConverter_ != nullptr) {
-      std::string replacement = externalConverter_(value);
-      if (value != replacement) {
-        value = replacement;
-      }
-    }
     if (insertedValues.find(value) == insertedValues.end()) {
       results.emplace_back(value, unigram.score(), rawValue);
       insertedValues.insert(value);

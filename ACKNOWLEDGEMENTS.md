@@ -2,8 +2,6 @@
 
 知音（ArchCross Attune）承襲並使用下列開源程式庫與資料：
 
-- [SwiftyOpenCC](https://github.com/ddddxxx/SwiftyOpenCC) by DengXiang under
-  the MIT License.
 - [SQLite.swift](https://github.com/stephencelis/SQLite.swift) by Stephen Celis
   under the MIT License.
 

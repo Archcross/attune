@@ -34,14 +34,11 @@ class KeyHandlerBopomofoTests: XCTestCase {
 
     var handler = KeyHandler()
     var savedKeyboardLayout: KeyboardLayout = .standard
-    var chineseConversionEnabled: Bool = false
     var savedSwitchInputSourceUponShiftLetterKeyComboEnabled = false
 
     override func setUpWithError() throws {
         savedKeyboardLayout = Preferences.keyboardLayout
-        chineseConversionEnabled = Preferences.chineseConversionEnabled
         savedSwitchInputSourceUponShiftLetterKeyComboEnabled = Preferences.switchInputSourceUponShiftLetterKeyComboEnabled
-        Preferences.chineseConversionEnabled = false
         Preferences.keyboardLayout = .standard
         Preferences.switchInputSourceUponShiftLetterKeyComboEnabled = false
         LanguageModelManager.loadDataModels()
@@ -51,7 +48,6 @@ class KeyHandlerBopomofoTests: XCTestCase {
 
     override func tearDownWithError() throws {
         Preferences.switchInputSourceUponShiftLetterKeyComboEnabled = savedSwitchInputSourceUponShiftLetterKeyComboEnabled
-        Preferences.chineseConversionEnabled = chineseConversionEnabled
         Preferences.keyboardLayout = savedKeyboardLayout
     }
 

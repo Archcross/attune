@@ -57,7 +57,6 @@
 		D427F7AE27907B8A004A2160 /* NotifierUI in Frameworks */ = {isa = PBXBuildFile; productRef = D427F7AD27907B8A004A2160 /* NotifierUI */; };
 		D427F7B4279086DC004A2160 /* InputSourceHelper in Frameworks */ = {isa = PBXBuildFile; productRef = D427F7B3279086DC004A2160 /* InputSourceHelper */; };
 		D427F7B6279086F6004A2160 /* InputSourceHelper in Frameworks */ = {isa = PBXBuildFile; productRef = D427F7B5279086F6004A2160 /* InputSourceHelper */; };
-		D427F7C127908EFC004A2160 /* OpenCCBridge in Frameworks */ = {isa = PBXBuildFile; productRef = D427F7C027908EFC004A2160 /* OpenCCBridge */; };
 		D4314F0D2ED3690F0071DD71 /* NumberInputHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4314F0C2ED369090071DD71 /* NumberInputHelper.swift */; };
 		D436E23F2CD20BA700C6155D /* AssociatedPhrasesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D436E23E2CD20B9E00C6155D /* AssociatedPhrasesTests.swift */; };
 		D43737C92DF9C35800D9707C /* InputMethodController+KeyHandlerDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = D43737C82DF9C35100D9707C /* InputMethodController+KeyHandlerDelegate.swift */; };
@@ -224,7 +223,6 @@
 		D427F7A727905E43004A2160 /* TooltipUI */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = TooltipUI; path = Packages/TooltipUI; sourceTree = "<group>"; };
 		D427F7AC27907B7E004A2160 /* NotifierUI */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = NotifierUI; path = Packages/NotifierUI; sourceTree = "<group>"; };
 		D427F7B2279086B5004A2160 /* InputSourceHelper */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = InputSourceHelper; path = Packages/InputSourceHelper; sourceTree = "<group>"; };
-		D427F7BF27908EAC004A2160 /* OpenCCBridge */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = OpenCCBridge; path = Packages/OpenCCBridge; sourceTree = "<group>"; };
 		D4314F0C2ED369090071DD71 /* NumberInputHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NumberInputHelper.swift; sourceTree = "<group>"; };
 		D436E23E2CD20B9E00C6155D /* AssociatedPhrasesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssociatedPhrasesTests.swift; sourceTree = "<group>"; };
 		D43737C82DF9C35100D9707C /* InputMethodController+KeyHandlerDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "InputMethodController+KeyHandlerDelegate.swift"; sourceTree = "<group>"; };
@@ -299,7 +297,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				D427F7B4279086DC004A2160 /* InputSourceHelper in Frameworks */,
-				D427F7C127908EFC004A2160 /* OpenCCBridge in Frameworks */,
 				D427F7A927905E90004A2160 /* TooltipUI in Frameworks */,
 				D4451AC92E688C6B00E8F5AB /* SystemCharacterInfo in Frameworks */,
 				D47D73C327A7200500255A50 /* FSEventStreamHelper in Frameworks */,
@@ -551,7 +548,6 @@
 				D427F7A727905E43004A2160 /* TooltipUI */,
 				D427F7AC27907B7E004A2160 /* NotifierUI */,
 				D427F7B2279086B5004A2160 /* InputSourceHelper */,
-				D427F7BF27908EAC004A2160 /* OpenCCBridge */,
 				D47D73C027A71FFA00255A50 /* FSEventStreamHelper */,
 				D4C9CAAF27AAC8EC0058DFEA /* NSStringUtils */,
 			);
@@ -627,7 +623,6 @@
 				D427F7A827905E90004A2160 /* TooltipUI */,
 				D427F7AD27907B8A004A2160 /* NotifierUI */,
 				D427F7B3279086DC004A2160 /* InputSourceHelper */,
-				D427F7C027908EFC004A2160 /* OpenCCBridge */,
 				D47D73C227A7200500255A50 /* FSEventStreamHelper */,
 				D4C9CAB027AAC9690058DFEA /* NSStringUtils */,
 				D4E791792B52CDE500676A68 /* ChineseNumbers */,
@@ -1563,10 +1558,6 @@
 		D427F7B5279086F6004A2160 /* InputSourceHelper */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = InputSourceHelper;
-		};
-		D427F7C027908EFC004A2160 /* OpenCCBridge */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = OpenCCBridge;
 		};
 		D4451AC82E688C6B00E8F5AB /* SystemCharacterInfo */ = {
 			isa = XCSwiftPackageProductDependency;

@@ -37,7 +37,6 @@ private let kMoveCursorAfterSelectingCandidateKey = "MoveCursorAfterSelectingCan
 private let kUseHorizontalCandidateListPreferenceKey = "UseHorizontalCandidateList"
 private let kUseExpandableCandidateWindowKey = "UseExpandableCandidateWindow"
 private let kChooseCandidateUsingSpaceKey = "ChooseCandidateUsingSpaceKey"
-private let kChineseConversionEnabledKey = "ChineseConversionEnabled"
 private let kHalfWidthPunctuationEnabledKey = "HalfWidthPunctuationEnable"
 private let kEscToCleanInputBufferKey = "EscToCleanInputBuffer"
 private let kKeepReadingUponCompositionError = "KeepReadingUponCompositionError"
@@ -48,7 +47,6 @@ private let kCandidateKeys = "CandidateKeys"
 private let kAllowMovingCursorWhenChoosingCandidates = "AllowMovingCursorWhenChoosingCandidates"
 
 private let kPhraseReplacementEnabledKey = "PhraseReplacementEnabled"
-private let kChineseConversionStyleKey = "ChineseConversionStyle"
 private let kAssociatedPhrasesEnabledKey = "AssociatedPhrasesEnabled"
 private let kLetterBehaviorKey = "LetterBehavior"
 private let kSwitchInputSourceUponShiftLetterKeyComboInputSourceIDKey = "SwitchInputSourceUponShiftLetterKeyComboInputSourceID"
@@ -201,20 +199,6 @@ struct CandidateListTextSize {
     }
 }
 
-@objc enum ChineseConversionStyle: Int {
-    case output
-    case model
-
-    var name: String {
-        return switch self {
-        case .output:
-            "output"
-        case .model:
-            "model"
-        }
-    }
-}
-
 // MARK: -
 
 class Preferences: NSObject {
@@ -232,7 +216,6 @@ class Preferences: NSObject {
             kUseHorizontalCandidateListPreferenceKey,
             kUseExpandableCandidateWindowKey,
             kChooseCandidateUsingSpaceKey,
-            kChineseConversionEnabledKey,
             kHalfWidthPunctuationEnabledKey,
             kEscToCleanInputBufferKey,
             kKeepReadingUponCompositionError,
@@ -240,7 +223,6 @@ class Preferences: NSObject {
             kCandidateKeyLabelFontName,
             kCandidateKeys,
             kPhraseReplacementEnabledKey,
-            kChineseConversionStyleKey,
             kAssociatedPhrasesEnabledKey,
             kControlEnterOutputKey,
             kSwitchInputSourceUponCommandKeyPressEnabledKey,
@@ -268,11 +250,9 @@ class Preferences: NSObject {
             Preferences.moveCursorAfterSelectingCandidate
         Preferences.useHorizontalCandidateList = Preferences.useHorizontalCandidateList
         Preferences.useExpandableCandidateWindow = Preferences.useExpandableCandidateWindow
-        Preferences.chineseConversionEnabled = Preferences.chineseConversionEnabled
         Preferences.halfWidthPunctuationEnabled = Preferences.halfWidthPunctuationEnabled
         Preferences.selectCandidateWithNumericKeypad = Preferences.selectCandidateWithNumericKeypad
         Preferences.big5InputEnabled = Preferences.big5InputEnabled
-        Preferences.chineseConversionStyle = Preferences.chineseConversionStyle
         Preferences.phraseReplacementEnabled = Preferences.phraseReplacementEnabled
         Preferences.associatedPhrasesEnabled = Preferences.associatedPhrasesEnabled
         Preferences.letterBehavior = Preferences.letterBehavior
@@ -334,14 +314,6 @@ class Preferences: NSObject {
 
     @UserDefault(key: kChooseCandidateUsingSpaceKey, defaultValue: false)
     @objc static var chooseCandidateUsingSpace: Bool
-
-    @UserDefault(key: kChineseConversionEnabledKey, defaultValue: false)
-    @objc static var chineseConversionEnabled: Bool
-
-    @objc static func toggleChineseConversionEnabled() -> Bool {
-        chineseConversionEnabled = !chineseConversionEnabled
-        return chineseConversionEnabled
-    }
 
     @UserDefault(key: kHalfWidthPunctuationEnabledKey, defaultValue: false)
     @objc static var halfWidthPunctuationEnabled: Bool
@@ -451,19 +423,6 @@ extension Preferences {
     /// window is presented.
     @EnumUserDefault(key: kAllowMovingCursorWhenChoosingCandidates, defaultValue: .disabled)
     @objc static var allowMovingCursorWhenChoosingCandidates: MovingCursorKey
-}
-
-extension Preferences {
-    /// The conversion style.
-    ///
-    /// - 0: convert the output
-    /// - 1: convert the phrase models.
-    @EnumUserDefault(key: kChineseConversionStyleKey, defaultValue: ChineseConversionStyle.output)
-    @objc static var chineseConversionStyle: ChineseConversionStyle
-
-    @objc static var chineseConversionStyleName: String {
-        chineseConversionStyle.name
-    }
 }
 
 extension Preferences {
@@ -689,13 +648,6 @@ extension Preferences {
         lines.append(
             "  - Candidate Window: \(Preferences.useHorizontalCandidateList ? "Horizontal" : "Vertical")"
         )
-        lines.append(
-            "  - Chinese Conversion: \(Preferences.chineseConversionEnabled ? "Enabled" : "Disabled")"
-        )
-        lines
-            .append(
-                "  - Chinese Conversion Style: \(Preferences.chineseConversionStyle.name)"
-            )
         lines.append(
             "  - Punctuations: \(Preferences.halfWidthPunctuationEnabled ? "Half-width" : "Full-width")"
         )

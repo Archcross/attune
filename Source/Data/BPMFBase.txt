@@ -15,9 +15,7 @@
 尒 ㄦˇ er3 -3 big5
 栮 ㄦˇ er3 -3 big5
 尓 ㄦˇ er3 -3 utf8
-尔 ㄦˇ er3 -3 utf8
 趰 ㄦˇ er3 -3 utf8
-迩 ㄦˇ er3 -3 utf8
 𡁠 ㄦˇ er3 -3 utf8
 二 ㄦˋ er4 -4 big5
 貳 ㄦˋ er4 -4 big5
@@ -81,11 +79,7 @@
 櫙 ㄡ ou . big5
 䥲 ㄡ ou . utf8
 剾 ㄡ ou . utf8
-区 ㄡ ou . utf8
 塸 ㄡ ou . utf8
-欧 ㄡ ou . utf8
-殴 ㄡ ou . utf8
-瓯 ㄡ ou . utf8
 瞘 ㄡ ou . utf8
 膒 ㄡ ou . utf8
 偶 ㄡˇ ou3 .3 big5
@@ -100,7 +94,6 @@
 㸸 ㄡˇ ou3 .3 utf8
 塸 ㄡˇ ou3 .3 utf8
 媀 ㄡˇ ou3 .3 utf8
-欧 ㄡˇ ou3 .3 utf8
 𠙶 ㄡˇ ou3 .3 utf8
 𠴰 ㄡˇ ou3 .3 utf8
 嘔 ㄡˋ ou4 .4 big5
@@ -140,7 +133,6 @@
 蓭 ㄢ an 0 utf8
 誝 ㄢ an 0 utf8
 阥 ㄢ an 0 utf8
-阴 ㄢ an 0 utf8
 隂 ㄢ an 0 utf8
 鞌 ㄢ an 0 utf8
 鶕 ㄢ an 0 utf8
@@ -287,7 +279,6 @@
 㚘 ㄅㄢˋ ban4 104 utf8
 㪵 ㄅㄢˋ ban4 104 utf8
 㫠 ㄅㄢˋ ban4 104 utf8
-办 ㄅㄢˋ ban4 104 utf8
 秚 ㄅㄢˋ ban4 104 utf8
 𠰢 ㄅㄢˋ ban4 104 utf8
 𧉻 ㄅㄢˋ ban4 104 utf8
@@ -340,7 +331,6 @@
 垻 ㄅㄚˋ ba4 184 utf8
 欛 ㄅㄚˋ ba4 184 utf8
 皅 ㄅㄚˋ ba4 184 utf8
-罢 ㄅㄚˋ ba4 184 utf8
 覇 ㄅㄚˋ ba4 184 utf8
 𣞻 ㄅㄚˋ ba4 184 utf8
 𣠽 ㄅㄚˋ ba4 184 utf8
@@ -374,7 +364,6 @@
 爸 ㄅㄚ˙ ba5 187 big5
 巴 ㄅㄚ˙ ba5 187 big5
 欛 ㄅㄚ˙ ba5 187 utf8
-罢 ㄅㄚ˙ ba5 187 utf8
 𣠽 ㄅㄚ˙ ba5 187 utf8
 掰 ㄅㄞ bai 19 big5
 百 ㄅㄞˇ bai3 193 big5
@@ -386,7 +375,6 @@
 矲 ㄅㄞˇ bai3 193 big5
 絔 ㄅㄞˇ bai3 193 big5
 㧱 ㄅㄞˇ bai3 193 utf8
-摆 ㄅㄞˇ bai3 193 utf8
 栢 ㄅㄞˇ bai3 193 utf8
 竡 ㄅㄞˇ bai3 193 utf8
 敗 ㄅㄞˋ bai4 194 big5
@@ -418,7 +406,6 @@
 䢶 ㄅㄤ bang 1; utf8
 䧛 ㄅㄤ bang 1; utf8
 䩷 ㄅㄤ bang 1; utf8
-帮 ㄅㄤ bang 1; utf8
 幇 ㄅㄤ bang 1; utf8
 幚 ㄅㄤ bang 1; utf8
 挷 ㄅㄤ bang 1; utf8
@@ -478,7 +465,6 @@
 鉢 ㄅㄛ bo 1i utf8
 㿺 ㄅㄛ bo 1i utf8
 䃗 ㄅㄛ bo 1i utf8
-剥 ㄅㄛ bo 1i utf8
 溊 ㄅㄛ bo 1i utf8
 癶 ㄅㄛ bo 1i utf8
 盋 ㄅㄛ bo 1i utf8
@@ -579,7 +565,6 @@
 侼 ㄅㄛˊ bo2 1i6 utf8
 叐 ㄅㄛˊ bo2 1i6 utf8
 妭 ㄅㄛˊ bo2 1i6 utf8
-学 ㄅㄛˊ bo2 1i6 utf8
 帞 ㄅㄛˊ bo2 1i6 utf8
 愂 ㄅㄛˊ bo2 1i6 utf8
 愽 ㄅㄛˊ bo2 1i6 utf8
@@ -652,7 +637,6 @@
 歨 ㄅㄨˋ bu4 1j4 utf8
 歩 ㄅㄨˋ bu4 1j4 utf8
 荹 ㄅㄨˋ bu4 1j4 utf8
-还 ㄅㄨˋ bu4 1j4 utf8
 鈈 ㄅㄨˋ bu4 1j4 utf8
 陠 ㄅㄨˋ bu4 1j4 utf8
 鞴 ㄅㄨˋ bu4 1j4 utf8
@@ -672,7 +656,6 @@
 䙝 ㄅㄠ bao 1l utf8
 䶌 ㄅㄠ bao 1l utf8
 佨 ㄅㄠ bao 1l utf8
-剥 ㄅㄠ bao 1l utf8
 礟 ㄅㄠ bao 1l utf8
 礮 ㄅㄠ bao 1l utf8
 裦 ㄅㄠ bao 1l utf8
@@ -696,7 +679,6 @@
 䳈 ㄅㄠˇ bao3 1l3 utf8
 䴐 ㄅㄠˇ bao3 1l3 utf8
 堢 ㄅㄠˇ bao3 1l3 utf8
-宝 ㄅㄠˇ bao3 1l3 utf8
 寚 ㄅㄠˇ bao3 1l3 utf8
 寳 ㄅㄠˇ bao3 1l3 utf8
 珤 ㄅㄠˇ bao3 1l3 utf8
@@ -725,7 +707,6 @@
 㬧 ㄅㄠˋ bao4 1l4 utf8
 㲒 ㄅㄠˋ bao4 1l4 utf8
 勽 ㄅㄠˋ bao4 1l4 utf8
-报 ㄅㄠˋ bao4 1l4 utf8
 曓 ㄅㄠˋ bao4 1l4 utf8
 煿 ㄅㄠˋ bao4 1l4 utf8
 骲 ㄅㄠˋ bao4 1l4 utf8
@@ -758,7 +739,6 @@
 㽡 ㄅㄟ bei 1o utf8
 䱝 ㄅㄟ bei 1o utf8
 壀 ㄅㄟ bei 1o utf8
-摆 ㄅㄟ bei 1o utf8
 琕 ㄅㄟ bei 1o utf8
 錃 ㄅㄟ bei 1o utf8
 阫 ㄅㄟ bei 1o utf8
@@ -805,7 +785,6 @@
 偹 ㄅㄟˋ bei4 1o4 utf8
 僃 ㄅㄟˋ bei4 1o4 utf8
 垻 ㄅㄟˋ bei4 1o4 utf8
-学 ㄅㄟˋ bei4 1o4 utf8
 愂 ㄅㄟˋ bei4 1o4 utf8
 旇 ㄅㄟˋ bei4 1o4 utf8
 禙 ㄅㄟˋ bei4 1o4 utf8
@@ -831,7 +810,6 @@
 楍 ㄅㄣˇ ben3 1p3 utf8
 𢫆 ㄅㄣˇ ben3 1p3 utf8
 笨 ㄅㄣˋ ben4 1p4 big5
-体 ㄅㄣˋ ben4 1p4 big5
 坌 ㄅㄣˋ ben4 1p4 big5
 㤓 ㄅㄣˋ ben4 1p4 utf8
 㨧 ㄅㄣˋ ben4 1p4 utf8
@@ -868,7 +846,6 @@
 彆 ㄅㄧㄝˋ bie4 1u,4 big5
 縪 ㄅㄧㄝˋ bie4 1u,4 big5
 㢼 ㄅㄧㄝˋ bie4 1u,4 utf8
-别 ㄅㄧㄝˋ bie4 1u,4 utf8
 別 ㄅㄧㄝˊ bie2 1u,6 big5
 蹩 ㄅㄧㄝˊ bie2 1u,6 big5
 咇 ㄅㄧㄝˊ bie2 1u,6 big5
@@ -880,7 +857,6 @@
 䏟 ㄅㄧㄝˊ bie2 1u,6 utf8
 䟤 ㄅㄧㄝˊ bie2 1u,6 utf8
 䭱 ㄅㄧㄝˊ bie2 1u,6 utf8
-别 ㄅㄧㄝˊ bie2 1u,6 utf8
 吡 ㄅㄧㄝˊ bie2 1u,6 utf8
 兵 ㄅㄧㄥ bing 1u/ big5
 冰 ㄅㄧㄥ bing 1u/ big5
@@ -919,14 +895,12 @@
 棅 ㄅㄧㄥˇ bing3 1u/3 utf8
 琕 ㄅㄧㄥˇ bing3 1u/3 utf8
 眪 ㄅㄧㄥˇ bing3 1u/3 utf8
-禀 ㄅㄧㄥˇ bing3 1u/3 utf8
 逬 ㄅㄧㄥˇ bing3 1u/3 utf8
 餜 ㄅㄧㄥˇ bing3 1u/3 utf8
 餠 ㄅㄧㄥˇ bing3 1u/3 utf8
 並 ㄅㄧㄥˋ bing4 1u/4 big5
 病 ㄅㄧㄥˋ bing4 1u/4 big5
 併 ㄅㄧㄥˋ bing4 1u/4 big5
-并 ㄅㄧㄥˋ bing4 1u/4 big5
 摒 ㄅㄧㄥˋ bing4 1u/4 big5
 寎 ㄅㄧㄥˋ bing4 1u/4 big5
 鵧 ㄅㄧㄥˋ bing4 1u/4 big5
@@ -937,7 +911,6 @@
 倂 ㄅㄧㄥˋ bing4 1u/4 utf8
 傡 ㄅㄧㄥˋ bing4 1u/4 utf8
 幷 ㄅㄧㄥˋ bing4 1u/4 utf8
-开 ㄅㄧㄥˋ bing4 1u/4 utf8
 抦 ㄅㄧㄥˋ bing4 1u/4 utf8
 栤 ㄅㄧㄥˋ bing4 1u/4 utf8
 棅 ㄅㄧㄥˋ bing4 1u/4 utf8
@@ -961,7 +934,6 @@
 煸 ㄅㄧㄢ bian 1u0 big5
 牑 ㄅㄧㄢ bian 1u0 utf8
 獱 ㄅㄧㄢ bian 1u0 utf8
-边 ㄅㄧㄢ bian 1u0 utf8
 邉 ㄅㄧㄢ bian 1u0 utf8
 鍽 ㄅㄧㄢ bian 1u0 utf8
 鯾 ㄅㄧㄢ bian 1u0 utf8
@@ -1034,8 +1006,6 @@
 佊 ㄅㄧˇ bi3 1u3 utf8
 吡 ㄅㄧˇ bi3 1u3 utf8
 啚 ㄅㄧˇ bi3 1u3 utf8
-滗 ㄅㄧˇ bi3 1u3 utf8
-笔 ㄅㄧˇ bi3 1u3 utf8
 粃 ㄅㄧˇ bi3 1u3 utf8
 舭 ㄅㄧˇ bi3 1u3 utf8
 袐 ㄅㄧˇ bi3 1u3 utf8
@@ -1169,7 +1139,6 @@
 壀 ㄅㄧˋ bi4 1u4 utf8
 孹 ㄅㄧˋ bi4 1u4 utf8
 屓 ㄅㄧˋ bi4 1u4 utf8
-币 ㄅㄧˋ bi4 1u4 utf8
 弻 ㄅㄧˋ bi4 1u4 utf8
 怶 ㄅㄧˋ bi4 1u4 utf8
 朇 ㄅㄧˋ bi4 1u4 utf8
@@ -1273,14 +1242,9 @@
 䧬 ㄅㄧㄣ bin2 1up utf8
 䨈 ㄅㄧㄣ bin2 1up utf8
 娦 ㄅㄧㄣ bin2 1up utf8
-宾 ㄅㄧㄣ bin2 1up utf8
 梹 ㄅㄧㄣ bin2 1up utf8
-殡 ㄅㄧㄣ bin2 1up utf8
 浜 ㄅㄧㄣ bin2 1up utf8
-滨 ㄅㄧㄣ bin2 1up utf8
 濵 ㄅㄧㄣ bin2 1up utf8
-瑸 ㄅㄧㄣ bin2 1up utf8
-禀 ㄅㄧㄣ bin2 1up utf8
 穦 ㄅㄧㄣ bin2 1up utf8
 賔 ㄅㄧㄣ bin2 1up utf8
 顮 ㄅㄧㄣ bin2 1up utf8
@@ -1295,13 +1259,11 @@
 臏 ㄅㄧㄣˋ bin4 1up4 big5
 髕 ㄅㄧㄣˋ bin4 1up4 big5
 鶣 ㄅㄧㄣˋ bin4 1up4 big5
-殡 ㄅㄧㄣˋ bin4 1up4 utf8
 賔 ㄅㄧㄣˋ bin4 1up4 utf8
 髩 ㄅㄧㄣˋ bin4 1up4 utf8
 鬂 ㄅㄧㄣˋ bin4 1up4 utf8
 𡒨 ㄅㄧㄣˋ bin4 1up4 utf8
 癛 ㄅㄧㄣˇ bin3 1up3 utf8
-禀 ㄅㄧㄣˇ bin3 1up3 utf8
 𰻞 ㄅㄧㄤˊ biang2 11u;6 utf8
 𰻝 ㄅㄧㄤˊ biang2 11u;6 utf8
 ㄉ ㄉ d 2 big5
@@ -1368,7 +1330,6 @@
 䙞 ㄉㄥ deng 2/ utf8
 䳾 ㄉㄥ deng 2/ utf8
 噔 ㄉㄥ deng 2/ utf8
-灯 ㄉㄥ deng 2/ utf8
 竳 ㄉㄥ deng 2/ utf8
 覴 ㄉㄥ deng 2/ utf8
 𤮘 ㄉㄥ deng 2/ utf8
@@ -1391,7 +1352,6 @@
 憕 ㄉㄥˋ deng4 2/4 utf8
 櫈 ㄉㄥˋ deng4 2/4 utf8
 覴 ㄉㄥˋ deng4 2/4 utf8
-邓 ㄉㄥˋ deng4 2/4 utf8
 隥 ㄉㄥˋ deng4 2/4 utf8
 𢯭 ㄉㄥˋ deng4 2/4 utf8
 單 ㄉㄢ dan 20 big5
@@ -1419,15 +1379,11 @@
 㾆 ㄉㄢ dan 20 utf8
 䒟 ㄉㄢ dan 20 utf8
 䡲 ㄉㄢ dan 20 utf8
-单 ㄉㄢ dan 20 utf8
 単 ㄉㄢ dan 20 utf8
 妉 ㄉㄢ dan 20 utf8
 媅 ㄉㄢ dan 20 utf8
-惮 ㄉㄢ dan 20 utf8
-担 ㄉㄢ dan 20 utf8
 旜 ㄉㄢ dan 20 utf8
 枬 ㄉㄢ dan 20 utf8
-椫 ㄉㄢ dan 20 utf8
 耼 ㄉㄢ dan 20 utf8
 躭 ㄉㄢ dan 20 utf8
 頕 ㄉㄢ dan 20 utf8
@@ -1448,7 +1404,6 @@
 䦔 ㄉㄢˇ dan3 203 utf8
 䪴 ㄉㄢˇ dan3 203 utf8
 瓭 ㄉㄢˇ dan3 203 utf8
-胆 ㄉㄢˇ dan3 203 utf8
 馾 ㄉㄢˇ dan3 203 utf8
 𥧹 ㄉㄢˇ dan3 203 utf8
 但 ㄉㄢˋ dan4 204 big5
@@ -1501,12 +1456,8 @@
 䨵 ㄉㄢˋ dan4 204 utf8
 䪴 ㄉㄢˋ dan4 204 utf8
 䲳 ㄉㄢˋ dan4 204 utf8
-弹 ㄉㄢˋ dan4 204 utf8
 弾 ㄉㄢˋ dan4 204 utf8
-惮 ㄉㄢˋ dan4 204 utf8
-担 ㄉㄢˋ dan4 204 utf8
 歘 ㄉㄢˋ dan4 204 utf8
-胆 ㄉㄢˋ dan4 204 utf8
 腅 ㄉㄢˋ dan4 204 utf8
 臽 ㄉㄢˋ dan4 204 utf8
 蓞 ㄉㄢˋ dan4 204 utf8
@@ -1560,16 +1511,12 @@
 㯚 ㄉㄚˊ da2 286 utf8
 㾑 ㄉㄚˊ da2 286 utf8
 剳 ㄉㄚˊ da2 286 utf8
-叠 ㄉㄚˊ da2 286 utf8
-担 ㄉㄚˊ da2 286 utf8
 曡 ㄉㄚˊ da2 286 utf8
 燵 ㄉㄚˊ da2 286 utf8
 畗 ㄉㄚˊ da2 286 utf8
 疉 ㄉㄚˊ da2 286 utf8
-胆 ㄉㄚˊ da2 286 utf8
 蟽 ㄉㄚˊ da2 286 utf8
 詚 ㄉㄚˊ da2 286 utf8
-达 ㄉㄚˊ da2 286 utf8
 迏 ㄉㄚˊ da2 286 utf8
 㙮 ㄉㄚ˙ da5 287 utf8
 㾑 ㄉㄚ˙ da5 287 utf8
@@ -1628,7 +1575,6 @@
 緿 ㄉㄞˋ dai4 294 utf8
 軚 ㄉㄞˋ dai4 294 utf8
 鉪 ㄉㄞˋ dai4 294 utf8
-隶 ㄉㄞˋ dai4 294 utf8
 霴 ㄉㄞˋ dai4 294 utf8
 鮘 ㄉㄞˋ dai4 294 utf8
 鴏 ㄉㄞˋ dai4 294 utf8
@@ -1644,18 +1590,14 @@
 澢 ㄉㄤ dang 2; big5
 艡 ㄉㄤ dang 2; big5
 嵣 ㄉㄤ dang 2; big5
-当 ㄉㄤ dang 2; utf8
 檔 ㄉㄤˇ dang3 2;3 big5
 黨 ㄉㄤˇ dang3 2;3 big5
 擋 ㄉㄤˇ dang3 2;3 big5
 讜 ㄉㄤˇ dang3 2;3 big5
 攩 ㄉㄤˇ dang3 2;3 big5
 欓 ㄉㄤˇ dang3 2;3 big5
-党 ㄉㄤˇ dang3 2;3 big5
 當 ㄉㄤˇ dang3 2;3 big5
 䣊 ㄉㄤˇ dang3 2;3 utf8
-当 ㄉㄤˇ dang3 2;3 utf8
-挡 ㄉㄤˇ dang3 2;3 utf8
 灙 ㄉㄤˇ dang3 2;3 utf8
 譡 ㄉㄤˇ dang3 2;3 utf8
 當 ㄉㄤˋ dang4 2;4 big5
@@ -1678,8 +1620,6 @@
 䦒 ㄉㄤˋ dang4 2;4 utf8
 偒 ㄉㄤˋ dang4 2;4 utf8
 圵 ㄉㄤˋ dang4 2;4 utf8
-当 ㄉㄤˋ dang4 2;4 utf8
-挡 ㄉㄤˋ dang4 2;4 utf8
 瞊 ㄉㄤˋ dang4 2;4 utf8
 蘯 ㄉㄤˋ dang4 2;4 utf8
 趤 ㄉㄤˋ dang4 2;4 utf8
@@ -1748,7 +1688,6 @@
 㷁 ㄉㄨㄥˋ dong4 2j/4 utf8
 䞒 ㄉㄨㄥˋ dong4 2j/4 utf8
 働 ㄉㄨㄥˋ dong4 2j/4 utf8
-动 ㄉㄨㄥˋ dong4 2j/4 utf8
 勭 ㄉㄨㄥˋ dong4 2j/4 utf8
 娻 ㄉㄨㄥˋ dong4 2j/4 utf8
 峝 ㄉㄨㄥˋ dong4 2j/4 utf8
@@ -1779,7 +1718,6 @@
 䠪 ㄉㄨㄢˋ duan4 2j04 utf8
 叚 ㄉㄨㄢˋ duan4 2j04 utf8
 塅 ㄉㄨㄢˋ duan4 2j04 utf8
-断 ㄉㄨㄢˋ duan4 2j04 utf8
 煅 ㄉㄨㄢˋ duan4 2j04 utf8
 瑖 ㄉㄨㄢˋ duan4 2j04 utf8
 縀 ㄉㄨㄢˋ duan4 2j04 utf8
@@ -1849,7 +1787,6 @@
 凟 ㄉㄨˊ du2 2j6 utf8
 匵 ㄉㄨˊ du2 2j6 utf8
 嬻 ㄉㄨˊ du2 2j6 utf8
-独 ㄉㄨˊ du2 2j6 utf8
 瓄 ㄉㄨˊ du2 2j6 utf8
 螙 ㄉㄨˊ du2 2j6 utf8
 蠧 ㄉㄨˊ du2 2j6 utf8
@@ -1942,7 +1879,6 @@
 㙍 ㄉㄨㄛˊ duo2 2ji6 utf8
 凙 ㄉㄨㄛˊ duo2 2ji6 utf8
 夛 ㄉㄨㄛˊ duo2 2ji6 utf8
-敚 ㄉㄨㄛˊ duo2 2ji6 utf8
 敠 ㄉㄨㄛˊ duo2 2ji6 utf8
 痥 ㄉㄨㄛˊ duo2 2ji6 utf8
 𨍏 ㄉㄨㄛˊ duo2 2ji6 utf8
@@ -1984,8 +1920,6 @@
 㻻 ㄉㄨㄟˋ dui4 2jo4 utf8
 䥦 ㄉㄨㄟˋ dui4 2jo4 utf8
 兊 ㄉㄨㄟˋ dui4 2jo4 utf8
-兑 ㄉㄨㄟˋ dui4 2jo4 utf8
-对 ㄉㄨㄟˋ dui4 2jo4 utf8
 対 ㄉㄨㄟˋ dui4 2jo4 utf8
 憞 ㄉㄨㄟˋ dui4 2jo4 utf8
 綐 ㄉㄨㄟˋ dui4 2jo4 utf8
@@ -2027,7 +1961,6 @@
 沌 ㄉㄨㄣˋ dun4 2jp4 big5
 囤 ㄉㄨㄣˋ dun4 2jp4 big5
 遯 ㄉㄨㄣˋ dun4 2jp4 big5
-炖 ㄉㄨㄣˋ dun4 2jp4 big5
 坉 ㄉㄨㄣˋ dun4 2jp4 big5
 扽 ㄉㄨㄣˋ dun4 2jp4 big5
 伅 ㄉㄨㄣˋ dun4 2jp4 big5
@@ -2096,7 +2029,6 @@
 嶋 ㄉㄠˇ dao3 2l3 utf8
 嶌 ㄉㄠˇ dao3 2l3 utf8
 嶹 ㄉㄠˇ dao3 2l3 utf8
-祷 ㄉㄠˇ dao3 2l3 utf8
 隝 ㄉㄠˇ dao3 2l3 utf8
 隯 ㄉㄠˇ dao3 2l3 utf8
 到 ㄉㄠˋ dao4 2l4 big5
@@ -2114,8 +2046,6 @@
 瓙 ㄉㄠˋ dao4 2l4 big5
 䈇 ㄉㄠˋ dao4 2l4 utf8
 䑒 ㄉㄠˋ dao4 2l4 utf8
-涛 ㄉㄠˋ dao4 2l4 utf8
-盗 ㄉㄠˋ dao4 2l4 utf8
 稲 ㄉㄠˋ dao4 2l4 utf8
 衜 ㄉㄠˋ dao4 2l4 utf8
 衟 ㄉㄠˋ dao4 2l4 utf8
@@ -2192,7 +2122,6 @@
 䠟 ㄉㄧㄝˊ die2 2u,6 utf8
 䩞 ㄉㄧㄝˊ die2 2u,6 utf8
 䳀 ㄉㄧㄝˊ die2 2u,6 utf8
-叠 ㄉㄧㄝˊ die2 2u,6 utf8
 呋 ㄉㄧㄝˊ die2 2u,6 utf8
 哋 ㄉㄧㄝˊ die2 2u,6 utf8
 屟 ㄉㄧㄝˊ die2 2u,6 utf8
@@ -2205,14 +2134,12 @@
 眰 ㄉㄧㄝˊ die2 2u,6 utf8
 耊 ㄉㄧㄝˊ die2 2u,6 utf8
 趃 ㄉㄧㄝˊ die2 2u,6 utf8
-选 ㄉㄧㄝˊ die2 2u,6 utf8
 鉄 ㄉㄧㄝˊ die2 2u,6 utf8
 𠿚 ㄉㄧㄝˊ die2 2u,6 utf8
 𢢲 ㄉㄧㄝˊ die2 2u,6 utf8
 𤔅 ㄉㄧㄝˊ die2 2u,6 utf8
 丟 ㄉㄧㄡ diu 2u. big5
 銩 ㄉㄧㄡ diu 2u. big5
-丢 ㄉㄧㄡ diu 2u. utf8
 厾 ㄉㄧㄡ diu 2u. utf8
 丁 ㄉㄧㄥ ding 2u/ big5
 釘 ㄉㄧㄥ ding 2u/ big5
@@ -2294,7 +2221,6 @@
 㸃 ㄉㄧㄢˇ dian3 2u03 utf8
 奌 ㄉㄧㄢˇ dian3 2u03 utf8
 敟 ㄉㄧㄢˇ dian3 2u03 utf8
-点 ㄉㄧㄢˇ dian3 2u03 utf8
 電 ㄉㄧㄢˋ dian4 2u04 big5
 店 ㄉㄧㄢˋ dian4 2u04 big5
 殿 ㄉㄧㄢˋ dian4 2u04 big5
@@ -2305,7 +2231,6 @@
 惦 ㄉㄧㄢˋ dian4 2u04 big5
 靛 ㄉㄧㄢˋ dian4 2u04 big5
 佃 ㄉㄧㄢˋ dian4 2u04 big5
-淀 ㄉㄧㄢˋ dian4 2u04 big5
 玷 ㄉㄧㄢˋ dian4 2u04 big5
 鈿 ㄉㄧㄢˋ dian4 2u04 big5
 簟 ㄉㄧㄢˋ dian4 2u04 big5
@@ -2323,7 +2248,6 @@
 㝪 ㄉㄧㄢˋ dian4 2u04 utf8
 㩔 ㄉㄧㄢˋ dian4 2u04 utf8
 㶘 ㄉㄧㄢˋ dian4 2u04 utf8
-垫 ㄉㄧㄢˋ dian4 2u04 utf8
 埝 ㄉㄧㄢˋ dian4 2u04 utf8
 橂 ㄉㄧㄢˋ dian4 2u04 utf8
 琔 ㄉㄧㄢˋ dian4 2u04 utf8
@@ -2413,7 +2337,6 @@
 芕 ㄉㄧˋ di4 2u4 utf8
 苐 ㄉㄧˋ di4 2u4 utf8
 裭 ㄉㄧˋ di4 2u4 utf8
-递 ㄉㄧˋ di4 2u4 utf8
 逓 ㄉㄧˋ di4 2u4 utf8
 鉪 ㄉㄧˋ di4 2u4 utf8
 骶 ㄉㄧˋ di4 2u4 utf8
@@ -2452,10 +2375,8 @@
 唙 ㄉㄧˊ di2 2u6 utf8
 廸 ㄉㄧˊ di2 2u6 utf8
 拞 ㄉㄧˊ di2 2u6 utf8
-条 ㄉㄧˊ di2 2u6 utf8
 樤 ㄉㄧˊ di2 2u6 utf8
 眰 ㄉㄧˊ di2 2u6 utf8
-籴 ㄉㄧˊ di2 2u6 utf8
 蔐 ㄉㄧˊ di2 2u6 utf8
 讁 ㄉㄧˊ di2 2u6 utf8
 豴 ㄉㄧˊ di2 2u6 utf8
@@ -2567,7 +2488,6 @@
 倁 ㄓ zhi 5 utf8
 巵 ㄓ zhi 5 utf8
 攵 ㄓ zhi 5 utf8
-栀 ㄓ zhi 5 utf8
 疷 ㄓ zhi 5 utf8
 祬 ㄓ zhi 5 utf8
 秓 ㄓ zhi 5 utf8
@@ -2645,7 +2565,6 @@
 伷 ㄓㄡˋ zhou4 5.4 utf8
 冐 ㄓㄡˋ zhou4 5.4 utf8
 呪 ㄓㄡˋ zhou4 5.4 utf8
-昼 ㄓㄡˋ zhou4 5.4 utf8
 疛 ㄓㄡˋ zhou4 5.4 utf8
 癄 ㄓㄡˋ zhou4 5.4 utf8
 籒 ㄓㄡˋ zhou4 5.4 utf8
@@ -2683,16 +2602,11 @@
 㱏 ㄓㄥ zheng 5/ utf8
 䇰 ㄓㄥ zheng 5/ utf8
 䋊 ㄓㄥ zheng 5/ utf8
-争 ㄓㄥ zheng 5/ utf8
 佂 ㄓㄥ zheng 5/ utf8
-净 ㄓㄥ zheng 5/ utf8
-峥 ㄓㄥ zheng 5/ utf8
 徰 ㄓㄥ zheng 5/ utf8
 徴 ㄓㄥ zheng 5/ utf8
-挣 ㄓㄥ zheng 5/ utf8
 泟 ㄓㄥ zheng 5/ utf8
 瀓 ㄓㄥ zheng 5/ utf8
-睁 ㄓㄥ zheng 5/ utf8
 鏳 ㄓㄥ zheng 5/ utf8
 鬇 ㄓㄥ zheng 5/ utf8
 鴊 ㄓㄥ zheng 5/ utf8
@@ -2723,7 +2637,6 @@
 䥌 ㄓㄥˋ zheng4 5/4 utf8
 徎 ㄓㄥˋ zheng4 5/4 utf8
 憕 ㄓㄥˋ zheng4 5/4 utf8
-挣 ㄓㄥˋ zheng4 5/4 utf8
 鋥 ㄓㄥˋ zheng4 5/4 utf8
 鴊 ㄓㄥˋ zheng4 5/4 utf8
 𢹑 ㄓㄥˋ zheng4 5/4 utf8
@@ -2762,7 +2675,6 @@
 噡 ㄓㄢ zhan 50 utf8
 嶦 ㄓㄢ zhan 50 utf8
 旜 ㄓㄢ zhan 50 utf8
-毡 ㄓㄢ zhan 50 utf8
 氊 ㄓㄢ zhan 50 utf8
 讝 ㄓㄢ zhan 50 utf8
 趈 ㄓㄢ zhan 50 utf8
@@ -2818,7 +2730,6 @@
 䘺 ㄓㄢˋ zhan4 504 utf8
 䛸 ㄓㄢˋ zhan4 504 utf8
 嶘 ㄓㄢˋ zhan4 504 utf8
-战 ㄓㄢˋ zhan4 504 utf8
 戦 ㄓㄢˋ zhan4 504 utf8
 椾 ㄓㄢˋ zhan4 504 utf8
 碊 ㄓㄢˋ zhan4 504 utf8
@@ -3068,7 +2979,6 @@
 坧 ㄓˊ zhi2 56 utf8
 墌 ㄓˊ zhi2 56 utf8
 妷 ㄓˊ zhi2 56 utf8
-执 ㄓˊ zhi2 56 utf8
 漐 ㄓˊ zhi2 56 utf8
 瓆 ㄓˊ zhi2 56 utf8
 眤 ㄓˊ zhi2 56 utf8
@@ -3128,7 +3038,6 @@
 搾 ㄓㄚˋ zha4 584 big5
 蚱 ㄓㄚˋ zha4 584 big5
 咋 ㄓㄚˋ zha4 584 big5
-蜡 ㄓㄚˋ zha4 584 big5
 吒 ㄓㄚˋ zha4 584 big5
 溠 ㄓㄚˋ zha4 584 big5
 砟 ㄓㄚˋ zha4 584 big5
@@ -3136,7 +3045,6 @@
 鮓 ㄓㄚˋ zha4 584 big5
 痄 ㄓㄚˋ zha4 584 big5
 簎 ㄓㄚˋ zha4 584 big5
-咤 ㄓㄚˋ zha4 584 utf8
 䃎 ㄓㄚˋ zha4 584 utf8
 䄍 ㄓㄚˋ zha4 584 utf8
 䇥 ㄓㄚˋ zha4 584 utf8
@@ -3144,7 +3052,6 @@
 䖳 ㄓㄚˋ zha4 584 utf8
 咜 ㄓㄚˋ zha4 584 utf8
 宱 ㄓㄚˋ zha4 584 utf8
-栅 ㄓㄚˋ zha4 584 utf8
 灹 ㄓㄚˋ zha4 584 utf8
 齚 ㄓㄚˋ zha4 584 utf8
 扎 ㄓㄚˊ zha2 586 big5
@@ -3180,11 +3087,9 @@
 亝 ㄓㄞ zhai 59 utf8
 夈 ㄓㄞ zhai 59 utf8
 斉 ㄓㄞ zhai 59 utf8
-斋 ㄓㄞ zhai 59 utf8
 斎 ㄓㄞ zhai 59 utf8
 榸 ㄓㄞ zhai 59 utf8
 膪 ㄓㄞ zhai 59 utf8
-齐 ㄓㄞ zhai 59 utf8
 𪘨 ㄓㄞ zhai 59 utf8
 窄 ㄓㄞˇ zhai3 593 big5
 岝 ㄓㄞˇ zhai3 593 big5
@@ -3287,9 +3192,6 @@
 䡤 ㄓㄨ zhu 5j utf8
 劯 ㄓㄨ zhu 5j utf8
 敱 ㄓㄨ zhu 5j utf8
-橥 ㄓㄨ zhu 5j utf8
-潴 ㄓㄨ zhu 5j utf8
-猪 ㄓㄨ zhu 5j utf8
 秼 ㄓㄨ zhu 5j utf8
 駯 ㄓㄨ zhu 5j utf8
 鯺 ㄓㄨ zhu 5j utf8
@@ -3325,7 +3227,6 @@
 汷 ㄓㄨㄥ zhong 5j/ utf8
 泈 ㄓㄨㄥ zhong 5j/ utf8
 灇 ㄓㄨㄥ zhong 5j/ utf8
-蛊 ㄓㄨㄥ zhong 5j/ utf8
 衳 ㄓㄨㄥ zhong 5j/ utf8
 蹱 ㄓㄨㄥ zhong 5j/ utf8
 鈡 ㄓㄨㄥ zhong 5j/ utf8
@@ -3360,7 +3261,6 @@
 㲴 ㄓㄨㄥˋ zhong4 5j/4 utf8
 䱰 ㄓㄨㄥˋ zhong4 5j/4 utf8
 乑 ㄓㄨㄥˋ zhong4 5j/4 utf8
-众 ㄓㄨㄥˋ zhong4 5j/4 utf8
 妕 ㄓㄨㄥˋ zhong4 5j/4 utf8
 媑 ㄓㄨㄥˋ zhong4 5j/4 utf8
 灇 ㄓㄨㄥˋ zhong4 5j/4 utf8
@@ -3432,7 +3332,6 @@
 壴 ㄓㄨˇ zhu3 5j3 big5
 罜 ㄓㄨˇ zhu3 5j3 big5
 欘 ㄓㄨˇ zhu3 5j3 big5
-泞 ㄓㄨˇ zhu3 5j3 big5
 眝 ㄓㄨˇ zhu3 5j3 big5
 㤖 ㄓㄨˇ zhu3 5j3 utf8
 㵭 ㄓㄨˇ zhu3 5j3 utf8
@@ -3440,12 +3339,9 @@
 䰞 ㄓㄨˇ zhu3 5j3 utf8
 丶 ㄓㄨˇ zhu3 5j3 utf8
 俼 ㄓㄨˇ zhu3 5j3 utf8
-嘱 ㄓㄨˇ zhu3 5j3 utf8
 宔 ㄓㄨˇ zhu3 5j3 utf8
-属 ㄓㄨˇ zhu3 5j3 utf8
 濐 ㄓㄨˇ zhu3 5j3 utf8
 煑 ㄓㄨˇ zhu3 5j3 utf8
-瞩 ㄓㄨˇ zhu3 5j3 utf8
 詝 ㄓㄨˇ zhu3 5j3 utf8
 住 ㄓㄨˋ zhu4 5j4 big5
 著 ㄓㄨˋ zhu4 5j4 big5
@@ -3464,7 +3360,6 @@
 杼 ㄓㄨˋ zhu4 5j4 big5
 紵 ㄓㄨˋ zhu4 5j4 big5
 翥 ㄓㄨˋ zhu4 5j4 big5
-宁 ㄓㄨˋ zhu4 5j4 big5
 柷 ㄓㄨˋ zhu4 5j4 big5
 羜 ㄓㄨˋ zhu4 5j4 big5
 馵 ㄓㄨˋ zhu4 5j4 big5
@@ -3480,7 +3375,6 @@
 櫡 ㄓㄨˋ zhu4 5j4 big5
 殶 ㄓㄨˋ zhu4 5j4 big5
 諔 ㄓㄨˋ zhu4 5j4 big5
-着 ㄓㄨˋ zhu4 5j4 big5
 㑏 ㄓㄨˋ zhu4 5j4 utf8
 㖄 ㄓㄨˋ zhu4 5j4 utf8
 㫂 ㄓㄨˋ zhu4 5j4 utf8
@@ -3511,7 +3405,6 @@
 逐 ㄓㄨˊ zhu2 5j6 big5
 燭 ㄓㄨˊ zhu2 5j6 big5
 蠋 ㄓㄨˊ zhu2 5j6 big5
-筑 ㄓㄨˊ zhu2 5j6 big5
 竺 ㄓㄨˊ zhu2 5j6 big5
 朮 ㄓㄨˊ zhu2 5j6 big5
 躅 ㄓㄨˊ zhu2 5j6 big5
@@ -3534,9 +3427,7 @@
 劚 ㄓㄨˊ zhu2 5j6 utf8
 敱 ㄓㄨˊ zhu2 5j6 utf8
 曯 ㄓㄨˊ zhu2 5j6 utf8
-术 ㄓㄨˊ zhu2 5j6 utf8
 炢 ㄓㄨˊ zhu2 5j6 utf8
-烛 ㄓㄨˊ zhu2 5j6 utf8
 爥 ㄓㄨˊ zhu2 5j6 utf8
 笽 ㄓㄨˊ zhu2 5j6 utf8
 𡎺 ㄓㄨˊ zhu2 5j6 utf8
@@ -3561,7 +3452,6 @@
 庄 ㄓㄨㄤ zhuang 5j; big5
 梉 ㄓㄨㄤ zhuang 5j; big5
 㽵 ㄓㄨㄤ zhuang 5j; utf8
-妆 ㄓㄨㄤ zhuang 5j; utf8
 娤 ㄓㄨㄤ zhuang 5j; utf8
 庒 ㄓㄨㄤ zhuang 5j; utf8
 疞 ㄓㄨㄤ zhuang 5j; utf8
@@ -3574,12 +3464,10 @@
 戇 ㄓㄨㄤˋ zhuang4 5j;4 big5
 焋 ㄓㄨㄤˋ zhuang4 5j;4 big5
 䚒 ㄓㄨㄤˋ zhuang4 5j;4 utf8
-壮 ㄓㄨㄤˋ zhuang4 5j;4 utf8
 壵 ㄓㄨㄤˋ zhuang4 5j;4 utf8
 戅 ㄓㄨㄤˋ zhuang4 5j;4 utf8
 扗 ㄓㄨㄤˋ zhuang4 5j;4 utf8
 漴 ㄓㄨㄤˋ zhuang4 5j;4 utf8
-状 ㄓㄨㄤˋ zhuang4 5j;4 utf8
 𡝂 ㄓㄨㄤˋ zhuang4 5j;4 utf8
 𤶜 ㄓㄨㄤˋ zhuang4 5j;4 utf8
 捉 ㄓㄨㄛ zhuo 5ji big5
@@ -3628,7 +3516,6 @@
 圴 ㄓㄨㄛˊ zhuo2 5ji6 big5
 剢 ㄓㄨㄛˊ zhuo2 5ji6 big5
 灂 ㄓㄨㄛˊ zhuo2 5ji6 big5
-着 ㄓㄨㄛˊ zhuo2 5ji6 big5
 㔘 ㄓㄨㄛˊ zhuo2 5ji6 utf8
 㣿 ㄓㄨㄛˊ zhuo2 5ji6 utf8
 㧻 ㄓㄨㄛˊ zhuo2 5ji6 utf8
@@ -3655,7 +3542,6 @@
 擆 ㄓㄨㄛˊ zhuo2 5ji6 utf8
 斵 ㄓㄨㄛˊ zhuo2 5ji6 utf8
 晫 ㄓㄨㄛˊ zhuo2 5ji6 utf8
-棁 ㄓㄨㄛˊ zhuo2 5ji6 utf8
 泎 ㄓㄨㄛˊ zhuo2 5ji6 utf8
 炪 ㄓㄨㄛˊ zhuo2 5ji6 utf8
 烵 ㄓㄨㄛˊ zhuo2 5ji6 utf8
@@ -3719,7 +3605,6 @@
 鶽 ㄓㄨㄣˇ zhun3 5jp3 utf8
 稕 ㄓㄨㄣˋ zhun4 5jp4 big5
 這 ㄓㄟˋ zhei4 5o4 utf8
-这 ㄓㄟˋ zhei4 5o4 utf8
 遮 ㄓㄜ zhe 5k big5
 螫 ㄓㄜ zhe 5k big5
 晢 ㄓㄜ zhe 5k big5
@@ -3751,7 +3636,6 @@
 䩾 ㄓㄜˋ zhe4 5k4 utf8
 嗻 ㄓㄜˋ zhe4 5k4 utf8
 樜 ㄓㄜˋ zhe4 5k4 utf8
-这 ㄓㄜˋ zhe4 5k4 utf8
 折 ㄓㄜˊ zhe2 5k6 big5
 哲 ㄓㄜˊ zhe2 5k6 big5
 摺 ㄓㄜˊ zhe2 5k6 big5
@@ -3806,7 +3690,6 @@
 遮 ㄓㄜ˙ zhe5 5k7 big5
 晢 ㄓㄜ˙ zhe5 5k7 big5
 嫬 ㄓㄜ˙ zhe5 5k7 big5
-着 ㄓㄜ˙ zhe5 5k7 big5
 朝 ㄓㄠ zhao 5l big5
 招 ㄓㄠ zhao 5l big5
 昭 ㄓㄠ zhao 5l big5
@@ -3820,7 +3703,6 @@
 盄 ㄓㄠ zhao 5l big5
 鍣 ㄓㄠ zhao 5l big5
 妱 ㄓㄠ zhao 5l big5
-着 ㄓㄠ zhao 5l big5
 㫥 ㄓㄠ zhao 5l utf8
 䜈 ㄓㄠ zhao 5l utf8
 佋 ㄓㄠ zhao 5l utf8
@@ -3871,7 +3753,6 @@
 𤵪 ㄓㄠˋ zhao4 5l4 utf8
 𤶃 ㄓㄠˋ zhao4 5l4 utf8
 著 ㄓㄠˊ zhao2 5l6 big5
-着 ㄓㄠˊ zhao2 5l6 big5
 真 ㄓㄣ zhen 5p big5
 針 ㄓㄣ zhen 5p big5
 珍 ㄓㄣ zhen 5p big5
@@ -3969,7 +3850,6 @@
 昣 ㄓㄣˇ zhen3 5p3 utf8
 聄 ㄓㄣˇ zhen3 5p3 utf8
 𤺋 ㄓㄣˇ zhen3 5p3 utf8
-𥅘 ㄓㄣˇ zhen3 5p3 utf8
 鎮 ㄓㄣˋ zhen4 5p4 big5
 陣 ㄓㄣˋ zhen4 5p4 big5
 振 ㄓㄣˋ zhen4 5p4 big5
@@ -4067,7 +3947,6 @@
 戹 ㄞˋ ai4 94 utf8
 瞹 ㄞˋ ai4 94 utf8
 硋 ㄞˋ ai4 94 utf8
-碍 ㄞˋ ai4 94 utf8
 芆 ㄞˋ ai4 94 utf8
 阸 ㄞˋ ai4 94 utf8
 饚 ㄞˋ ai4 94 utf8
@@ -4164,7 +4043,6 @@
 夣 ㄇㄥˋ meng4 a/4 utf8
 懜 ㄇㄥˋ meng4 a/4 utf8
 朚 ㄇㄥˋ meng4 a/4 utf8
-梦 ㄇㄥˋ meng4 a/4 utf8
 鯭 ㄇㄥˋ meng4 a/4 utf8
 𡒯 ㄇㄥˋ meng4 a/4 utf8
 𦴋 ㄇㄥˋ meng4 a/4 utf8
@@ -4271,14 +4149,12 @@
 䰋 ㄇㄢˊ man2 a06 utf8
 摱 ㄇㄢˊ man2 a06 utf8
 澷 ㄇㄢˊ man2 a06 utf8
-蛮 ㄇㄢˊ man2 a06 utf8
 𤡁 ㄇㄢˊ man2 a06 utf8
 𧜞 ㄇㄢˊ man2 a06 utf8
 媽 ㄇㄚ ma a8 big5
 嗎 ㄇㄚ ma a8 big5
 嬤 ㄇㄚ ma a8 big5
 㕰 ㄇㄚ ma a8 utf8
-嬷 ㄇㄚ ma a8 utf8
 馬 ㄇㄚˇ ma3 a83 big5
 螞 ㄇㄚˇ ma3 a83 big5
 碼 ㄇㄚˇ ma3 a83 big5
@@ -4320,13 +4196,11 @@
 幺 ㄇㄚˊ ma2 a86 utf8
 庅 ㄇㄚˊ ma2 a86 utf8
 蟇 ㄇㄚˊ ma2 a86 utf8
-麽 ㄇㄚˊ ma2 a86 utf8
 嘛 ㄇㄚ˙ ma5 a87 big5
 嗎 ㄇㄚ˙ ma5 a87 big5
 蟆 ㄇㄚ˙ ma5 a87 big5
 幺 ㄇㄚ˙ ma5 a87 utf8
 蟇 ㄇㄚ˙ ma5 a87 utf8
-麽 ㄇㄚ˙ ma5 a87 utf8
 買 ㄇㄞˇ mai3 a93 big5
 嘪 ㄇㄞˇ mai3 a93 big5
 鷶 ㄇㄞˇ mai3 a93 big5
@@ -4337,14 +4211,12 @@
 脈 ㄇㄞˋ mai4 a94 big5
 勱 ㄇㄞˋ mai4 a94 big5
 蝐 ㄇㄞˋ mai4 a94 big5
-脉 ㄇㄞˋ mai4 a94 utf8
 䘑 ㄇㄞˋ mai4 a94 utf8
 䥑 ㄇㄞˋ mai4 a94 utf8
 佅 ㄇㄞˋ mai4 a94 utf8
 売 ㄇㄞˋ mai4 a94 utf8
 眿 ㄇㄞˋ mai4 a94 utf8
 衇 ㄇㄞˋ mai4 a94 utf8
-麦 ㄇㄞˋ mai4 a94 utf8
 埋 ㄇㄞˊ mai2 a96 big5
 霾 ㄇㄞˊ mai2 a96 big5
 薶 ㄇㄞˊ mai2 a96 big5
@@ -4397,7 +4269,6 @@
 吂 ㄇㄤˋ mang4 a;4 utf8
 摸 ㄇㄛ mo ai big5
 抹 ㄇㄛˇ mo3 ai3 big5
-麽 ㄇㄛˇ mo3 ai3 utf8
 末 ㄇㄛˋ mo4 ai4 big5
 莫 ㄇㄛˋ mo4 ai4 big5
 默 ㄇㄛˋ mo4 ai4 big5
@@ -4430,7 +4301,6 @@
 枺 ㄇㄛˋ mo4 ai4 big5
 爅 ㄇㄛˋ mo4 ai4 big5
 妺 ㄇㄛˋ mo4 ai4 big5
-万 ㄇㄛˋ mo4 ai4 big5
 銆 ㄇㄛˋ mo4 ai4 big5
 鏌 ㄇㄛˋ mo4 ai4 big5
 貘 ㄇㄛˋ mo4 ai4 big5
@@ -4447,7 +4317,6 @@
 縸 ㄇㄛˋ mo4 ai4 big5
 嘜 ㄇㄛˋ mo4 ai4 big5
 魩 ㄇㄛˋ mo4 ai4 big5
-脉 ㄇㄛˋ mo4 ai4 utf8
 㒻 ㄇㄛˋ mo4 ai4 utf8
 㕶 ㄇㄛˋ mo4 ai4 utf8
 㫯 ㄇㄛˋ mo4 ai4 utf8
@@ -4466,8 +4335,6 @@
 帞 ㄇㄛˋ mo4 ai4 utf8
 怽 ㄇㄛˋ mo4 ai4 utf8
 昩 ㄇㄛˋ mo4 ai4 utf8
-殁 ㄇㄛˋ mo4 ai4 utf8
-没 ㄇㄛˋ mo4 ai4 utf8
 狢 ㄇㄛˋ mo4 ai4 utf8
 獏 ㄇㄛˋ mo4 ai4 utf8
 皌 ㄇㄛˋ mo4 ai4 utf8
@@ -4478,13 +4345,10 @@
 耱 ㄇㄛˋ mo4 ai4 utf8
 蟇 ㄇㄛˋ mo4 ai4 utf8
 衇 ㄇㄛˋ mo4 ai4 utf8
-袜 ㄇㄛˋ mo4 ai4 utf8
 貃 ㄇㄛˋ mo4 ai4 utf8
 貈 ㄇㄛˋ mo4 ai4 utf8
-霡 ㄇㄛˋ mo4 ai4 utf8
 靧 ㄇㄛˋ mo4 ai4 utf8
 頮 ㄇㄛˋ mo4 ai4 utf8
-麦 ㄇㄛˋ mo4 ai4 utf8
 𠰌 ㄇㄛˋ mo4 ai4 utf8
 𣞪 ㄇㄛˋ mo4 ai4 utf8
 𦄿 ㄇㄛˋ mo4 ai4 utf8
@@ -4507,15 +4371,12 @@
 摸 ㄇㄛˊ mo2 ai6 big5
 麼 ㄇㄛˊ mo2 ai6 big5
 䃺 ㄇㄛˊ mo2 ai6 utf8
-嬷 ㄇㄛˊ mo2 ai6 utf8
 幺 ㄇㄛˊ mo2 ai6 utf8
 庅 ㄇㄛˊ mo2 ai6 utf8
 戂 ㄇㄛˊ mo2 ai6 utf8
-无 ㄇㄛˊ mo2 ai6 utf8
 橅 ㄇㄛˊ mo2 ai6 utf8
 謩 ㄇㄛˊ mo2 ai6 utf8
 饝 ㄇㄛˊ mo2 ai6 utf8
-麽 ㄇㄛˊ mo2 ai6 utf8
 𣻕 ㄇㄛˊ mo2 ai6 utf8
 麼 ㄇㄛ˙ mo5 ai7 big5
 幺 ㄇㄛ˙ mo5 ai7 utf8
@@ -4569,7 +4430,6 @@
 䊾 ㄇㄨˋ mu4 aj4 utf8
 䳱 ㄇㄨˋ mu4 aj4 utf8
 冖 ㄇㄨˋ mu4 aj4 utf8
-幂 ㄇㄨˋ mu4 aj4 utf8
 朷 ㄇㄨˋ mu4 aj4 utf8
 樢 ㄇㄨˋ mu4 aj4 utf8
 狇 ㄇㄨˋ mu4 aj4 utf8
@@ -4579,15 +4439,12 @@
 氁 ㄇㄨˊ mu2 aj6 big5
 墲 ㄇㄨˊ mu2 aj6 utf8
 恈 ㄇㄨˊ mu2 aj6 utf8
-无 ㄇㄨˊ mu2 aj6 utf8
 橅 ㄇㄨˊ mu2 aj6 utf8
 毪 ㄇㄨˊ mu2 aj6 utf8
 獏 ㄇㄨˊ mu2 aj6 utf8
 嚒 ㄇㄜ me ak utf8
 麼 ㄇㄜ˙ me5 ak7 big5
-麽 ㄇㄜ˙ me5 ak7 utf8
 貓 ㄇㄠ mao al big5
-猫 ㄇㄠ mao al utf8
 卯 ㄇㄠˇ mao3 al3 big5
 昴 ㄇㄠˇ mao3 al3 big5
 泖 ㄇㄠˇ mao3 al3 big5
@@ -4668,7 +4525,6 @@
 䟥 ㄇㄠˊ mao2 al6 utf8
 䭷 ㄇㄠˊ mao2 al6 utf8
 嵍 ㄇㄠˊ mao2 al6 utf8
-牦 ㄇㄠˊ mao2 al6 utf8
 竓 ㄇㄠˊ mao2 al6 utf8
 緢 ㄇㄠˊ mao2 al6 utf8
 魹 ㄇㄠˊ mao2 al6 utf8
@@ -4757,7 +4613,6 @@
 坆 ㄇㄟˊ mei2 ao6 utf8
 屓 ㄇㄟˊ mei2 ao6 utf8
 楳 ㄇㄟˊ mei2 ao6 utf8
-没 ㄇㄟˊ mei2 ao6 utf8
 湈 ㄇㄟˊ mei2 ao6 utf8
 猸 ㄇㄟˊ mei2 ao6 utf8
 珻 ㄇㄟˊ mei2 ao6 utf8
@@ -4892,7 +4747,6 @@
 㨠 ㄇㄧㄢˇ mian3 au03 utf8
 㴐 ㄇㄧㄢˇ mian3 au03 utf8
 䀎 ㄇㄧㄢˇ mian3 au03 utf8
-兑 ㄇㄧㄢˇ mian3 au03 utf8
 凂 ㄇㄧㄢˇ mian3 au03 utf8
 勔 ㄇㄧㄢˇ mian3 au03 utf8
 厸 ㄇㄧㄢˇ mian3 au03 utf8
@@ -4939,15 +4793,12 @@
 濔 ㄇㄧˇ mi3 au3 big5
 灖 ㄇㄧˇ mi3 au3 big5
 㣆 ㄇㄧˇ mi3 au3 utf8
-㳽 ㄇㄧˇ mi3 au3 utf8
 侎 ㄇㄧˇ mi3 au3 utf8
 吀 ㄇㄧˇ mi3 au3 utf8
 哶 ㄇㄧˇ mi3 au3 utf8
 孊 ㄇㄧˇ mi3 au3 utf8
-弥 ㄇㄧˇ mi3 au3 utf8
 沵 ㄇㄧˇ mi3 au3 utf8
 洣 ㄇㄧˇ mi3 au3 utf8
-猕 ㄇㄧˇ mi3 au3 utf8
 眫 ㄇㄧˇ mi3 au3 utf8
 密 ㄇㄧˋ mi4 au4 big5
 蜜 ㄇㄧˋ mi4 au4 big5
@@ -4987,7 +4838,6 @@
 冖 ㄇㄧˋ mi4 au4 utf8
 囸 ㄇㄧˋ mi4 au4 utf8
 宻 ㄇㄧˋ mi4 au4 utf8
-幂 ㄇㄧˋ mi4 au4 utf8
 幺 ㄇㄧˋ mi4 au4 utf8
 樒 ㄇㄧˋ mi4 au4 utf8
 櫁 ㄇㄧˋ mi4 au4 utf8
@@ -5025,17 +4875,13 @@
 禰 ㄇㄧˊ mi2 au6 big5
 祢 ㄇㄧˊ mi2 au6 big5
 㜷 ㄇㄧˊ mi2 au6 utf8
-㟜 ㄇㄧˊ mi2 au6 utf8
-㳽 ㄇㄧˊ mi2 au6 utf8
 䉲 ㄇㄧˊ mi2 au6 utf8
 䕷 ㄇㄧˊ mi2 au6 utf8
 䥸 ㄇㄧˊ mi2 au6 utf8
 䦵 ㄇㄧˊ mi2 au6 utf8
-弥 ㄇㄧˊ mi2 au6 utf8
 怽 ㄇㄧˊ mi2 au6 utf8
 戂 ㄇㄧˊ mi2 au6 utf8
 擟 ㄇㄧˊ mi2 au6 utf8
-猕 ㄇㄧˊ mi2 au6 utf8
 眫 ㄇㄧˊ mi2 au6 utf8
 籋 ㄇㄧˊ mi2 au6 utf8
 罙 ㄇㄧˊ mi2 au6 utf8
@@ -5066,7 +4912,6 @@
 廟 ㄇㄧㄠˋ miao4 aul4 big5
 繆 ㄇㄧㄠˋ miao4 aul4 big5
 玅 ㄇㄧㄠˋ miao4 aul4 big5
-庙 ㄇㄧㄠˋ miao4 aul4 utf8
 庿 ㄇㄧㄠˋ miao4 aul4 utf8
 竗 ㄇㄧㄠˋ miao4 aul4 utf8
 苗 ㄇㄧㄠˊ miao2 aul6 big5
@@ -5104,8 +4949,6 @@
 勄 ㄇㄧㄣˇ min3 aup3 utf8
 勔 ㄇㄧㄣˇ min3 aup3 utf8
 慜 ㄇㄧㄣˇ min3 aup3 utf8
-闵 ㄇㄧㄣˇ min3 aup3 utf8
-黾 ㄇㄧㄣˇ min3 aup3 utf8
 民 ㄇㄧㄣˊ min2 aup6 big5
 珉 ㄇㄧㄣˊ min2 aup6 big5e
 岷 ㄇㄧㄣˊ min2 aup6 big5
@@ -5146,7 +4989,6 @@
 緍 ㄇㄧㄣˊ min2 aup6 utf8
 賯 ㄇㄧㄣˊ min2 aup6 utf8
 鍲 ㄇㄧㄣˊ min2 aup6 utf8
-闵 ㄇㄧㄣˊ min2 aup6 utf8
 鴖 ㄇㄧㄣˊ min2 aup6 utf8
 ㄖ ㄖ ri b big5
 糅 ㄖㄡˇ rou3 b.3 big5
@@ -5308,7 +5150,6 @@
 濚 ㄖㄨㄥˊ rong2 bj/6 utf8
 穁 ㄖㄨㄥˊ rong2 bj/6 utf8
 縙 ㄖㄨㄥˊ rong2 bj/6 utf8
-荣 ㄖㄨㄥˊ rong2 bj/6 utf8
 螎 ㄖㄨㄥˊ rong2 bj/6 utf8
 鱅 ㄖㄨㄥˊ rong2 bj/6 utf8
 𠈋 ㄖㄨㄥˊ rong2 bj/6 utf8
@@ -5534,7 +5375,6 @@
 仁 ㄖㄣˊ ren2 bp6 big5
 壬 ㄖㄣˊ ren2 bp6 big5
 紝 ㄖㄣˊ ren2 bp6 big5
-儿 ㄖㄣˊ ren2 bp6 big5
 芢 ㄖㄣˊ ren2 bp6 big5
 銋 ㄖㄣˊ ren2 bp6 big5
 䚾 ㄖㄣˊ ren2 bp6 utf8
@@ -5591,7 +5431,6 @@
 䫛 ㄏㄡˊ hou2 c.6 utf8
 睺 ㄏㄡˊ hou2 c.6 utf8
 矦 ㄏㄡˊ hou2 c.6 utf8
-糇 ㄏㄡˊ hou2 c.6 utf8
 骺 ㄏㄡˊ hou2 c.6 utf8
 𤬈 ㄏㄡˊ hou2 c.6 utf8
 亨 ㄏㄥ heng c/ big5
@@ -5608,7 +5447,6 @@
 絎 ㄏㄥˋ heng4 c/4 big5
 悙 ㄏㄥˋ heng4 c/4 utf8
 撔 ㄏㄥˋ heng4 c/4 utf8
-横 ㄏㄥˋ heng4 c/4 utf8
 橫 ㄏㄥˊ heng2 c/6 big5
 恆 ㄏㄥˊ heng2 c/6 big5
 衡 ㄏㄥˊ heng2 c/6 big5
@@ -5626,7 +5464,6 @@
 佷 ㄏㄥˊ heng2 c/6 big5
 亯 ㄏㄥˊ heng2 c/6 utf8
 彍 ㄏㄥˊ heng2 c/6 utf8
-横 ㄏㄥˊ heng2 c/6 utf8
 絚 ㄏㄥˊ heng2 c/6 utf8
 𧝒 ㄏㄥˊ heng2 c/6 utf8
 酣 ㄏㄢ han c0 big5
@@ -5646,7 +5483,6 @@
 𧮳 ㄏㄢ han c0 utf8
 喊 ㄏㄢˇ han3 c03 big5
 罕 ㄏㄢˇ han3 c03 big5
-厂 ㄏㄢˇ han3 c03 big5
 蔊 ㄏㄢˇ han3 c03 big5
 豃 ㄏㄢˇ han3 c03 big5
 嚂 ㄏㄢˇ han3 c03 big5
@@ -5707,7 +5543,6 @@
 忓 ㄏㄢˋ han4 c04 utf8
 惒 ㄏㄢˋ han4 c04 utf8
 晘 ㄏㄢˋ han4 c04 utf8
-汉 ㄏㄢˋ han4 c04 utf8
 浛 ㄏㄢˋ han4 c04 utf8
 澏 ㄏㄢˋ han4 c04 utf8
 猂 ㄏㄢˋ han4 c04 utf8
@@ -5795,7 +5630,6 @@
 䪱 ㄏㄞˊ hai2 c96 utf8
 䱺 ㄏㄞˊ hai2 c96 utf8
 畡 ㄏㄞˊ hai2 c96 utf8
-还 ㄏㄞˊ hai2 c96 utf8
 鞵 ㄏㄞˊ hai2 c96 utf8
 𠹛 ㄏㄞˊ hai2 c96 utf8
 夯 ㄏㄤ hang c; big5
@@ -5812,7 +5646,6 @@
 桁 ㄏㄤˊ hang2 c;6 big5
 迒 ㄏㄤˊ hang2 c;6 big5
 苀 ㄏㄤˊ hang2 c;6 big5
-肮 ㄏㄤˊ hang2 c;6 big5
 蚢 ㄏㄤˊ hang2 c;6 big5
 斻 ㄏㄤˊ hang2 c;6 big5
 貥 ㄏㄤˊ hang2 c;6 big5
@@ -5864,8 +5697,6 @@
 唿 ㄏㄨ hu cj utf8
 嘑 ㄏㄨ hu cj utf8
 恗 ㄏㄨ hu cj utf8
-戏 ㄏㄨ hu cj utf8
-戯 ㄏㄨ hu cj utf8
 戱 ㄏㄨ hu cj utf8
 歘 ㄏㄨ hu cj utf8
 泘 ㄏㄨ hu cj utf8
@@ -5940,7 +5771,6 @@
 谹 ㄏㄨㄥˊ hong2 cj/6 big5
 渱 ㄏㄨㄥˊ hong2 cj/6 big5
 舼 ㄏㄨㄥˊ hong2 cj/6 big5
-触 ㄏㄨㄥˊ hong2 cj/6 big5
 谼 ㄏㄨㄥˊ hong2 cj/6 big5
 篊 ㄏㄨㄥˊ hong2 cj/6 big5
 彋 ㄏㄨㄥˊ hong2 cj/6 big5
@@ -5989,7 +5819,6 @@
 鴅 ㄏㄨㄢ huan cj0 big5
 㹕 ㄏㄨㄢ huan cj0 utf8
 孉 ㄏㄨㄢ huan cj0 utf8
-欢 ㄏㄨㄢ huan cj0 utf8
 歓 ㄏㄨㄢ huan cj0 utf8
 覌 ㄏㄨㄢ huan cj0 utf8
 貛 ㄏㄨㄢ huan cj0 utf8
@@ -6065,11 +5894,9 @@
 䦡 ㄏㄨㄢˊ huan2 cj06 utf8
 䭴 ㄏㄨㄢˊ huan2 cj06 utf8
 妚 ㄏㄨㄢˊ huan2 cj06 utf8
-环 ㄏㄨㄢˊ huan2 cj06 utf8
 絙 ㄏㄨㄢˊ huan2 cj06 utf8
 絚 ㄏㄨㄢˊ huan2 cj06 utf8
 萈 ㄏㄨㄢˊ huan2 cj06 utf8
-还 ㄏㄨㄢˊ huan2 cj06 utf8
 虎 ㄏㄨˇ hu3 cj3 big5
 琥 ㄏㄨˇ hu3 cj3 big5
 滸 ㄏㄨˇ hu3 cj3 big5
@@ -6119,15 +5946,11 @@
 劐 ㄏㄨˋ hu4 cj4 utf8
 嚛 ㄏㄨˋ hu4 cj4 utf8
 怘 ㄏㄨˋ hu4 cj4 utf8
-户 ㄏㄨˋ hu4 cj4 utf8
 戸 ㄏㄨˋ hu4 cj4 utf8
-护 ㄏㄨˋ hu4 cj4 utf8
 摢 ㄏㄨˋ hu4 cj4 utf8
-沪 ㄏㄨˋ hu4 cj4 utf8
 焅 ㄏㄨˋ hu4 cj4 utf8
 燺 ㄏㄨˋ hu4 cj4 utf8
 耯 ㄏㄨˋ hu4 cj4 utf8
-芦 ㄏㄨˋ hu4 cj4 utf8
 鱯 ㄏㄨˋ hu4 cj4 utf8
 鳸 ㄏㄨˋ hu4 cj4 utf8
 𠖱 ㄏㄨˋ hu4 cj4 utf8
@@ -6226,8 +6049,6 @@
 䛡 ㄏㄨㄚˋ hua4 cj84 utf8
 劐 ㄏㄨㄚˋ hua4 cj84 utf8
 咟 ㄏㄨㄚˋ hua4 cj84 utf8
-婳 ㄏㄨㄚˋ hua4 cj84 utf8
-画 ㄏㄨㄚˋ hua4 cj84 utf8
 畵 ㄏㄨㄚˋ hua4 cj84 utf8
 腂 ㄏㄨㄚˋ hua4 cj84 utf8
 舙 ㄏㄨㄚˋ hua4 cj84 utf8
@@ -6259,7 +6080,6 @@
 䅿 ㄏㄨㄚˊ hua2 cj86 utf8
 䱻 ㄏㄨㄚˊ hua2 cj86 utf8
 劐 ㄏㄨㄚˊ hua2 cj86 utf8
-华 ㄏㄨㄚˊ hua2 cj86 utf8
 撶 ㄏㄨㄚˊ hua2 cj86 utf8
 曅 ㄏㄨㄚˊ hua2 cj86 utf8
 曗 ㄏㄨㄚˊ hua2 cj86 utf8
@@ -6268,7 +6088,6 @@
 磆 ㄏㄨㄚˊ hua2 cj86 utf8
 秳 ㄏㄨㄚˊ hua2 cj86 utf8
 壞 ㄏㄨㄞˋ huai4 cj94 big5
-坏 ㄏㄨㄞˋ huai4 cj94 big5
 諙 ㄏㄨㄞˋ huai4 cj94 big5
 咶 ㄏㄨㄞˋ huai4 cj94 big5
 蘹 ㄏㄨㄞˋ huai4 cj94 big5
@@ -6281,14 +6100,12 @@
 槐 ㄏㄨㄞˊ huai2 cj96 big5
 踝 ㄏㄨㄞˊ huai2 cj96 big5
 佪 ㄏㄨㄞˊ huai2 cj96 big5
-怀 ㄏㄨㄞˊ huai2 cj96 big5
 褢 ㄏㄨㄞˊ huai2 cj96 big5
 褱 ㄏㄨㄞˊ huai2 cj96 big5
 櫰 ㄏㄨㄞˊ huai2 cj96 big5
 瀤 ㄏㄨㄞˊ huai2 cj96 big5
 㜳 ㄏㄨㄞˊ huai2 cj96 utf8
 懐 ㄏㄨㄞˊ huai2 cj96 utf8
-获 ㄏㄨㄞˊ huai2 cj96 utf8
 荒 ㄏㄨㄤ huang cj; big5
 慌 ㄏㄨㄤ huang cj; big5
 肓 ㄏㄨㄤ huang cj; big5
@@ -6372,7 +6189,6 @@
 癀 ㄏㄨㄤˊ huang2 cj;6 utf8
 鐄 ㄏㄨㄤˊ huang2 cj;6 utf8
 鱑 ㄏㄨㄤˊ huang2 cj;6 utf8
-黄 ㄏㄨㄤˊ huang2 cj;6 utf8
 𠾛 ㄏㄨㄤˊ huang2 cj;6 utf8
 𪍿 ㄏㄨㄤˊ huang2 cj;6 utf8
 豁 ㄏㄨㄛ huo cji big5
@@ -6453,7 +6269,6 @@
 矆 ㄏㄨㄛˋ huo4 cji4 utf8
 礊 ㄏㄨㄛˋ huo4 cji4 utf8
 耯 ㄏㄨㄛˋ huo4 cji4 utf8
-获 ㄏㄨㄛˋ huo4 cji4 utf8
 閄 ㄏㄨㄛˋ huo4 cji4 utf8
 鸌 ㄏㄨㄛˋ huo4 cji4 utf8
 𤐰 ㄏㄨㄛˋ huo4 cji4 utf8
@@ -6505,8 +6320,6 @@
 噕 ㄏㄨㄟ hui cjo utf8
 婎 ㄏㄨㄟ hui cjo utf8
 媈 ㄏㄨㄟ hui cjo utf8
-戏 ㄏㄨㄟ hui cjo utf8
-戯 ㄏㄨㄟ hui cjo utf8
 戱 ㄏㄨㄟ hui cjo utf8
 瀈 ㄏㄨㄟ hui cjo utf8
 灳 ㄏㄨㄟ hui cjo utf8
@@ -6522,7 +6335,6 @@
 燬 ㄏㄨㄟˇ hui3 cjo3 big5
 賄 ㄏㄨㄟˇ hui3 cjo3 big5
 虺 ㄏㄨㄟˇ hui3 cjo3 big5
-虫 ㄏㄨㄟˇ hui3 cjo3 big5
 烠 ㄏㄨㄟˇ hui3 cjo3 big5
 毇 ㄏㄨㄟˇ hui3 cjo3 big5
 檓 ㄏㄨㄟˇ hui3 cjo3 big5
@@ -6533,8 +6345,6 @@
 䃣 ㄏㄨㄟˇ hui3 cjo3 utf8
 䖝 ㄏㄨㄟˇ hui3 cjo3 utf8
 䛼 ㄏㄨㄟˇ hui3 cjo3 utf8
-会 ㄏㄨㄟˇ hui3 cjo3 utf8
-毁 ㄏㄨㄟˇ hui3 cjo3 utf8
 泋 ㄏㄨㄟˇ hui3 cjo3 utf8
 𢙽 ㄏㄨㄟˇ hui3 cjo3 utf8
 𤌋 ㄏㄨㄟˇ hui3 cjo3 utf8
@@ -6603,7 +6413,6 @@
 䩈 ㄏㄨㄟˋ hui4 cjo4 utf8
 䫭 ㄏㄨㄟˋ hui4 cjo4 utf8
 䶐 ㄏㄨㄟˋ hui4 cjo4 utf8
-会 ㄏㄨㄟˋ hui4 cjo4 utf8
 僡 ㄏㄨㄟˋ hui4 cjo4 utf8
 儶 ㄏㄨㄟˋ hui4 cjo4 utf8
 嚖 ㄏㄨㄟˋ hui4 cjo4 utf8
@@ -6736,7 +6545,6 @@
 䚂 ㄏㄜˋ he4 ck4 utf8
 䮤 ㄏㄜˋ he4 ck4 utf8
 䳽 ㄏㄜˋ he4 ck4 utf8
-吓 ㄏㄜˋ he4 ck4 utf8
 咊 ㄏㄜˋ he4 ck4 utf8
 垎 ㄏㄜˋ he4 ck4 utf8
 惒 ㄏㄜˋ he4 ck4 utf8
@@ -6779,7 +6587,6 @@
 紇 ㄏㄜˊ he2 ck6 big5
 滆 ㄏㄜˊ he2 ck6 big5
 翮 ㄏㄜˊ he2 ck6 big5
-蝎 ㄏㄜˊ he2 ck6 big5
 嗑 ㄏㄜˊ he2 ck6 big5
 齕 ㄏㄜˊ he2 ck6 big5
 郃 ㄏㄜˊ he2 ck6 big5
@@ -6824,7 +6631,6 @@
 爀 ㄏㄜˊ he2 ck6 utf8
 狢 ㄏㄜˊ he2 ck6 utf8
 盇 ㄏㄜˊ he2 ck6 utf8
-盖 ㄏㄜˊ he2 ck6 utf8
 翖 ㄏㄜˊ he2 ck6 utf8
 耠 ㄏㄜˊ he2 ck6 utf8
 萂 ㄏㄜˊ he2 ck6 utf8
@@ -6889,7 +6695,6 @@
 䯫 ㄏㄠˋ hao4 cl4 utf8
 侴 ㄏㄠˋ hao4 cl4 utf8
 傐 ㄏㄠˋ hao4 cl4 utf8
-号 ㄏㄠˋ hao4 cl4 utf8
 峼 ㄏㄠˋ hao4 cl4 utf8
 恏 ㄏㄠˋ hao4 cl4 utf8
 暤 ㄏㄠˋ hao4 cl4 utf8
@@ -6918,7 +6723,6 @@
 䫧 ㄏㄠˊ hao2 cl6 utf8
 䳽 ㄏㄠˊ hao2 cl6 utf8
 儫 ㄏㄠˊ hao2 cl6 utf8
-号 ㄏㄠˊ hao2 cl6 utf8
 嘷 ㄏㄠˊ hao2 cl6 utf8
 噑 ㄏㄠˊ hao2 cl6 utf8
 椃 ㄏㄠˊ hao2 cl6 utf8
@@ -7077,7 +6881,6 @@
 䤤 ㄎㄞ kai d9 utf8
 䦐 ㄎㄞ kai d9 utf8
 奒 ㄎㄞ kai d9 utf8
-开 ㄎㄞ kai d9 utf8
 凱 ㄎㄞˇ kai3 d93 big5
 慨 ㄎㄞˇ kai3 d93 big5
 楷 ㄎㄞˇ kai3 d93 big5
@@ -7107,7 +6910,6 @@
 䫦 ㄎㄞˋ kai4 d94 utf8
 嘅 ㄎㄞˋ kai4 d94 utf8
 幆 ㄎㄞˋ kai4 d94 utf8
-忾 ㄎㄞˋ kai4 d94 utf8
 槩 ㄎㄞˋ kai4 d94 utf8
 槪 ㄎㄞˋ kai4 d94 utf8
 炌 ㄎㄞˋ kai4 d94 utf8
@@ -7268,10 +7070,7 @@
 㑹 ㄎㄨㄞˋ kuai4 dj94 utf8
 㕟 ㄎㄨㄞˋ kuai4 dj94 utf8
 㞧 ㄎㄨㄞˋ kuai4 dj94 utf8
-会 ㄎㄨㄞˋ kuai4 dj94 utf8
 凷 ㄎㄨㄞˋ kuai4 dj94 utf8
-刽 ㄎㄨㄞˋ kuai4 dj94 utf8
-块 ㄎㄨㄞˋ kuai4 dj94 utf8
 墤 ㄎㄨㄞˋ kuai4 dj94 utf8
 巜 ㄎㄨㄞˋ kuai4 dj94 utf8
 匡 ㄎㄨㄤ kuang dj; big5
@@ -7308,7 +7107,6 @@
 鑛 ㄎㄨㄤˋ kuang4 dj;4 utf8
 㼅 ㄎㄨㄤˋ kuang4 dj;4 utf8
 兤 ㄎㄨㄤˋ kuang4 dj;4 utf8
-况 ㄎㄨㄤˋ kuang4 dj;4 utf8
 卝 ㄎㄨㄤˋ kuang4 dj;4 utf8
 眖 ㄎㄨㄤˋ kuang4 dj;4 utf8
 絋 ㄎㄨㄤˋ kuang4 dj;4 utf8
@@ -7362,7 +7160,6 @@
 蘬 ㄎㄨㄟ kui djo big5
 㚝 ㄎㄨㄟ kui djo utf8
 㨒 ㄎㄨㄟ kui djo utf8
-亏 ㄎㄨㄟ kui djo utf8
 蝰 ㄎㄨㄟ kui djo utf8
 𨶳 ㄎㄨㄟ kui djo utf8
 傀 ㄎㄨㄟˇ kui3 djo3 big5
@@ -7403,7 +7200,6 @@
 䰎 ㄎㄨㄟˋ kui4 djo4 utf8
 尯 ㄎㄨㄟˋ kui4 djo4 utf8
 帰 ㄎㄨㄟˋ kui4 djo4 utf8
-归 ㄎㄨㄟˋ kui4 djo4 utf8
 殨 ㄎㄨㄟˋ kui4 djo4 utf8
 籄 ㄎㄨㄟˋ kui4 djo4 utf8
 胿 ㄎㄨㄟˋ kui4 djo4 utf8
@@ -7518,7 +7314,6 @@
 䂺 ㄎㄜ ke dk utf8
 䈖 ㄎㄜ ke dk utf8
 䌀 ㄎㄜ ke dk utf8
-疴 ㄎㄜ ke dk utf8
 礚 ㄎㄜ ke dk utf8
 窼 ㄎㄜ ke dk utf8
 胢 ㄎㄜ ke dk utf8
@@ -7576,7 +7371,6 @@
 咳 ㄎㄜˊ ke2 dk6 big5
 殼 ㄎㄜˊ ke2 dk6 big5
 㱿 ㄎㄜˊ ke2 dk6 utf8
-壳 ㄎㄜˊ ke2 dk6 utf8
 揢 ㄎㄜˊ ke2 dk6 utf8
 殻 ㄎㄜˊ ke2 dk6 utf8
 𢭜 ㄎㄜˊ ke2 dk6 utf8
@@ -7612,8 +7406,6 @@
 齗 ㄎㄣˇ ken3 dp3 big5
 豤 ㄎㄣˇ ken3 dp3 big5
 錹 ㄎㄣˇ ken3 dp3 big5
-垦 ㄎㄣˇ ken3 dp3 utf8
-恳 ㄎㄣˇ ken3 dp3 utf8
 肎 ㄎㄣˇ ken3 dp3 utf8
 掯 ㄎㄣˋ ken4 dp4 big5
 硍 ㄎㄣˋ ken4 dp4 big5
@@ -7628,18 +7420,14 @@
 泃 ㄍㄡ gou e. big5
 篝 ㄍㄡ gou e. big5
 緱 ㄍㄡ gou e. big5
-构 ㄍㄡ gou e. big5
 芶 ㄍㄡ gou e. big5
 耩 ㄍㄡ gou e. big5
 㗕 ㄍㄡ gou e. utf8
 㡚 ㄍㄡ gou e. utf8
 㽛 ㄍㄡ gou e. utf8
 䵶 ㄍㄡ gou e. utf8
-区 ㄍㄡ gou e. utf8
-沟 ㄍㄡ gou e. utf8
 褠 ㄍㄡ gou e. utf8
 鈎 ㄍㄡ gou e. utf8
-鞲 ㄍㄡ gou e. utf8
 𤬈 ㄍㄡ gou e. utf8
 𥿺 ㄍㄡ gou e. utf8
 狗 ㄍㄡˇ gou3 e.3 big5
@@ -7684,11 +7472,9 @@
 䝭 ㄍㄡˋ gou4 e.4 utf8
 䪷 ㄍㄡˋ gou4 e.4 utf8
 坸 ㄍㄡˋ gou4 e.4 utf8
-够 ㄍㄡˋ gou4 e.4 utf8
 撀 ㄍㄡˋ gou4 e.4 utf8
 玽 ㄍㄡˋ gou4 e.4 utf8
 訽 ㄍㄡˋ gou4 e.4 utf8
-鞲 ㄍㄡˋ gou4 e.4 utf8
 更 ㄍㄥ geng e/ big5
 耕 ㄍㄥ geng e/ big5
 庚 ㄍㄥ geng e/ big5
@@ -7783,12 +7569,10 @@
 澉 ㄍㄢˇ gan3 e03 big5
 皯 ㄍㄢˇ gan3 e03 big5
 盰 ㄍㄢˇ gan3 e03 big5
-赶 ㄍㄢˇ gan3 e03 big5
 㺂 ㄍㄢˇ gan3 e03 utf8
 䇞 ㄍㄢˇ gan3 e03 utf8
 仠 ㄍㄢˇ gan3 e03 utf8
 擀 ㄍㄢˇ gan3 e03 utf8
-秆 ㄍㄢˇ gan3 e03 utf8
 饏 ㄍㄢˇ gan3 e03 utf8
 𠖫 ㄍㄢˇ gan3 e03 utf8
 𥴊 ㄍㄢˇ gan3 e03 utf8
@@ -7877,7 +7661,6 @@
 槪 ㄍㄞˋ gai4 e94 utf8
 漑 ㄍㄞˋ gai4 e94 utf8
 盇 ㄍㄞˋ gai4 e94 utf8
-盖 ㄍㄞˋ gai4 e94 utf8
 葢 ㄍㄞˋ gai4 e94 utf8
 剛 ㄍㄤ gang e; big5
 鋼 ㄍㄤ gang e; big5
@@ -7887,7 +7670,6 @@
 岡 ㄍㄤ gang e; big5
 肛 ㄍㄤ gang e; big5
 扛 ㄍㄤ gang e; big5
-杠 ㄍㄤ gang e; big5
 罡 ㄍㄤ gang e; big5
 疘 ㄍㄤ gang e; big5
 舡 ㄍㄤ gang e; big5
@@ -7903,9 +7685,7 @@
 㠮 ㄍㄤ gang e; utf8
 㭃 ㄍㄤ gang e; utf8
 䌉 ㄍㄤ gang e; utf8
-冈 ㄍㄤ gang e; utf8
 娂 ㄍㄤ gang e; utf8
-岗 ㄍㄤ gang e; utf8
 掆 ㄍㄤ gang e; utf8
 牨 ㄍㄤ gang e; utf8
 玜 ㄍㄤ gang e; utf8
@@ -7920,8 +7700,6 @@
 㽘 ㄍㄤˇ gang3 e;3 utf8
 䟘 ㄍㄤˇ gang3 e;3 utf8
 䴚 ㄍㄤˇ gang3 e;3 utf8
-冈 ㄍㄤˇ gang3 e;3 utf8
-奋 ㄍㄤˇ gang3 e;3 utf8
 槓 ㄍㄤˋ gang4 e;4 big5
 戅 ㄍㄤˋ gang4 e;4 utf8
 焵 ㄍㄤˋ gang4 e;4 utf8
@@ -8005,7 +7783,6 @@
 厷 ㄍㄨㄥ gong ej/ utf8
 咣 ㄍㄨㄥ gong ej/ utf8
 娂 ㄍㄨㄥ gong ej/ utf8
-宫 ㄍㄨㄥ gong ej/ utf8
 慐 ㄍㄨㄥ gong ej/ utf8
 杛 ㄍㄨㄥ gong ej/ utf8
 杢 ㄍㄨㄥ gong ej/ utf8
@@ -8065,7 +7842,6 @@
 鱞 ㄍㄨㄢ guan ej0 big5
 㭓 ㄍㄨㄢ guan ej0 utf8
 䗆 ㄍㄨㄢ guan ej0 utf8
-关 ㄍㄨㄢ guan ej0 utf8
 栕 ㄍㄨㄢ guan ej0 utf8
 癏 ㄍㄨㄢ guan ej0 utf8
 矝 ㄍㄨㄢ guan ej0 utf8
@@ -8176,7 +7952,6 @@
 淿 ㄍㄨˇ gu3 ej3 utf8
 皷 ㄍㄨˇ gu3 ej3 utf8
 糓 ㄍㄨˇ gu3 ej3 utf8
-蛊 ㄍㄨˇ gu3 ej3 utf8
 餶 ㄍㄨˇ gu3 ej3 utf8
 鼔 ㄍㄨˇ gu3 ej3 utf8
 𢫈 ㄍㄨˇ gu3 ej3 utf8
@@ -8225,7 +8000,6 @@
 聒 ㄍㄨㄚ gua ej8 big5
 鴰 ㄍㄨㄚ gua ej8 big5
 栝 ㄍㄨㄚ gua ej8 big5
-适 ㄍㄨㄚ gua ej8 big5
 騧 ㄍㄨㄚ gua ej8 big5
 胍 ㄍㄨㄚ gua ej8 big5
 腡 ㄍㄨㄚ gua ej8 big5
@@ -8262,7 +8036,6 @@
 罣 ㄍㄨㄚˋ gua4 ej84 big5
 絓 ㄍㄨㄚˋ gua4 ej84 big5
 詿 ㄍㄨㄚˋ gua4 ej84 big5
-挂 ㄍㄨㄚˋ gua4 ej84 big5
 髺 ㄍㄨㄚˋ gua4 ej84 big5
 袿 ㄍㄨㄚˋ gua4 ej84 utf8
 乖 ㄍㄨㄞ guai ej9 big5
@@ -8333,7 +8106,6 @@
 䧐 ㄍㄨㄛ guo eji utf8
 叧 ㄍㄨㄛ guo eji utf8
 櫎 ㄍㄨㄛ guo eji utf8
-过 ㄍㄨㄛ guo eji utf8
 鈛 ㄍㄨㄛ guo eji utf8
 鞟 ㄍㄨㄛ guo eji utf8
 𦘅 ㄍㄨㄛ guo eji utf8
@@ -8348,7 +8120,6 @@
 惈 ㄍㄨㄛˇ guo3 eji3 big5
 鐹 ㄍㄨㄛˇ guo3 eji3 big5
 錁 ㄍㄨㄛˇ guo3 eji3 big5
-椁 ㄍㄨㄛˇ guo3 eji3 utf8
 楇 ㄍㄨㄛˇ guo3 eji3 utf8
 綶 ㄍㄨㄛˇ guo3 eji3 utf8
 菓 ㄍㄨㄛˇ guo3 eji3 utf8
@@ -8356,7 +8127,6 @@
 過 ㄍㄨㄛˋ guo4 eji4 big5
 㳀 ㄍㄨㄛˋ guo4 eji4 utf8
 腂 ㄍㄨㄛˋ guo4 eji4 utf8
-过 ㄍㄨㄛˋ guo4 eji4 utf8
 𩟂 ㄍㄨㄛˋ guo4 eji4 utf8
 國 ㄍㄨㄛˊ guo2 eji6 big5
 幗 ㄍㄨㄛˊ guo2 eji6 big5
@@ -8375,7 +8145,6 @@
 囯 ㄍㄨㄛˊ guo2 eji6 utf8
 囶 ㄍㄨㄛˊ guo2 eji6 utf8
 囻 ㄍㄨㄛˊ guo2 eji6 utf8
-国 ㄍㄨㄛˊ guo2 eji6 utf8
 圀 ㄍㄨㄛˊ guo2 eji6 utf8
 讗 ㄍㄨㄛˊ guo2 eji6 utf8
 𢮎 ㄍㄨㄛˊ guo2 eji6 utf8
@@ -8408,7 +8177,6 @@
 亀 ㄍㄨㄟ gui ejo utf8
 嬀 ㄍㄨㄟ gui ejo utf8
 帰 ㄍㄨㄟ gui ejo utf8
-归 ㄍㄨㄟ gui ejo utf8
 槣 ㄍㄨㄟ gui ejo utf8
 潙 ㄍㄨㄟ gui ejo utf8
 璝 ㄍㄨㄟ gui ejo utf8
@@ -8467,7 +8235,6 @@
 昋 ㄍㄨㄟˋ gui4 ejo4 big5
 炔 ㄍㄨㄟˋ gui4 ejo4 big5
 筀 ㄍㄨㄟˋ gui4 ejo4 big5
-柜 ㄍㄨㄟˋ gui4 ejo4 big5
 嶡 ㄍㄨㄟˋ gui4 ejo4 big5
 襘 ㄍㄨㄟˋ gui4 ejo4 big5
 暩 ㄍㄨㄟˋ gui4 ejo4 big5
@@ -8479,9 +8246,7 @@
 䠩 ㄍㄨㄟˋ gui4 ejo4 utf8
 䮹 ㄍㄨㄟˋ gui4 ejo4 utf8
 䳏 ㄍㄨㄟˋ gui4 ejo4 utf8
-会 ㄍㄨㄟˋ gui4 ejo4 utf8
 刏 ㄍㄨㄟˋ gui4 ejo4 utf8
-刽 ㄍㄨㄟˋ gui4 ejo4 utf8
 攰 ㄍㄨㄟˋ gui4 ejo4 utf8
 攱 ㄍㄨㄟˋ gui4 ejo4 utf8
 璝 ㄍㄨㄟˋ gui4 ejo4 utf8
@@ -8502,9 +8267,7 @@
 㫎 ㄍㄨㄣˇ gun3 ejp3 utf8
 䙛 ㄍㄨㄣˇ gun3 ejp3 utf8
 丨 ㄍㄨㄣˇ gun3 ejp3 utf8
-滚 ㄍㄨㄣˇ gun3 ejp3 utf8
 蓘 ㄍㄨㄣˇ gun3 ejp3 utf8
-衮 ㄍㄨㄣˇ gun3 ejp3 utf8
 謴 ㄍㄨㄣˇ gun3 ejp3 utf8
 鮌 ㄍㄨㄣˇ gun3 ejp3 utf8
 𦄣 ㄍㄨㄣˇ gun3 ejp3 utf8
@@ -8547,7 +8310,6 @@
 䗘 ㄍㄜˇ ge3 ek3 utf8
 乢 ㄍㄜˇ ge3 ek3 utf8
 嗰 ㄍㄜˇ ge3 ek3 utf8
-盖 ㄍㄜˇ ge3 ek3 utf8
 葢 ㄍㄜˇ ge3 ek3 utf8
 𦨜 ㄍㄜˇ ge3 ek3 utf8
 個 ㄍㄜˋ ge4 ek4 big5
@@ -8556,7 +8318,6 @@
 虼 ㄍㄜˋ ge4 ek4 big5
 箇 ㄍㄜˋ ge4 ek4 big5
 䧄 ㄍㄜˋ ge4 ek4 utf8
-个 ㄍㄜˋ ge4 ek4 utf8
 亇 ㄍㄜˋ ge4 ek4 utf8
 狢 ㄍㄜˋ ge4 ek4 utf8
 貈 ㄍㄜˋ ge4 ek4 utf8
@@ -8616,7 +8377,6 @@
 𢓜 ㄍㄜˊ ge2 ek6 utf8
 𦛜 ㄍㄜˊ ge2 ek6 utf8
 個 ㄍㄜ˙ ge5 ek7 big5
-个 ㄍㄜ˙ ge5 ek7 utf8
 亇 ㄍㄜ˙ ge5 ek7 utf8
 高 ㄍㄠ gao el big5
 糕 ㄍㄠ gao el big5
@@ -8745,20 +8505,14 @@
 䮃 ㄑㄩ qu fm utf8
 伹 ㄑㄩ qu fm utf8
 匤 ㄑㄩ qu fm utf8
-区 ㄑㄩ qu fm utf8
 唿 ㄑㄩ qu fm utf8
 坥 ㄑㄩ qu fm utf8
-届 ㄑㄩ qu fm utf8
 岴 ㄑㄩ qu fm utf8
 憈 ㄑㄩ qu fm utf8
-枢 ㄑㄩ qu fm utf8
-殴 ㄑㄩ qu fm utf8
 眗 ㄑㄩ qu fm utf8
 筁 ㄑㄩ qu fm utf8
 粬 ㄑㄩ qu fm utf8
 誳 ㄑㄩ qu fm utf8
-趋 ㄑㄩ qu fm utf8
-躯 ㄑㄩ qu fm utf8
 駆 ㄑㄩ qu fm utf8
 駈 ㄑㄩ qu fm utf8
 鰸 ㄑㄩ qu fm utf8
@@ -8787,7 +8541,6 @@
 闋 ㄑㄩㄝˋ que4 fm,4 big5
 愨 ㄑㄩㄝˋ que4 fm,4 big5
 埆 ㄑㄩㄝˋ que4 fm,4 big5
-确 ㄑㄩㄝˋ que4 fm,4 big5
 碏 ㄑㄩㄝˋ que4 fm,4 big5
 碻 ㄑㄩㄝˋ que4 fm,4 big5
 礐 ㄑㄩㄝˋ que4 fm,4 big5
@@ -8795,7 +8548,6 @@
 皵 ㄑㄩㄝˋ que4 fm,4 big5
 毃 ㄑㄩㄝˋ que4 fm,4 big5
 礭 ㄑㄩㄝˋ que4 fm,4 big5
-却 ㄑㄩㄝˋ que4 fm,4 utf8
 㕁 ㄑㄩㄝˋ que4 fm,4 utf8
 㙾 ㄑㄩㄝˋ que4 fm,4 utf8
 㤩 ㄑㄩㄝˋ que4 fm,4 utf8
@@ -8813,13 +8565,11 @@
 䧿 ㄑㄩㄝˋ que4 fm,4 utf8
 䲵 ㄑㄩㄝˋ que4 fm,4 utf8
 墧 ㄑㄩㄝˋ que4 fm,4 utf8
-壳 ㄑㄩㄝˋ que4 fm,4 utf8
 愙 ㄑㄩㄝˋ que4 fm,4 utf8
 慤 ㄑㄩㄝˋ que4 fm,4 utf8
 殻 ㄑㄩㄝˋ que4 fm,4 utf8
 灍 ㄑㄩㄝˋ que4 fm,4 utf8
 燩 ㄑㄩㄝˋ que4 fm,4 utf8
-猎 ㄑㄩㄝˋ que4 fm,4 utf8
 趞 ㄑㄩㄝˋ que4 fm,4 utf8
 郄 ㄑㄩㄝˋ que4 fm,4 utf8
 隺 ㄑㄩㄝˋ que4 fm,4 utf8
@@ -8862,7 +8612,6 @@
 宆 ㄑㄩㄥˊ qiong2 fm/6 utf8
 棾 ㄑㄩㄥˊ qiong2 fm/6 utf8
 焭 ㄑㄩㄥˊ qiong2 fm/6 utf8
-琼 ㄑㄩㄥˊ qiong2 fm/6 utf8
 睘 ㄑㄩㄥˊ qiong2 fm/6 utf8
 𠊫 ㄑㄩㄥˊ qiong2 fm/6 utf8
 㑋 ㄑㄩㄥˋ qiong4 fm/4 utf8
@@ -8894,7 +8643,6 @@
 牶 ㄑㄩㄢˋ quan4 fm04 big5
 烇 ㄑㄩㄢˋ quan4 fm04 big5
 絭 ㄑㄩㄢˋ quan4 fm04 big5
-劝 ㄑㄩㄢˋ quan4 fm04 utf8
 劵 ㄑㄩㄢˋ quan4 fm04 utf8
 勌 ㄑㄩㄢˋ quan4 fm04 utf8
 勧 ㄑㄩㄢˋ quan4 fm04 utf8
@@ -9079,7 +8827,6 @@
 咠 ㄑㄧ qi fu big5
 栖 ㄑㄧ qi fu big5
 谿 ㄑㄧ qi fu big5
-凄 ㄑㄧ qi fu big5
 唭 ㄑㄧ qi fu big5
 徛 ㄑㄧ qi fu big5
 桼 ㄑㄧ qi fu big5
@@ -9145,7 +8892,6 @@
 灲 ㄑㄧㄝˋ qie4 fu,4 utf8
 矵 ㄑㄧㄝˋ qie4 fu,4 utf8
 磜 ㄑㄧㄝˋ qie4 fu,4 utf8
-窃 ㄑㄧㄝˋ qie4 fu,4 utf8
 笡 ㄑㄧㄝˋ qie4 fu,4 utf8
 詧 ㄑㄧㄝˋ qie4 fu,4 utf8
 𨄊 ㄑㄧㄝˋ qie4 fu,4 utf8
@@ -9242,7 +8988,6 @@
 湭 ㄑㄧㄡˊ qiu2 fu.6 utf8
 皳 ㄑㄧㄡˊ qiu2 fu.6 utf8
 肍 ㄑㄧㄡˊ qiu2 fu.6 utf8
-虬 ㄑㄧㄡˊ qiu2 fu.6 utf8
 訅 ㄑㄧㄡˊ qiu2 fu.6 utf8
 逎 ㄑㄧㄡˊ qiu2 fu.6 utf8
 鰌 ㄑㄧㄡˊ qiu2 fu.6 utf8
@@ -9299,8 +9044,6 @@
 䂩 ㄑㄧㄥˋ qing4 fu/4 utf8
 䃘 ㄑㄧㄥˋ qing4 fu/4 utf8
 䡖 ㄑㄧㄥˋ qing4 fu/4 utf8
-亲 ㄑㄧㄥˋ qing4 fu/4 utf8
-声 ㄑㄧㄥˋ qing4 fu/4 utf8
 媇 ㄑㄧㄥˋ qing4 fu/4 utf8
 殸 ㄑㄧㄥˋ qing4 fu/4 utf8
 濪 ㄑㄧㄥˋ qing4 fu/4 utf8
@@ -9353,7 +9096,6 @@
 譣 ㄑㄧㄢ qian fu0 big5
 顩 ㄑㄧㄢ qian fu0 big5
 奷 ㄑㄧㄢ qian fu0 big5
-忏 ㄑㄧㄢ qian fu0 big5
 顅 ㄑㄧㄢ qian fu0 big5
 麉 ㄑㄧㄢ qian fu0 big5
 櫏 ㄑㄧㄢ qian fu0 big5
@@ -9399,7 +9141,6 @@
 諐 ㄑㄧㄢ qian fu0 utf8
 谸 ㄑㄧㄢ qian fu0 utf8
 蹮 ㄑㄧㄢ qian fu0 utf8
-迁 ㄑㄧㄢ qian fu0 utf8
 鏲 ㄑㄧㄢ qian fu0 utf8
 韯 ㄑㄧㄢ qian fu0 utf8
 鬜 ㄑㄧㄢ qian fu0 utf8
@@ -9414,7 +9155,6 @@
 繾 ㄑㄧㄢˇ qian3 fu03 big5
 槏 ㄑㄧㄢˇ qian3 fu03 big5
 撖 ㄑㄧㄢˇ qian3 fu03 big5
-忏 ㄑㄧㄢˇ qian3 fu03 big5
 蜸 ㄑㄧㄢˇ qian3 fu03 big5
 潛 ㄑㄧㄢˇ qian3 fu03 big5
 嗛 ㄑㄧㄢˇ qian3 fu03 big5
@@ -9426,8 +9166,6 @@
 䫡 ㄑㄧㄢˇ qian3 fu03 utf8
 嵰 ㄑㄧㄢˇ qian3 fu03 utf8
 欦 ㄑㄧㄢˇ qian3 fu03 utf8
-浅 ㄑㄧㄢˇ qian3 fu03 utf8
-潜 ㄑㄧㄢˇ qian3 fu03 utf8
 濳 ㄑㄧㄢˇ qian3 fu03 utf8
 膁 ㄑㄧㄢˇ qian3 fu03 utf8
 𥳐 ㄑㄧㄢˇ qian3 fu03 utf8
@@ -9508,7 +9246,6 @@
 撍 ㄑㄧㄢˊ qian2 fu06 utf8
 橬 ㄑㄧㄢˊ qian2 fu06 utf8
 歬 ㄑㄧㄢˊ qian2 fu06 utf8
-潜 ㄑㄧㄢˊ qian2 fu06 utf8
 濳 ㄑㄧㄢˊ qian2 fu06 utf8
 炶 ㄑㄧㄢˊ qian2 fu06 utf8
 熌 ㄑㄧㄢˊ qian2 fu06 utf8
@@ -9539,7 +9276,6 @@
 䄎 ㄑㄧˇ qi3 fu3 utf8
 䄫 ㄑㄧˇ qi3 fu3 utf8
 䡔 ㄑㄧˇ qi3 fu3 utf8
-启 ㄑㄧˇ qi3 fu3 utf8
 唘 ㄑㄧˇ qi3 fu3 utf8
 啔 ㄑㄧˇ qi3 fu3 utf8
 玘 ㄑㄧˇ qi3 fu3 utf8
@@ -9574,7 +9310,6 @@
 蚑 ㄑㄧˋ qi4 fu4 big5
 忔 ㄑㄧˋ qi4 fu4 big5
 湆 ㄑㄧˋ qi4 fu4 big5
-气 ㄑㄧˋ qi4 fu4 big5
 諿 ㄑㄧˋ qi4 fu4 big5
 湇 ㄑㄧˋ qi4 fu4 big5
 甈 ㄑㄧˋ qi4 fu4 big5
@@ -9595,10 +9330,7 @@
 噐 ㄑㄧˋ qi4 fu4 utf8
 嚻 ㄑㄧˋ qi4 fu4 utf8
 夡 ㄑㄧˋ qi4 fu4 utf8
-弃 ㄑㄧˋ qi4 fu4 utf8
-忾 ㄑㄧˋ qi4 fu4 utf8
 憇 ㄑㄧˋ qi4 fu4 utf8
-担 ㄑㄧˋ qi4 fu4 utf8
 掲 ㄑㄧˋ qi4 fu4 utf8
 摖 ㄑㄧˋ qi4 fu4 utf8
 欫 ㄑㄧˋ qi4 fu4 utf8
@@ -9701,7 +9433,6 @@
 亣 ㄑㄧˊ qi2 fu6 utf8
 剘 ㄑㄧˊ qi2 fu6 utf8
 帺 ㄑㄧˊ qi2 fu6 utf8
-开 ㄑㄧˊ qi2 fu6 utf8
 弜 ㄑㄧˊ qi2 fu6 utf8
 斉 ㄑㄧˊ qi2 fu6 utf8
 朞 ㄑㄧˊ qi2 fu6 utf8
@@ -9726,7 +9457,6 @@
 褀 ㄑㄧˊ qi2 fu6 utf8
 軙 ㄑㄧˊ qi2 fu6 utf8
 鈘 ㄑㄧˊ qi2 fu6 utf8
-齐 ㄑㄧˊ qi2 fu6 utf8
 𡭕 ㄑㄧˊ qi2 fu6 utf8
 掐 ㄑㄧㄚ qia fu8 big5
 㤉 ㄑㄧㄚ qia fu8 utf8
@@ -9772,7 +9502,6 @@
 謒 ㄑㄧㄤ qiang fu; big5
 䥊 ㄑㄧㄤ qiang fu; utf8
 啌 ㄑㄧㄤ qiang fu; utf8
-将 ㄑㄧㄤ qiang fu; utf8
 摤 ㄑㄧㄤ qiang fu; utf8
 溬 ㄑㄧㄤ qiang fu; utf8
 猐 ㄑㄧㄤ qiang fu; utf8
@@ -9786,7 +9515,6 @@
 墏 ㄑㄧㄤˇ qiang3 fu;3 big5
 繈 ㄑㄧㄤˇ qiang3 fu;3 big5
 羥 ㄑㄧㄤˇ qiang3 fu;3 big5
-强 ㄑㄧㄤˇ qiang3 fu;3 utf8
 勥 ㄑㄧㄤˇ qiang3 fu;3 utf8
 摤 ㄑㄧㄤˇ qiang3 fu;3 utf8
 繦 ㄑㄧㄤˇ qiang3 fu;3 utf8
@@ -9808,7 +9536,6 @@
 蘠 ㄑㄧㄤˊ qiang2 fu;6 big5
 廧 ㄑㄧㄤˊ qiang2 fu;6 big5
 彊 ㄑㄧㄤˊ qiang2 fu;6 big5
-强 ㄑㄧㄤˊ qiang2 fu;6 utf8
 㩖 ㄑㄧㄤˊ qiang2 fu;6 utf8
 糡 ㄑㄧㄤˊ qiang2 fu;6 utf8
 繦 ㄑㄧㄤˊ qiang2 fu;6 utf8
@@ -9873,7 +9600,6 @@
 㚁 ㄑㄧㄠˋ qiao4 ful4 utf8
 㢗 ㄑㄧㄠˋ qiao4 ful4 utf8
 㱿 ㄑㄧㄠˋ qiao4 ful4 utf8
-壳 ㄑㄧㄠˋ qiao4 ful4 utf8
 殻 ㄑㄧㄠˋ qiao4 ful4 utf8
 鞩 ㄑㄧㄠˋ qiao4 ful4 utf8
 韒 ㄑㄧㄠˋ qiao4 ful4 utf8
@@ -9901,7 +9627,6 @@
 䀉 ㄑㄧㄠˊ qiao2 ful6 utf8
 䎗 ㄑㄧㄠˊ qiao2 ful6 utf8
 䩌 ㄑㄧㄠˊ qiao2 ful6 utf8
-乔 ㄑㄧㄠˊ qiao2 ful6 utf8
 墧 ㄑㄧㄠˊ qiao2 ful6 utf8
 嶣 ㄑㄧㄠˊ qiao2 ful6 utf8
 槗 ㄑㄧㄠˊ qiao2 ful6 utf8
@@ -9921,7 +9646,6 @@
 鋟 ㄑㄧㄣ qin fup big5
 㾣 ㄑㄧㄣ qin fup utf8
 䃢 ㄑㄧㄣ qin fup utf8
-亲 ㄑㄧㄣ qin fup utf8
 媇 ㄑㄧㄣ qin fup utf8
 搇 ㄑㄧㄣ qin fup utf8
 澵 ㄑㄧㄣ qin fup utf8
@@ -9935,7 +9659,6 @@
 坅 ㄑㄧㄣˇ qin3 fup3 big5
 顉 ㄑㄧㄣˇ qin3 fup3 big5
 㞬 ㄑㄧㄣˇ qin3 fup3 utf8
-寝 ㄑㄧㄣˇ qin3 fup3 utf8
 赾 ㄑㄧㄣˇ qin3 fup3 utf8
 𡨞 ㄑㄧㄣˇ qin3 fup3 utf8
 沁 ㄑㄧㄣˋ qin4 fup4 big5
@@ -9978,7 +9701,6 @@
 㱽 ㄑㄧㄣˊ qin2 fup6 utf8
 䓅 ㄑㄧㄣˊ qin2 fup6 utf8
 䥅 ㄑㄧㄣˊ qin2 fup6 utf8
-凛 ㄑㄧㄣˊ qin2 fup6 utf8
 厪 ㄑㄧㄣˊ qin2 fup6 utf8
 唫 ㄑㄧㄣˊ qin2 fup6 utf8
 嗪 ㄑㄧㄣˊ qin2 fup6 utf8
@@ -10029,8 +9751,6 @@
 䗐 ㄕ shi g utf8
 䲩 ㄕ shi g utf8
 佦 ㄕ shi g utf8
-嘘 ㄕ shi g utf8
-师 ㄕ shi g utf8
 煶 ㄕ shi g utf8
 瑡 ㄕ shi g utf8
 籂 ㄕ shi g utf8
@@ -10073,8 +9793,6 @@
 嚋 ㄕㄡˋ shou4 g.4 utf8
 垨 ㄕㄡˋ shou4 g.4 utf8
 夀 ㄕㄡˋ shou4 g.4 utf8
-寿 ㄕㄡˋ shou4 g.4 utf8
-涛 ㄕㄡˋ shou4 g.4 utf8
 涭 ㄕㄡˋ shou4 g.4 utf8
 璹 ㄕㄡˋ shou4 g.4 utf8
 膄 ㄕㄡˋ shou4 g.4 utf8
@@ -10102,7 +9820,6 @@
 㽒 ㄕㄥ sheng g/ utf8
 㽓 ㄕㄥ sheng g/ utf8
 䲼 ㄕㄥ sheng g/ utf8
-声 ㄕㄥ sheng g/ utf8
 娚 ㄕㄥ sheng g/ utf8
 斘 ㄕㄥ sheng g/ utf8
 枡 ㄕㄥ sheng g/ utf8
@@ -10130,12 +9847,10 @@
 嵊 ㄕㄥˋ sheng4 g/4 big5
 乘 ㄕㄥˋ sheng4 g/4 big5
 賸 ㄕㄥˋ sheng4 g/4 big5
-圣 ㄕㄥˋ sheng4 g/4 big5
 貹 ㄕㄥˋ sheng4 g/4 big5
 䞉 ㄕㄥˋ sheng4 g/4 utf8
 乗 ㄕㄥˋ sheng4 g/4 utf8
 剰 ㄕㄥˋ sheng4 g/4 utf8
-垩 ㄕㄥˋ sheng4 g/4 utf8
 墭 ㄕㄥˋ sheng4 g/4 utf8
 娍 ㄕㄥˋ sheng4 g/4 utf8
 晠 ㄕㄥˋ sheng4 g/4 utf8
@@ -10174,27 +9889,21 @@
 狦 ㄕㄢ shan g0 big5
 笘 ㄕㄢ shan g0 big5
 剼 ㄕㄢ shan g0 big5
-㡎 ㄕㄢ shan g0 utf8
 㰑 ㄕㄢ shan g0 utf8
 㺑 ㄕㄢ shan g0 utf8
 䀐 ㄕㄢ shan g0 utf8
 䂅 ㄕㄢ shan g0 utf8
 䩔 ㄕㄢ shan g0 utf8
-删 ㄕㄢ shan g0 utf8
 嘇 ㄕㄢ shan g0 utf8
-姗 ㄕㄢ shan g0 utf8
 彡 ㄕㄢ shan g0 utf8
-掺 ㄕㄢ shan g0 utf8
 撡 ㄕㄢ shan g0 utf8
 檆 ㄕㄢ shan g0 utf8
 毝 ㄕㄢ shan g0 utf8
 炶 ㄕㄢ shan g0 utf8
 熌 ㄕㄢ shan g0 utf8
 羴 ㄕㄢ shan g0 utf8
-胆 ㄕㄢ shan g0 utf8
 薓 ㄕㄢ shan g0 utf8
 軕 ㄕㄢ shan g0 utf8
-邓 ㄕㄢ shan g0 utf8
 邖 ㄕㄢ shan g0 utf8
 鯅 ㄕㄢ shan g0 utf8
 𤢖 ㄕㄢ shan g0 utf8
@@ -10210,10 +9919,8 @@
 㶒 ㄕㄢˇ shan3 g03 utf8
 㺑 ㄕㄢˇ shan3 g03 utf8
 䁴 ㄕㄢˇ shan3 g03 utf8
-掺 ㄕㄢˇ shan3 g03 utf8
 撡 ㄕㄢˇ shan3 g03 utf8
 閄 ㄕㄢˇ shan3 g03 utf8
-陕 ㄕㄢˇ shan3 g03 utf8
 𢒉 ㄕㄢˇ shan3 g03 utf8
 𤢖 ㄕㄢˇ shan3 g03 utf8
 善 ㄕㄢˋ shan4 g04 big5
@@ -10247,17 +9954,14 @@
 㺑 ㄕㄢˋ shan4 g04 utf8
 䀐 ㄕㄢˋ shan4 g04 utf8
 䄠 ㄕㄢˋ shan4 g04 utf8
-䓓 ㄕㄢˋ shan4 g04 utf8
 䚲 ㄕㄢˋ shan4 g04 utf8
 䱇 ㄕㄢˋ shan4 g04 utf8
 䱉 ㄕㄢˋ shan4 g04 utf8
 䱧 ㄕㄢˋ shan4 g04 utf8
 䱳 ㄕㄢˋ shan4 g04 utf8
 僐 ㄕㄢˋ shan4 g04 utf8
-单 ㄕㄢˋ shan4 g04 utf8
 単 ㄕㄢˋ shan4 g04 utf8
 嶦 ㄕㄢˋ shan4 g04 utf8
-栅 ㄕㄢˋ shan4 g04 utf8
 炶 ㄕㄢˋ shan4 g04 utf8
 熌 ㄕㄢˋ shan4 g04 utf8
 磰 ㄕㄢˋ shan4 g04 utf8
@@ -10361,7 +10065,6 @@
 乨 ㄕˋ shi4 g4 utf8
 兘 ㄕˋ shi4 g4 utf8
 冟 ㄕˋ shi4 g4 utf8
-势 ㄕˋ shi4 g4 utf8
 卋 ㄕˋ shi4 g4 utf8
 卶 ㄕˋ shi4 g4 utf8
 叓 ㄕˋ shi4 g4 utf8
@@ -10369,7 +10072,6 @@
 啇 ㄕˋ shi4 g4 utf8
 啫 ㄕˋ shi4 g4 utf8
 嬕 ㄕˋ shi4 g4 utf8
-弑 ㄕˋ shi4 g4 utf8
 忲 ㄕˋ shi4 g4 utf8
 昰 ㄕˋ shi4 g4 utf8
 枾 ㄕˋ shi4 g4 utf8
@@ -10431,10 +10133,8 @@
 䖨 ㄕˊ shi2 g6 utf8
 䦹 ㄕˊ shi2 g6 utf8
 䲽 ㄕˊ shi2 g6 utf8
-实 ㄕˊ shi2 g6 utf8
 実 ㄕˊ shi2 g6 utf8
 峕 ㄕˊ shi2 g6 utf8
-时 ㄕˊ shi2 g6 utf8
 旹 ㄕˊ shi2 g6 utf8
 炻 ㄕˊ shi2 g6 utf8
 竍 ㄕˊ shi2 g6 utf8
@@ -10466,10 +10166,8 @@
 䔋 ㄕㄚ sha g8 utf8
 䤬 ㄕㄚ sha g8 utf8
 䩖 ㄕㄚ sha g8 utf8
-刹 ㄕㄚ sha g8 utf8
 挱 ㄕㄚ sha g8 utf8
 桬 ㄕㄚ sha g8 utf8
-榝 ㄕㄚ sha g8 utf8
 檆 ㄕㄚ sha g8 utf8
 炶 ㄕㄚ sha g8 utf8
 熌 ㄕㄚ sha g8 utf8
@@ -10495,10 +10193,7 @@
 㰱 ㄕㄚˋ sha4 g84 utf8
 䈉 ㄕㄚˋ sha4 g84 utf8
 䝊 ㄕㄚˋ sha4 g84 utf8
-刹 ㄕㄚˋ sha4 g84 utf8
-厦 ㄕㄚˋ sha4 g84 utf8
 帹 ㄕㄚˋ sha4 g84 utf8
-榝 ㄕㄚˋ sha4 g84 utf8
 閯 ㄕㄚˋ sha4 g84 utf8
 雭 ㄕㄚˋ sha4 g84 utf8
 啥 ㄕㄚˊ sha2 g86 big5
@@ -10581,7 +10276,6 @@
 圕 ㄕㄨ shu gj utf8
 忬 ㄕㄨ shu gj utf8
 摢 ㄕㄨ shu gj utf8
-枢 ㄕㄨ shu gj utf8
 毺 ㄕㄨ shu gj utf8
 澙 ㄕㄨ shu gj utf8
 疎 ㄕㄨ shu gj utf8
@@ -10614,8 +10308,6 @@
 䝪 ㄕㄨˇ shu3 gj3 utf8
 䞖 ㄕㄨˇ shu3 gj3 utf8
 䟉 ㄕㄨˇ shu3 gj3 utf8
-属 ㄕㄨˇ shu3 gj3 utf8
-数 ㄕㄨˇ shu3 gj3 utf8
 暏 ㄕㄨˇ shu3 gj3 utf8
 衐 ㄕㄨˇ shu3 gj3 utf8
 術 ㄕㄨˋ shu4 gj4 big5
@@ -10657,10 +10349,7 @@
 倐 ㄕㄨˋ shu4 gj4 utf8
 庻 ㄕㄨˋ shu4 gj4 utf8
 捒 ㄕㄨˋ shu4 gj4 utf8
-数 ㄕㄨˋ shu4 gj4 utf8
 暏 ㄕㄨˋ shu4 gj4 utf8
-术 ㄕㄨˋ shu4 gj4 utf8
-树 ㄕㄨˋ shu4 gj4 utf8
 潄 ㄕㄨˋ shu4 gj4 utf8
 濖 ㄕㄨˋ shu4 gj4 utf8
 疎 ㄕㄨˋ shu4 gj4 utf8
@@ -10695,7 +10384,6 @@
 䱙 ㄕㄨˊ shu2 gj6 utf8
 尗 ㄕㄨˊ shu2 gj6 utf8
 掓 ㄕㄨˊ shu2 gj6 utf8
-术 ㄕㄨˊ shu2 gj6 utf8
 璹 ㄕㄨˊ shu2 gj6 utf8
 蒣 ㄕㄨˊ shu2 gj6 utf8
 叔 ㄕㄨ˙ shu5 gj7 big5
@@ -10725,7 +10413,6 @@
 鷞 ㄕㄨㄤ shuang gj; big5
 孇 ㄕㄨㄤ shuang gj; big5
 礵 ㄕㄨㄤ shuang gj; big5
-双 ㄕㄨㄤ shuang gj; big5e
 㕠 ㄕㄨㄤ shuang gj; utf8
 䉶 ㄕㄨㄤ shuang gj; utf8
 䝄 ㄕㄨㄤ shuang gj; utf8
@@ -10747,7 +10434,6 @@
 鏯 ㄕㄨㄤˇ shuang3 gj;3 utf8
 鸘 ㄕㄨㄤˇ shuang3 gj;3 utf8
 灀 ㄕㄨㄤˋ shuang4 gj;4 big5
-双 ㄕㄨㄤˋ shuang4 gj;4 big5e
 㕠 ㄕㄨㄤˋ shuang4 gj;4 utf8
 㦼 ㄕㄨㄤˋ shuang4 gj;4 utf8
 䨇 ㄕㄨㄤˋ shuang4 gj;4 utf8
@@ -10776,7 +10462,6 @@
 㮶 ㄕㄨㄛˋ shuo4 gji4 utf8
 㴑 ㄕㄨㄛˋ shuo4 gji4 utf8
 卛 ㄕㄨㄛˋ shuo4 gji4 utf8
-数 ㄕㄨㄛˋ shuo4 gji4 utf8
 矟 ㄕㄨㄛˋ shuo4 gji4 utf8
 芕 ㄕㄨㄛˋ shuo4 gji4 utf8
 𠲿 ㄕㄨㄛˋ shuo4 gji4 utf8
@@ -10793,11 +10478,7 @@
 㥨 ㄕㄨㄟˋ shui4 gjo4 utf8
 㳳 ㄕㄨㄟˋ shui4 gjo4 utf8
 㽷 ㄕㄨㄟˋ shui4 gjo4 utf8
-捝 ㄕㄨㄟˋ shui4 gjo4 utf8
-涚 ㄕㄨㄟˋ shui4 gjo4 utf8
 祱 ㄕㄨㄟˋ shui4 gjo4 utf8
-税 ㄕㄨㄟˋ shui4 gjo4 utf8
-蜕 ㄕㄨㄟˋ shui4 gjo4 utf8
 説 ㄕㄨㄟˋ shui4 gjo4 utf8
 誰 ㄕㄨㄟˊ shui2 gjo6 big5
 脽 ㄕㄨㄟˊ shui2 gjo6 big5
@@ -10856,7 +10537,6 @@
 䀅 ㄕㄜˋ she4 gk4 utf8
 䜓 ㄕㄜˋ she4 gk4 utf8
 䤮 ㄕㄜˋ she4 gk4 utf8
-叶 ㄕㄜˋ she4 gk4 utf8
 噏 ㄕㄜˋ she4 gk4 utf8
 欇 ㄕㄜˋ she4 gk4 utf8
 渉 ㄕㄜˋ she4 gk4 utf8
@@ -10964,10 +10644,8 @@
 㕘 ㄕㄣ shen gp utf8
 㕥 ㄕㄣ shen gp utf8
 㚨 ㄕㄣ shen gp utf8
-㡎 ㄕㄣ shen gp utf8
 㾕 ㄕㄣ shen gp utf8
 䚱 ㄕㄣ shen gp utf8
-参 ㄕㄣ shen gp utf8
 叅 ㄕㄣ shen gp utf8
 扟 ㄕㄣ shen gp utf8
 曑 ㄕㄣ shen gp utf8
@@ -11023,7 +10701,6 @@
 㻣 ㄕㄣˋ shen4 gp4 utf8
 昚 ㄕㄣˋ shen4 gp4 utf8
 涁 ㄕㄣˋ shen4 gp4 utf8
-渗 ㄕㄣˋ shen4 gp4 utf8
 眘 ㄕㄣˋ shen4 gp4 utf8
 罙 ㄕㄣˋ shen4 gp4 utf8
 趻 ㄕㄣˋ shen4 gp4 utf8
@@ -11049,7 +10726,6 @@
 輳 ㄘㄡˋ cou4 h.4 big5
 腠 ㄘㄡˋ cou4 h.4 big5
 楱 ㄘㄡˋ cou4 h.4 big5
-凑 ㄘㄡˋ cou4 h.4 utf8
 噌 ㄘㄥ ceng h/ big5
 蹭 ㄘㄥˋ ceng4 h/4 big5
 㣒 ㄘㄥˋ ceng4 h/4 utf8
@@ -11070,7 +10746,6 @@
 䟃 ㄘㄢ can h0 utf8
 䱗 ㄘㄢ can h0 utf8
 傪 ㄘㄢ can h0 utf8
-参 ㄘㄢ can h0 utf8
 叅 ㄘㄢ can h0 utf8
 喰 ㄘㄢ can h0 utf8
 曑 ㄘㄢ can h0 utf8
@@ -11082,8 +10757,6 @@
 噆 ㄘㄢˇ can3 h03 big5
 黲 ㄘㄢˇ can3 h03 big5
 㦧 ㄘㄢˇ can3 h03 utf8
-惨 ㄘㄢˇ can3 h03 utf8
-𥮾 ㄘㄢˇ can3 h03 utf8
 燦 ㄘㄢˋ can4 h04 big5
 孱 ㄘㄢˋ can4 h04 big5
 璨 ㄘㄢˋ can4 h04 big5
@@ -11091,9 +10764,7 @@
 澯 ㄘㄢˋ can4 h04 big5
 㽩 ㄘㄢˋ can4 h04 utf8
 嘇 ㄘㄢˋ can4 h04 utf8
-掺 ㄘㄢˋ can4 h04 utf8
 撡 ㄘㄢˋ can4 h04 utf8
-灿 ㄘㄢˋ can4 h04 utf8
 薒 ㄘㄢˋ can4 h04 utf8
 謲 ㄘㄢˋ can4 h04 utf8
 殘 ㄘㄢˊ can2 h06 big5
@@ -11111,7 +10782,6 @@
 䳻 ㄘㄢˊ can2 h06 utf8
 嬱 ㄘㄢˊ can2 h06 utf8
 慙 ㄘㄢˊ can2 h06 utf8
-残 ㄘㄢˊ can2 h06 utf8
 蝅 ㄘㄢˊ can2 h06 utf8
 蠺 ㄘㄢˊ can2 h06 utf8
 𣦼 ㄘㄢˊ can2 h06 utf8
@@ -11132,7 +10802,6 @@
 莿 ㄘˋ ci4 h4 big5
 朿 ㄘˋ ci4 h4 big5
 栨 ㄘˋ ci4 h4 big5
-蚝 ㄘˋ ci4 h4 big5
 絘 ㄘˋ ci4 h4 big5
 㐸 ㄘˋ ci4 h4 utf8
 㓨 ㄘˋ ci4 h4 utf8
@@ -11141,7 +10810,6 @@
 㳄 ㄘˋ ci4 h4 utf8
 㾊 ㄘˋ ci4 h4 utf8
 䗹 ㄘˋ ci4 h4 utf8
-刾 ㄘˋ ci4 h4 utf8
 厠 ㄘˋ ci4 h4 utf8
 溂 ㄘˋ ci4 h4 utf8
 瘷 ㄘˋ ci4 h4 utf8
@@ -11170,14 +10838,11 @@
 䨏 ㄘˊ ci2 h6 utf8
 䲿 ㄘˊ ci2 h6 utf8
 䳄 ㄘˊ ci2 h6 utf8
-兹 ㄘˊ ci2 h6 utf8
 枱 ㄘˊ ci2 h6 utf8
 珁 ㄘˊ ci2 h6 utf8
 甆 ㄘˊ ci2 h6 utf8
 礠 ㄘˊ ci2 h6 utf8
-糍 ㄘˊ ci2 h6 utf8
 辝 ㄘˊ ci2 h6 utf8
-辞 ㄘˊ ci2 h6 utf8
 辤 ㄘˊ ci2 h6 utf8
 鷀 ㄘˊ ci2 h6 utf8
 𦱳 ㄘˊ ci2 h6 utf8
@@ -11188,7 +10853,6 @@
 礤 ㄘㄚˇ ca3 h83 big5
 囃 ㄘㄚˋ ca4 h84 big5
 䟃 ㄘㄚˋ ca4 h84 utf8
-碜 ㄘㄚˋ ca4 h84 utf8
 遪 ㄘㄚˋ ca4 h84 utf8
 猜 ㄘㄞ cai h9 big5
 㥒 ㄘㄞ cai h9 utf8
@@ -11269,14 +10933,11 @@
 䪿 ㄘㄨㄥ cong hj/ utf8
 䰌 ㄘㄨㄥ cong hj/ utf8
 䶼 ㄘㄨㄥ cong hj/ utf8
-从 ㄘㄨㄥ cong hj/ utf8
 匇 ㄘㄨㄥ cong hj/ utf8
-囱 ㄘㄨㄥ cong hj/ utf8
 従 ㄘㄨㄥ cong hj/ utf8
 忩 ㄘㄨㄥ cong hj/ utf8
 怱 ㄘㄨㄥ cong hj/ utf8
 悤 ㄘㄨㄥ cong hj/ utf8
-枞 ㄘㄨㄥ cong hj/ utf8
 楤 ㄘㄨㄥ cong hj/ utf8
 樬 ㄘㄨㄥ cong hj/ utf8
 樷 ㄘㄨㄥ cong hj/ utf8
@@ -11288,9 +10949,7 @@
 繱 ㄘㄨㄥ cong hj/ utf8
 聡 ㄘㄨㄥ cong hj/ utf8
 聦 ㄘㄨㄥ cong hj/ utf8
-聪 ㄘㄨㄥ cong hj/ utf8
 菍 ㄘㄨㄥ cong hj/ utf8
-葱 ㄘㄨㄥ cong hj/ utf8
 鍯 ㄘㄨㄥ cong hj/ utf8
 鏓 ㄘㄨㄥ cong hj/ utf8
 顖 ㄘㄨㄥ cong hj/ utf8
@@ -11317,7 +10976,6 @@
 㗰 ㄘㄨㄥˊ cong2 hj/6 utf8
 㧿 ㄘㄨㄥˊ cong2 hj/6 utf8
 䳷 ㄘㄨㄥˊ cong2 hj/6 utf8
-从 ㄘㄨㄥˊ cong2 hj/6 utf8
 従 ㄘㄨㄥˊ cong2 hj/6 utf8
 樷 ㄘㄨㄥˊ cong2 hj/6 utf8
 灇 ㄘㄨㄥˊ cong2 hj/6 utf8
@@ -11371,10 +11029,8 @@
 䠞 ㄘㄨˋ cu4 hj4 utf8
 䥄 ㄘㄨˋ cu4 hj4 utf8
 卆 ㄘㄨˋ cu4 hj4 utf8
-数 ㄘㄨˋ cu4 hj4 utf8
 縬 ㄘㄨˋ cu4 hj4 utf8
 誎 ㄘㄨˋ cu4 hj4 utf8
-趋 ㄘㄨˋ cu4 hj4 utf8
 趗 ㄘㄨˋ cu4 hj4 utf8
 蹵 ㄘㄨˋ cu4 hj4 utf8
 鉃 ㄘㄨˋ cu4 hj4 utf8
@@ -11520,13 +11176,11 @@
 㥽 ㄘㄜˋ ce4 hk4 utf8
 㩍 ㄘㄜˋ ce4 hk4 utf8
 㩞 ㄘㄜˋ ce4 hk4 utf8
-䇲 ㄘㄜˋ ce4 hk4 utf8
 䈟 ㄘㄜˋ ce4 hk4 utf8
 䍏 ㄘㄜˋ ce4 hk4 utf8
 䔩 ㄘㄜˋ ce4 hk4 utf8
 䜺 ㄘㄜˋ ce4 hk4 utf8
 䥷 ㄘㄜˋ ce4 hk4 utf8
-册 ㄘㄜˋ ce4 hk4 utf8
 厠 ㄘㄜˋ ce4 hk4 utf8
 墄 ㄘㄜˋ ce4 hk4 utf8
 嫧 ㄘㄜˋ ce4 hk4 utf8
@@ -11539,7 +11193,6 @@
 糙 ㄘㄠ cao hl big5
 鄵 ㄘㄠ cao hl big5
 喿 ㄘㄠ cao hl big5
-㡎 ㄘㄠ cao hl utf8
 撡 ㄘㄠ cao hl utf8
 草 ㄘㄠˇ cao3 hl3 big5
 懆 ㄘㄠˇ cao3 hl3 big5
@@ -11570,11 +11223,8 @@
 嵾 ㄘㄣ cen hp big5
 梫 ㄘㄣ cen hp big5
 㕘 ㄘㄣ cen hp utf8
-㟥 ㄘㄣ cen hp utf8
-参 ㄘㄣ cen hp utf8
 叅 ㄘㄣ cen hp utf8
 曑 ㄘㄣ cen hp utf8
-𥮾 ㄘㄣ cen hp utf8
 岑 ㄘㄣˊ cen2 hp6 big5
 涔 ㄘㄣˊ cen2 hp6 big5
 梣 ㄘㄣˊ cen2 hp6 big5
@@ -11666,8 +11316,6 @@
 埦 ㄨㄢ wan j0 utf8
 夘 ㄨㄢ wan j0 utf8
 帵 ㄨㄢ wan j0 utf8
-弯 ㄨㄢ wan j0 utf8
-湾 ㄨㄢ wan j0 utf8
 琓 ㄨㄢ wan j0 utf8
 萖 ㄨㄢ wan j0 utf8
 𢺴 ㄨㄢ wan j0 utf8
@@ -11736,7 +11384,6 @@
 忨 ㄨㄢˋ wan4 j04 big5
 仴 ㄨㄢˋ wan4 j04 big5
 綄 ㄨㄢˋ wan4 j04 big5
-万 ㄨㄢˋ wan4 j04 big5
 蟃 ㄨㄢˋ wan4 j04 big5
 捥 ㄨㄢˋ wan4 j04 big5
 踠 ㄨㄢˋ wan4 j04 big5
@@ -11769,7 +11416,6 @@
 㛡 ㄨㄢˊ wan2 j06 utf8
 㝴 ㄨㄢˊ wan2 j06 utf8
 㹉 ㄨㄢˊ wan2 j06 utf8
-园 ㄨㄢˊ wan2 j06 utf8
 皃 ㄨㄢˊ wan2 j06 utf8
 貦 ㄨㄢˊ wan2 j06 utf8
 鯶 ㄨㄢˊ wan2 j06 utf8
@@ -11809,7 +11455,6 @@
 儛 ㄨˇ wu3 j3 utf8
 娒 ㄨˇ wu3 j3 utf8
 娬 ㄨˇ wu3 j3 utf8
-抚 ㄨˇ wu3 j3 utf8
 捬 ㄨˇ wu3 j3 utf8
 旿 ㄨˇ wu3 j3 utf8
 珷 ㄨˇ wu3 j3 utf8
@@ -11882,14 +11527,11 @@
 忢 ㄨˋ wu4 j4 utf8
 悞 ㄨˋ wu4 j4 utf8
 悪 ㄨˋ wu4 j4 utf8
-悮 ㄨˋ wu4 j4 utf8
 敄 ㄨˋ wu4 j4 utf8
-榅 ㄨˋ wu4 j4 utf8
 榲 ㄨˋ wu4 j4 utf8
 汚 ㄨˋ wu4 j4 utf8
 溩 ㄨˋ wu4 j4 utf8
 熃 ㄨˋ wu4 j4 utf8
-还 ㄨˋ wu4 j4 utf8
 遌 ㄨˋ wu4 j4 utf8
 銐 ㄨˋ wu4 j4 utf8
 隖 ㄨˋ wu4 j4 utf8
@@ -11931,13 +11573,10 @@
 䮏 ㄨˊ wu2 j6 utf8
 亾 ㄨˊ wu2 j6 utf8
 兦 ㄨˊ wu2 j6 utf8
-吴 ㄨˊ wu2 j6 utf8
 呉 ㄨˊ wu2 j6 utf8
 墲 ㄨˊ wu2 j6 utf8
 娪 ㄨˊ wu2 j6 utf8
-无 ㄨˊ wu2 j6 utf8
 禑 ㄨˊ wu2 j6 utf8
-芜 ㄨˊ wu2 j6 utf8
 茣 ㄨˊ wu2 j6 utf8
 誈 ㄨˊ wu2 j6 utf8
 銐 ㄨˊ wu2 j6 utf8
@@ -11949,7 +11588,6 @@
 窪 ㄨㄚ wa j8 big5
 呱 ㄨㄚ wa j8 big5
 媧 ㄨㄚ wa j8 big5
-洼 ㄨㄚ wa j8 big5
 穵 ㄨㄚ wa j8 big5
 溛 ㄨㄚ wa j8 big5
 窊 ㄨㄚ wa j8 big5
@@ -11980,8 +11618,6 @@
 膃 ㄨㄚˋ wa4 j84 big5
 䍪 ㄨㄚˋ wa4 j84 utf8
 聉 ㄨㄚˋ wa4 j84 utf8
-腽 ㄨㄚˋ wa4 j84 utf8
-袜 ㄨㄚˋ wa4 j84 utf8
 韈 ㄨㄚˋ wa4 j84 utf8
 韤 ㄨㄚˋ wa4 j84 utf8
 娃 ㄨㄚˊ wa2 j86 big5
@@ -12009,7 +11645,6 @@
 魍 ㄨㄤˇ wang3 j;3 big5
 輞 ㄨㄤˇ wang3 j;3 big5
 瀇 ㄨㄤˇ wang3 j;3 big5
-网 ㄨㄤˇ wang3 j;3 big5
 暀 ㄨㄤˇ wang3 j;3 big5
 菵 ㄨㄤˇ wang3 j;3 big5
 臦 ㄨㄤˇ wang3 j;3 big5
@@ -12019,7 +11654,6 @@
 䋞 ㄨㄤˇ wang3 j;3 utf8
 䒽 ㄨㄤˇ wang3 j;3 utf8
 仼 ㄨㄤˇ wang3 j;3 utf8
-冈 ㄨㄤˇ wang3 j;3 utf8
 徃 ㄨㄤˇ wang3 j;3 utf8
 棢 ㄨㄤˇ wang3 j;3 utf8
 罒 ㄨㄤˇ wang3 j;3 utf8
@@ -12073,7 +11707,6 @@
 㱧 ㄨㄛˋ wo4 ji4 utf8
 䇶 ㄨㄛˋ wo4 ji4 utf8
 䠎 ㄨㄛˋ wo4 ji4 utf8
-卧 ㄨㄛˋ wo4 ji4 utf8
 嬒 ㄨㄛˋ wo4 ji4 utf8
 捾 ㄨㄛˋ wo4 ji4 utf8
 枂 ㄨㄛˋ wo4 ji4 utf8
@@ -12237,7 +11870,6 @@
 潙 ㄨㄟˋ wei4 jo4 utf8
 熭 ㄨㄟˋ wei4 jo4 utf8
 爲 ㄨㄟˋ wei4 jo4 utf8
-猬 ㄨㄟˋ wei4 jo4 utf8
 緭 ㄨㄟˋ wei4 jo4 utf8
 苿 ㄨㄟˋ wei4 jo4 utf8
 螱 ㄨㄟˋ wei4 jo4 utf8
@@ -12306,11 +11938,8 @@
 殟 ㄨㄣ wen jp big5
 温 ㄨㄣ wen jp big5
 㬈 ㄨㄣ wen jp utf8
-媪 ㄨㄣ wen jp utf8
 昷 ㄨㄣ wen jp utf8
 瑥 ㄨㄣ wen jp utf8
-腽 ㄨㄣ wen jp utf8
-輼 ㄨㄣ wen jp utf8
 鎾 ㄨㄣ wen jp utf8
 饂 ㄨㄣ wen jp utf8
 鰛 ㄨㄣ wen jp utf8
@@ -12342,13 +11971,9 @@
 妏 ㄨㄣˋ wen4 jp4 big5
 彣 ㄨㄣˋ wen4 jp4 utf8
 㡈 ㄨㄣˋ wen4 jp4 utf8
-兑 ㄨㄣˋ wen4 jp4 utf8
-揾 ㄨㄣˋ wen4 jp4 utf8
 攵 ㄨㄣˋ wen4 jp4 utf8
 渂 ㄨㄣˋ wen4 jp4 utf8
 莬 ㄨㄣˋ wen4 jp4 utf8
-藴 ㄨㄣˋ wen4 jp4 utf8
-醖 ㄨㄣˋ wen4 jp4 utf8
 𠀋 ㄨㄣˋ wen4 jp4 utf8
 𥹢 ㄨㄣˋ wen4 jp4 utf8
 文 ㄨㄣˊ wen2 jp6 big5
@@ -12404,7 +12029,6 @@
 妸 ㄜ e k utf8
 妿 ㄜ e k utf8
 娿 ㄜ e k utf8
-疴 ㄜ e k utf8
 噁 ㄜˇ e3 k3 big5
 㧴 ㄜˇ e3 k3 utf8
 㫊 ㄜˇ e3 k3 utf8
@@ -12482,21 +12106,17 @@
 卾 ㄜˋ e4 k4 utf8
 咹 ㄜˋ e4 k4 utf8
 唖 ㄜˋ e4 k4 utf8
-垩 ㄜˋ e4 k4 utf8
 屵 ㄜˋ e4 k4 utf8
 悪 ㄜˋ e4 k4 utf8
 戹 ㄜˋ e4 k4 utf8
-擜 ㄜˋ e4 k4 utf8
 枿 ㄜˋ e4 k4 utf8
 歺 ㄜˋ e4 k4 utf8
 湂 ㄜˋ e4 k4 utf8
 琧 ㄜˋ e4 k4 utf8
 瘂 ㄜˋ e4 k4 utf8
 磀 ㄜˋ e4 k4 utf8
-腭 ㄜˋ e4 k4 utf8
 苊 ㄜˋ e4 k4 utf8
 蕚 ㄜˋ e4 k4 utf8
-蘖 ㄜˋ e4 k4 utf8
 覨 ㄜˋ e4 k4 utf8
 讍 ㄜˋ e4 k4 utf8
 遌 ㄜˋ e4 k4 utf8
@@ -12558,10 +12178,8 @@
 芺 ㄠˇ ao3 l3 big5
 镺 ㄠˇ ao3 l3 big5
 䀞 ㄠˇ ao3 l3 utf8
-媪 ㄠˇ ao3 l3 utf8
 抝 ㄠˇ ao3 l3 utf8
 狕 ㄠˇ ao3 l3 utf8
-袄 ㄠˇ ao3 l3 utf8
 鴁 ㄠˇ ao3 l3 utf8
 傲 ㄠˋ ao4 l4 big5
 澳 ㄠˋ ao4 l4 big5
@@ -12582,7 +12200,6 @@
 㜜 ㄠˋ ao4 l4 utf8
 㤇 ㄠˋ ao4 l4 utf8
 垇 ㄠˋ ao4 l4 utf8
-奥 ㄠˋ ao4 l4 utf8
 嫯 ㄠˋ ao4 l4 utf8
 慠 ㄠˋ ao4 l4 utf8
 抝 ㄠˋ ao4 l4 utf8
@@ -12700,13 +12317,11 @@
 䯺 ㄩㄝˋ yue4 m,4 utf8
 䶳 ㄩㄝˋ yue4 m,4 utf8
 兊 ㄩㄝˋ yue4 m,4 utf8
-兑 ㄩㄝˋ yue4 m,4 utf8
 哾 ㄩㄝˋ yue4 m,4 utf8
 埦 ㄩㄝˋ yue4 m,4 utf8
 妜 ㄩㄝˋ yue4 m,4 utf8
 嬳 ㄩㄝˋ yue4 m,4 utf8
 岄 ㄩㄝˋ yue4 m,4 utf8
-悦 ㄩㄝˋ yue4 m,4 utf8
 捳 ㄩㄝˋ yue4 m,4 utf8
 枂 ㄩㄝˋ yue4 m,4 utf8
 楽 ㄩㄝˋ yue4 m,4 utf8
@@ -12715,12 +12330,10 @@
 矅 ㄩㄝˋ yue4 m,4 utf8
 篗 ㄩㄝˋ yue4 m,4 utf8
 籰 ㄩㄝˋ yue4 m,4 utf8
-粤 ㄩㄝˋ yue4 m,4 utf8
 薬 ㄩㄝˋ yue4 m,4 utf8
 蚏 ㄩㄝˋ yue4 m,4 utf8
 説 ㄩㄝˋ yue4 m,4 utf8
 跀 ㄩㄝˋ yue4 m,4 utf8
-跃 ㄩㄝˋ yue4 m,4 utf8
 鈛 ㄩㄝˋ yue4 m,4 utf8
 閲 ㄩㄝˋ yue4 m,4 utf8
 𥆟 ㄩㄝˋ yue4 m,4 utf8
@@ -12775,14 +12388,11 @@
 恿 ㄩㄥˇ yong3 m/3 big5
 臃 ㄩㄥˇ yong3 m/3 big5
 俑 ㄩㄥˇ yong3 m/3 big5
-踊 ㄩㄥˇ yong3 m/3 big5
 埇 ㄩㄥˇ yong3 m/3 big5
 塎 ㄩㄥˇ yong3 m/3 big5
 禜 ㄩㄥˇ yong3 m/3 big5
-涌 ㄩㄥˇ yong3 m/3 big5
 悀 ㄩㄥˇ yong3 m/3 big5
 銢 ㄩㄥˇ yong3 m/3 big5
-咏 ㄩㄥˇ yong3 m/3 utf8
 㙲 ㄩㄥˇ yong3 m/3 utf8
 㛚 ㄩㄥˇ yong3 m/3 utf8
 㦶 ㄩㄥˇ yong3 m/3 utf8
@@ -12860,7 +12470,6 @@
 弲 ㄩㄢ yuan m0 utf8
 渁 ㄩㄢ yuan m0 utf8
 渆 ㄩㄢ yuan m0 utf8
-渊 ㄩㄢ yuan m0 utf8
 渕 ㄩㄢ yuan m0 utf8
 鼝 ㄩㄢ yuan m0 utf8
 遠 ㄩㄢˇ yuan3 m03 big5
@@ -12876,7 +12485,6 @@
 遠 ㄩㄢˋ yuan4 m04 big5
 媛 ㄩㄢˋ yuan4 m04 big5
 瑗 ㄩㄢˋ yuan4 m04 big5
-愿 ㄩㄢˋ yuan4 m04 big5
 掾 ㄩㄢˋ yuan4 m04 big5
 褑 ㄩㄢˋ yuan4 m04 big5
 夗 ㄩㄢˋ yuan4 m04 big5
@@ -12953,10 +12561,8 @@
 円 ㄩㄢˊ yuan2 m06 utf8
 厡 ㄩㄢˊ yuan2 m06 utf8
 厵 ㄩㄢˊ yuan2 m06 utf8
-园 ㄩㄢˊ yuan2 m06 utf8
 圎 ㄩㄢˊ yuan2 m06 utf8
 塬 ㄩㄢˊ yuan2 m06 utf8
-暅 ㄩㄢˊ yuan2 m06 utf8
 睘 ㄩㄢˊ yuan2 m06 utf8
 磒 ㄩㄢˊ yuan2 m06 utf8
 縁 ㄩㄢˊ yuan2 m06 utf8
@@ -12987,7 +12593,6 @@
 噳 ㄩˇ yu3 m3 big5
 楀 ㄩˇ yu3 m3 big5
 瑀 ㄩˇ yu3 m3 big5
-与 ㄩˇ yu3 m3 big5
 萭 ㄩˇ yu3 m3 big5
 貐 ㄩˇ yu3 m3 big5
 偊 ㄩˇ yu3 m3 big5
@@ -13011,7 +12616,6 @@
 㲾 ㄩˇ yu3 m3 utf8
 䟳 ㄩˇ yu3 m3 utf8
 䣁 ㄩˇ yu3 m3 utf8
-俣 ㄩˇ yu3 m3 utf8
 刄 ㄩˇ yu3 m3 utf8
 匬 ㄩˇ yu3 m3 utf8
 懙 ㄩˇ yu3 m3 utf8
@@ -13133,15 +12737,12 @@
 喅 ㄩˋ yu4 m4 utf8
 喐 ㄩˋ yu4 m4 utf8
 喩 ㄩˋ yu4 m4 utf8
-奥 ㄩˋ yu4 m4 utf8
 娯 ㄩˋ yu4 m4 utf8
-娱 ㄩˋ yu4 m4 utf8
 媀 ㄩˋ yu4 m4 utf8
 庽 ㄩˋ yu4 m4 utf8
 忬 ㄩˋ yu4 m4 utf8
 惐 ㄩˋ yu4 m4 utf8
 抝 ㄩˋ yu4 m4 utf8
-昙 ㄩˋ yu4 m4 utf8
 棛 ㄩˋ yu4 m4 utf8
 欝 ㄩˋ yu4 m4 utf8
 淿 ㄩˋ yu4 m4 utf8
@@ -13267,11 +12868,9 @@
 䰻 ㄩˊ yu2 m6 utf8
 䱷 ㄩˊ yu2 m6 utf8
 䴁 ㄩˊ yu2 m6 utf8
-亏 ㄩˊ yu2 m6 utf8
 兪 ㄩˊ yu2 m6 utf8
 喩 ㄩˊ yu2 m6 utf8
 娯 ㄩˊ yu2 m6 utf8
-娱 ㄩˊ yu2 m6 utf8
 婾 ㄩˊ yu2 m6 utf8
 媀 ㄩˊ yu2 m6 utf8
 嬩 ㄩˊ yu2 m6 utf8
@@ -13282,7 +12881,6 @@
 扵 ㄩˊ yu2 m6 utf8
 桙 ㄩˊ yu2 m6 utf8
 楡 ㄩˊ yu2 m6 utf8
-欤 ㄩˊ yu2 m6 utf8
 毺 ㄩˊ yu2 m6 utf8
 汚 ㄩˊ yu2 m6 utf8
 畭 ㄩˊ yu2 m6 utf8
@@ -13306,9 +12904,6 @@
 奫 ㄩㄣ yun mp big5
 蝹 ㄩㄣ yun mp big5
 㚃 ㄩㄣ yun mp utf8
-氲 ㄩㄣ yun mp utf8
-緼 ㄩㄣ yun mp utf8
-蒀 ㄩㄣ yun mp utf8
 蒕 ㄩㄣ yun mp utf8
 允 ㄩㄣˇ yun3 mp3 big5
 隕 ㄩㄣˇ yun3 mp3 big5
@@ -13335,8 +12930,6 @@
 玧 ㄩㄣˇ yun3 mp3 utf8
 磒 ㄩㄣˇ yun3 mp3 utf8
 腪 ㄩㄣˇ yun3 mp3 utf8
-蕰 ㄩㄣˇ yun3 mp3 utf8
-运 ㄩㄣˇ yun3 mp3 utf8
 運 ㄩㄣˋ yun4 mp4 big5
 韻 ㄩㄣˋ yun4 mp4 big5
 孕 ㄩㄣˋ yun4 mp4 big5
@@ -13360,17 +12953,9 @@
 䚋 ㄩㄣˋ yun4 mp4 utf8
 䩵 ㄩㄣˋ yun4 mp4 utf8
 䲰 ㄩㄣˋ yun4 mp4 utf8
-愠 ㄩㄣˋ yun4 mp4 utf8
-煴 ㄩㄣˋ yun4 mp4 utf8
 煾 ㄩㄣˋ yun4 mp4 utf8
-緼 ㄩㄣˋ yun4 mp4 utf8
 腪 ㄩㄣˋ yun4 mp4 utf8
-蕰 ㄩㄣˋ yun4 mp4 utf8
-藴 ㄩㄣˋ yun4 mp4 utf8
 貟 ㄩㄣˋ yun4 mp4 utf8
-运 ㄩㄣˋ yun4 mp4 utf8
-醖 ㄩㄣˋ yun4 mp4 utf8
-韵 ㄩㄣˋ yun4 mp4 utf8
 鵾 ㄩㄣˋ yun4 mp4 utf8
 雲 ㄩㄣˊ yun2 mp6 big5
 云 ㄩㄣˊ yun2 mp6 big5
@@ -13398,11 +12983,9 @@
 眃 ㄩㄣˊ yun2 mp6 big5
 㜏 ㄩㄣˊ yun2 mp6 utf8
 䢵 ㄩㄣˊ yun2 mp6 utf8
-匀 ㄩㄣˊ yun2 mp6 utf8
 囩 ㄩㄣˊ yun2 mp6 utf8
 愪 ㄩㄣˊ yun2 mp6 utf8
 橒 ㄩㄣˊ yun2 mp6 utf8
-煴 ㄩㄣˊ yun2 mp6 utf8
 煾 ㄩㄣˊ yun2 mp6 utf8
 秐 ㄩㄣˊ yun2 mp6 utf8
 蒷 ㄩㄣˊ yun2 mp6 utf8
@@ -13452,7 +13035,6 @@
 䡳 ㄙ si n utf8
 䰄 ㄙ si n utf8
 䲉 ㄙ si n utf8
-厮 ㄙ si n utf8
 厶 ㄙ si n utf8
 媤 ㄙ si n utf8
 幺 ㄙ si n utf8
@@ -13520,12 +13102,9 @@
 叄 ㄙㄢ san n0 big5
 㕘 ㄙㄢ san n0 utf8
 䈀 ㄙㄢ san n0 utf8
-参 ㄙㄢ san n0 utf8
 叅 ㄙㄢ san n0 utf8
 弐 ㄙㄢ san n0 utf8
 曑 ㄙㄢ san n0 utf8
-椮 ㄙㄢ san n0 utf8
-毵 ㄙㄢ san n0 utf8
 犙 ㄙㄢ san n0 utf8
 薓 ㄙㄢ san n0 utf8
 謲 ㄙㄢ san n0 utf8
@@ -13541,7 +13120,6 @@
 䫩 ㄙㄢˇ san3 n03 utf8
 仐 ㄙㄢˇ san3 n03 utf8
 嘇 ㄙㄢˇ san3 n03 utf8
-椮 ㄙㄢˇ san3 n03 utf8
 潵 ㄙㄢˇ san3 n03 utf8
 糂 ㄙㄢˇ san3 n03 utf8
 糣 ㄙㄢˇ san3 n03 utf8
@@ -13610,7 +13188,6 @@
 灑 ㄙㄚˇ sa3 n83 big5
 撒 ㄙㄚˇ sa3 n83 big5
 靸 ㄙㄚˇ sa3 n83 big5
-洒 ㄙㄚˇ sa3 n83 big5
 薩 ㄙㄚˋ sa4 n84 big5
 卅 ㄙㄚˋ sa4 n84 big5
 趿 ㄙㄚˋ sa4 n84 big5
@@ -13784,7 +13361,6 @@
 䘘 ㄙㄨˋ su4 nj4 utf8
 䛾 ㄙㄨˋ su4 nj4 utf8
 塐 ㄙㄨˋ su4 nj4 utf8
-数 ㄙㄨˋ su4 nj4 utf8
 樎 ㄙㄨˋ su4 nj4 utf8
 殐 ㄙㄨˋ su4 nj4 utf8
 溸 ㄙㄨˋ su4 nj4 utf8
@@ -13879,7 +13455,6 @@
 奞 ㄙㄨㄟ sui njo utf8
 熣 ㄙㄨㄟ sui njo utf8
 芕 ㄙㄨㄟ sui njo utf8
-虽 ㄙㄨㄟ sui njo utf8
 鞖 ㄙㄨㄟ sui njo utf8
 鴡 ㄙㄨㄟ sui njo utf8
 𦉎 ㄙㄨㄟ sui njo utf8
@@ -13920,9 +13495,7 @@
 䯿 ㄙㄨㄟˋ sui4 njo4 utf8
 亗 ㄙㄨㄟˋ sui4 njo4 utf8
 嬘 ㄙㄨㄟˋ sui4 njo4 utf8
-岁 ㄙㄨㄟˋ sui4 njo4 utf8
 嵗 ㄙㄨㄟˋ sui4 njo4 utf8
-术 ㄙㄨㄟˋ sui4 njo4 utf8
 歳 ㄙㄨㄟˋ sui4 njo4 utf8
 澻 ㄙㄨㄟˋ sui4 njo4 utf8
 煫 ㄙㄨㄟˋ sui4 njo4 utf8
@@ -13938,9 +13511,7 @@
 隋 ㄙㄨㄟˊ sui2 njo6 big5
 雟 ㄙㄨㄟˊ sui2 njo6 big5
 瓍 ㄙㄨㄟˊ sui2 njo6 utf8
-虽 ㄙㄨㄟˊ sui2 njo6 utf8
 遀 ㄙㄨㄟˊ sui2 njo6 utf8
-随 ㄙㄨㄟˊ sui2 njo6 utf8
 𨿽 ㄙㄨㄟˊ sui2 njo6 utf8
 孫 ㄙㄨㄣ sun njp big5
 飧 ㄙㄨㄣ sun njp big5
@@ -13960,7 +13531,6 @@
 㔼 ㄙㄨㄣˇ sun3 njp3 utf8
 䁚 ㄙㄨㄣˇ sun3 njp3 utf8
 磒 ㄙㄨㄣˇ sun3 njp3 utf8
-笋 ㄙㄨㄣˇ sun3 njp3 utf8
 箰 ㄙㄨㄣˇ sun3 njp3 utf8
 鶽 ㄙㄨㄣˇ sun3 njp3 utf8
 𦠆 ㄙㄨㄣˇ sun3 njp3 utf8
@@ -14037,7 +13607,6 @@
 幓 ㄙㄣ sen np big5
 篸 ㄙㄣ sen np big5
 㜗 ㄙㄣ sen np utf8
-椮 ㄙㄣ sen np utf8
 穼 ㄙㄣ sen np utf8
 𠎊 ㄙㄣ sen np utf8
 𠘆 ㄙㄣ sen np utf8
@@ -14169,7 +13738,6 @@
 㐴 ㄆㄢ pan q0 utf8
 㐺 ㄆㄢ pan q0 utf8
 乑 ㄆㄢ pan q0 utf8
-众 ㄆㄢ pan q0 utf8
 畨 ㄆㄢ pan q0 utf8
 坢 ㄆㄢˇ pan3 q03 big5
 判 ㄆㄢˋ pan4 q04 big5
@@ -14214,7 +13782,6 @@
 跘 ㄆㄢˊ pan2 q06 big5
 㨇 ㄆㄢˊ pan2 q06 utf8
 䩔 ㄆㄢˊ pan2 q06 utf8
-盘 ㄆㄢˊ pan2 q06 utf8
 眫 ㄆㄢˊ pan2 q06 utf8
 鎜 ㄆㄢˊ pan2 q06 utf8
 𡂑 ㄆㄢˊ pan2 q06 utf8
@@ -14384,7 +13951,6 @@
 仆 ㄆㄨ pu qj big5
 鋪 ㄆㄨ pu qj big5
 噗 ㄆㄨ pu qj big5
-扑 ㄆㄨ pu qj big5
 痡 ㄆㄨ pu qj big5
 醭 ㄆㄨ pu qj big5
 抪 ㄆㄨ pu qj big5
@@ -14460,7 +14026,6 @@
 𦄾 ㄆㄨˊ pu2 qj6 utf8
 拋 ㄆㄠ pao ql big5
 脬 ㄆㄠ pao ql big5
-抛 ㄆㄠ pao ql utf8
 跑 ㄆㄠˇ pao3 ql3 big5
 泡 ㄆㄠˋ pao4 ql4 big5
 砲 ㄆㄠˋ pao4 ql4 big5
@@ -14469,7 +14034,6 @@
 奅 ㄆㄠˋ pao4 ql4 big5
 麭 ㄆㄠˋ pao4 ql4 big5
 髱 ㄆㄠˋ pao4 ql4 big5
-疱 ㄆㄠˋ pao4 ql4 utf8
 㘐 ㄆㄠˋ pao4 ql4 utf8
 㯡 ㄆㄠˋ pao4 ql4 utf8
 䶌 ㄆㄠˋ pao4 ql4 utf8
@@ -14498,7 +14062,6 @@
 麅 ㄆㄠˊ pao2 ql6 utf8
 胚 ㄆㄟ pei qo big5
 呸 ㄆㄟ pei qo big5
-坏 ㄆㄟ pei qo big5
 醅 ㄆㄟ pei qo big5
 柸 ㄆㄟ pei qo big5
 岯 ㄆㄟ pei qo big5
@@ -14575,7 +14138,6 @@
 被 ㄆㄧ pi qu big5
 丕 ㄆㄧ pi qu big5
 坯 ㄆㄧ pi qu big5
-坏 ㄆㄧ pi qu big5
 伾 ㄆㄧ pi qu big5
 狉 ㄆㄧ pi qu big5
 紕 ㄆㄧ pi qu big5
@@ -14652,7 +14214,6 @@
 俜 ㄆㄧㄥˊ ping2 qu/6 big5
 玶 ㄆㄧㄥˊ ping2 qu/6 big5
 甹 ㄆㄧㄥˊ ping2 qu/6 big5
-苹 ㄆㄧㄥˊ ping2 qu/6 big5
 郱 ㄆㄧㄥˊ ping2 qu/6 big5
 呯 ㄆㄧㄥˊ ping2 qu/6 big5
 竮 ㄆㄧㄥˊ ping2 qu/6 big5
@@ -14666,7 +14227,6 @@
 㺸 ㄆㄧㄥˊ ping2 qu/6 utf8
 㻂 ㄆㄧㄥˊ ping2 qu/6 utf8
 䈂 ㄆㄧㄥˊ ping2 qu/6 utf8
-凭 ㄆㄧㄥˊ ping2 qu/6 utf8
 凴 ㄆㄧㄥˊ ping2 qu/6 utf8
 塀 ㄆㄧㄥˊ ping2 qu/6 utf8
 屛 ㄆㄧㄥˊ ping2 qu/6 utf8
@@ -14714,7 +14274,6 @@
 䠋 ㄆㄧㄢˊ pian2 qu06 utf8
 䮁 ㄆㄧㄢˊ pian2 qu06 utf8
 琕 ㄆㄧㄢˊ pian2 qu06 utf8
-瑸 ㄆㄧㄢˊ pian2 qu06 utf8
 腁 ㄆㄧㄢˊ pian2 qu06 utf8
 賆 ㄆㄧㄢˊ pian2 qu06 utf8
 騈 ㄆㄧㄢˊ pian2 qu06 utf8
@@ -14737,7 +14296,6 @@
 嶏 ㄆㄧˇ pi3 qu3 utf8
 脴 ㄆㄧˇ pi3 qu3 utf8
 苉 ㄆㄧˇ pi3 qu3 utf8
-还 ㄆㄧˇ pi3 qu3 utf8
 𤿎 ㄆㄧˇ pi3 qu3 utf8
 𦘩 ㄆㄧˇ pi3 qu3 utf8
 譬 ㄆㄧˋ pi4 qu4 big5
@@ -14816,7 +14374,6 @@
 皼 ㄆㄧˊ pi2 qu6 utf8
 禆 ㄆㄧˊ pi2 qu6 utf8
 篺 ㄆㄧˊ pi2 qu6 utf8
-罢 ㄆㄧˊ pi2 qu6 utf8
 肶 ㄆㄧˊ pi2 qu6 utf8
 螕 ㄆㄧˊ pi2 qu6 utf8
 豼 ㄆㄧˊ pi2 qu6 utf8
@@ -14824,7 +14381,6 @@
 鉟 ㄆㄧˊ pi2 qu6 utf8
 隦 ㄆㄧˊ pi2 qu6 utf8
 𣓋 ㄆㄧˊ pi2 qu6 utf8
-𤿲 ㄆㄧˊ pi2 qu6 utf8
 𥱼 ㄆㄧˊ pi2 qu6 utf8
 飄 ㄆㄧㄠ piao qul big5
 漂 ㄆㄧㄠ piao qul big5
@@ -14892,7 +14448,6 @@
 垪 ㄆㄧㄣˊ pin2 qup6 utf8
 娦 ㄆㄧㄣˊ pin2 qup6 utf8
 浜 ㄆㄧㄣˊ pin2 qup6 utf8
-滨 ㄆㄧㄣˊ pin2 qup6 utf8
 濵 ㄆㄧㄣˊ pin2 qup6 utf8
 琕 ㄆㄧㄣˊ pin2 qup6 utf8
 薲 ㄆㄧㄣˊ pin2 qup6 utf8
@@ -14907,7 +14462,6 @@
 狙 ㄐㄩ ju rm big5
 俱 ㄐㄩ ju rm big5
 車 ㄐㄩ ju rm big5
-据 ㄐㄩ ju rm big5
 鋸 ㄐㄩ ju rm big5
 裾 ㄐㄩ ju rm big5
 苴 ㄐㄩ ju rm big5
@@ -15046,7 +14600,6 @@
 䮸 ㄐㄩㄝˊ jue2 rm,6 utf8
 䳏 ㄐㄩㄝˊ jue2 rm,6 utf8
 亅 ㄐㄩㄝˊ jue2 rm,6 utf8
-决 ㄐㄩㄝˊ jue2 rm,6 utf8
 刔 ㄐㄩㄝˊ jue2 rm,6 utf8
 勪 ㄐㄩㄝˊ jue2 rm,6 utf8
 叏 ㄐㄩㄝˊ jue2 rm,6 utf8
@@ -15072,7 +14625,6 @@
 矡 ㄐㄩㄝˊ jue2 rm,6 utf8
 砄 ㄐㄩㄝˊ jue2 rm,6 utf8
 絶 ㄐㄩㄝˊ jue2 rm,6 utf8
-脚 ㄐㄩㄝˊ jue2 rm,6 utf8
 蟩 ㄐㄩㄝˊ jue2 rm,6 utf8
 袦 ㄐㄩㄝˊ jue2 rm,6 utf8
 覐 ㄐㄩㄝˊ jue2 rm,6 utf8
@@ -15200,7 +14752,6 @@
 瓹 ㄐㄩㄢˋ juan4 rm04 utf8
 箟 ㄐㄩㄢˋ juan4 rm04 utf8
 襈 ㄐㄩㄢˋ juan4 rm04 utf8
-隽 ㄐㄩㄢˋ juan4 rm04 utf8
 飬 ㄐㄩㄢˋ juan4 rm04 utf8
 𠔉 ㄐㄩㄢˋ juan4 rm04 utf8
 𩜇 ㄐㄩㄢˋ juan4 rm04 utf8
@@ -15215,7 +14766,6 @@
 踽 ㄐㄩˇ ju3 rm3 big5
 蒟 ㄐㄩˇ ju3 rm3 big5
 椇 ㄐㄩˇ ju3 rm3 big5
-柜 ㄐㄩˇ ju3 rm3 big5
 竘 ㄐㄩˇ ju3 rm3 big5
 袓 ㄐㄩˇ ju3 rm3 big5
 跙 ㄐㄩˇ ju3 rm3 big5
@@ -15260,7 +14810,6 @@
 寠 ㄐㄩˋ ju4 rm4 big5
 鐻 ㄐㄩˋ ju4 rm4 big5
 佢 ㄐㄩˋ ju4 rm4 big5
-据 ㄐㄩˋ ju4 rm4 big5
 粔 ㄐㄩˋ ju4 rm4 big5
 姖 ㄐㄩˋ ju4 rm4 big5
 怚 ㄐㄩˋ ju4 rm4 big5
@@ -15291,13 +14840,11 @@
 䱟 ㄐㄩˋ ju4 rm4 utf8
 倶 ㄐㄩˋ ju4 rm4 utf8
 冣 ㄐㄩˋ ju4 rm4 utf8
-剧 ㄐㄩˋ ju4 rm4 utf8
 勮 ㄐㄩˋ ju4 rm4 utf8
 嚯 ㄐㄩˋ ju4 rm4 utf8
 坥 ㄐㄩˋ ju4 rm4 utf8
 埾 ㄐㄩˋ ju4 rm4 utf8
 怇 ㄐㄩˋ ju4 rm4 utf8
-惧 ㄐㄩˋ ju4 rm4 utf8
 愳 ㄐㄩˋ ju4 rm4 utf8
 拠 ㄐㄩˋ ju4 rm4 utf8
 昛 ㄐㄩˋ ju4 rm4 utf8
@@ -15442,7 +14989,6 @@
 睃 ㄐㄩㄣˋ jun4 rmp4 utf8
 箟 ㄐㄩㄣˋ jun4 rmp4 utf8
 陖 ㄐㄩㄣˋ jun4 rmp4 utf8
-隽 ㄐㄩㄣˋ jun4 rmp4 utf8
 鵕 ㄐㄩㄣˋ jun4 rmp4 utf8
 𢹲 ㄐㄩㄣˋ jun4 rmp4 utf8
 機 ㄐㄧ ji ru big5
@@ -15466,7 +15012,6 @@
 譏 ㄐㄧ ji ru big5
 羈 ㄐㄧ ji ru big5
 几 ㄐㄧ ji ru big5
-机 ㄐㄧ ji ru big5
 乩 ㄐㄧ ji ru big5
 屐 ㄐㄧ ji ru big5
 躋 ㄐㄧ ji ru big5
@@ -15495,7 +15040,6 @@
 丌 ㄐㄧ ji ru big5
 尐 ㄐㄧ ji ru big5
 簊 ㄐㄧ ji ru big5
-虮 ㄐㄧ ji ru big5
 鐖 ㄐㄧ ji ru big5
 櫅 ㄐㄧ ji ru big5
 稘 ㄐㄧ ji ru big5
@@ -15549,11 +15093,8 @@
 檱 ㄐㄧ ji ru utf8
 櫀 ㄐㄧ ji ru utf8
 歵 ㄐㄧ ji ru utf8
-玑 ㄐㄧ ji ru utf8
-矶 ㄐㄧ ji ru utf8
 竒 ㄐㄧ ji ru utf8
 筓 ㄐㄧ ji ru utf8
-脔 ㄐㄧ ji ru utf8
 襀 ㄐㄧ ji ru utf8
 覉 ㄐㄧ ji ru utf8
 覊 ㄐㄧ ji ru utf8
@@ -15561,7 +15102,6 @@
 賫 ㄐㄧ ji ru utf8
 賷 ㄐㄧ ji ru utf8
 躸 ㄐㄧ ji ru utf8
-迹 ㄐㄧ ji ru utf8
 韲 ㄐㄧ ji ru utf8
 鳮 ㄐㄧ ji ru utf8
 𣱚 ㄐㄧ ji ru utf8
@@ -15592,7 +15132,6 @@
 堦 ㄐㄧㄝ jie ru, utf8
 媘 ㄐㄧㄝ jie ru, utf8
 嫅 ㄐㄧㄝ jie ru, utf8
-担 ㄐㄧㄝ jie ru, utf8
 掲 ㄐㄧㄝ jie ru, utf8
 擑 ㄐㄧㄝ jie ru, utf8
 煯 ㄐㄧㄝ jie ru, utf8
@@ -15625,7 +15164,6 @@
 褯 ㄐㄧㄝˋ jie4 ru,4 big5
 吤 ㄐㄧㄝˋ jie4 ru,4 big5
 岕 ㄐㄧㄝˋ jie4 ru,4 big5
-价 ㄐㄧㄝˋ jie4 ru,4 big5
 砎 ㄐㄧㄝˋ jie4 ru,4 big5
 悈 ㄐㄧㄝˋ jie4 ru,4 big5
 紒 ㄐㄧㄝˋ jie4 ru,4 big5
@@ -15644,7 +15182,6 @@
 䲸 ㄐㄧㄝˋ jie4 ru,4 utf8
 丯 ㄐㄧㄝˋ jie4 ru,4 utf8
 堺 ㄐㄧㄝˋ jie4 ru,4 utf8
-届 ㄐㄧㄝˋ jie4 ru,4 utf8
 庎 ㄐㄧㄝˋ jie4 ru,4 utf8
 徣 ㄐㄧㄝˋ jie4 ru,4 utf8
 楐 ㄐㄧㄝˋ jie4 ru,4 utf8
@@ -15786,7 +15323,6 @@
 湬 ㄐㄧㄡ jiu ru. utf8
 稵 ㄐㄧㄡ jiu ru. utf8
 糺 ㄐㄧㄡ jiu ru. utf8
-虬 ㄐㄧㄡ jiu ru. utf8
 鬏 ㄐㄧㄡ jiu ru. utf8
 𠿈 ㄐㄧㄡ jiu ru. utf8
 𤴥 ㄐㄧㄡ jiu ru. utf8
@@ -15815,7 +15351,6 @@
 熫 ㄐㄧㄡˇ jiu3 ru.3 utf8
 糺 ㄐㄧㄡˇ jiu3 ru.3 utf8
 紤 ㄐㄧㄡˇ jiu3 ru.3 utf8
-虬 ㄐㄧㄡˇ jiu3 ru.3 utf8
 镹 ㄐㄧㄡˇ jiu3 ru.3 utf8
 韮 ㄐㄧㄡˇ jiu3 ru.3 utf8
 韲 ㄐㄧㄡˇ jiu3 ru.3 utf8
@@ -15843,11 +15378,9 @@
 倃 ㄐㄧㄡˋ jiu4 ru.4 utf8
 匛 ㄐㄧㄡˋ jiu4 ru.4 utf8
 匶 ㄐㄧㄡˋ jiu4 ru.4 utf8
-厩 ㄐㄧㄡˋ jiu4 ru.4 utf8
 媨 ㄐㄧㄡˋ jiu4 ru.4 utf8
 廏 ㄐㄧㄡˋ jiu4 ru.4 utf8
 廐 ㄐㄧㄡˋ jiu4 ru.4 utf8
-旧 ㄐㄧㄡˋ jiu4 ru.4 utf8
 柾 ㄐㄧㄡˋ jiu4 ru.4 utf8
 桕 ㄐㄧㄡˋ jiu4 ru.4 utf8
 畂 ㄐㄧㄡˋ jiu4 ru.4 utf8
@@ -15880,7 +15413,6 @@
 鼱 ㄐㄧㄥ jing ru/ big5
 麠 ㄐㄧㄥ jing ru/ big5
 仱 ㄐㄧㄥ jing ru/ big5
-惊 ㄐㄧㄥ jing ru/ big5
 畊 ㄐㄧㄥ jing ru/ utf8
 㪅 ㄐㄧㄥ jing ru/ utf8
 䃘 ㄐㄧㄥ jing ru/ utf8
@@ -15899,8 +15431,6 @@
 稉 ㄐㄧㄥ jing ru/ utf8
 経 ㄐㄧㄥ jing ru/ utf8
 腈 ㄐㄧㄥ jing ru/ utf8
-茎 ㄐㄧㄥ jing ru/ utf8
-荆 ㄐㄧㄥ jing ru/ utf8
 葏 ㄐㄧㄥ jing ru/ utf8
 薓 ㄐㄧㄥ jing ru/ utf8
 袿 ㄐㄧㄥ jing ru/ utf8
@@ -15964,10 +15494,8 @@
 䃘 ㄐㄧㄥˋ jing4 ru/4 utf8
 䑒 ㄐㄧㄥˋ jing4 ru/4 utf8
 傹 ㄐㄧㄥˋ jing4 ru/4 utf8
-净 ㄐㄧㄥˋ jing4 ru/4 utf8
 妌 ㄐㄧㄥˋ jing4 ru/4 utf8
 婙 ㄐㄧㄥˋ jing4 ru/4 utf8
-径 ㄐㄧㄥˋ jing4 ru/4 utf8
 曔 ㄐㄧㄥˋ jing4 ru/4 utf8
 梷 ㄐㄧㄥˋ jing4 ru/4 utf8
 汬 ㄐㄧㄥˋ jing4 ru/4 utf8
@@ -15975,10 +15503,8 @@
 滰 ㄐㄧㄥˋ jing4 ru/4 utf8
 竧 ㄐㄧㄥˋ jing4 ru/4 utf8
 竸 ㄐㄧㄥˋ jing4 ru/4 utf8
-茎 ㄐㄧㄥˋ jing4 ru/4 utf8
 誩 ㄐㄧㄥˋ jing4 ru/4 utf8
 踁 ㄐㄧㄥˋ jing4 ru/4 utf8
-静 ㄐㄧㄥˋ jing4 ru/4 utf8
 𠲮 ㄐㄧㄥˋ jing4 ru/4 utf8
 𨁎 ㄐㄧㄥˋ jing4 ru/4 utf8
 間 ㄐㄧㄢ jian ru0 big5
@@ -16051,11 +15577,9 @@
 冿 ㄐㄧㄢ jian ru0 utf8
 姧 ㄐㄧㄢ jian ru0 utf8
 尶 ㄐㄧㄢ jian ru0 utf8
-开 ㄐㄧㄢ jian ru0 utf8
 椾 ㄐㄧㄢ jian ru0 utf8
 樫 ㄐㄧㄢ jian ru0 utf8
 橺 ㄐㄧㄢ jian ru0 utf8
-浅 ㄐㄧㄢ jian ru0 utf8
 瀐 ㄐㄧㄢ jian ru0 utf8
 睷 ㄐㄧㄢ jian ru0 utf8
 碊 ㄐㄧㄢ jian ru0 utf8
@@ -16112,13 +15636,10 @@
 䮿 ㄐㄧㄢˇ jian3 ru03 utf8
 䵡 ㄐㄧㄢˇ jian3 ru03 utf8
 倹 ㄐㄧㄢˇ jian3 ru03 utf8
-减 ㄐㄧㄢˇ jian3 ru03 utf8
 弿 ㄐㄧㄢˇ jian3 ru03 utf8
-戬 ㄐㄧㄢˇ jian3 ru03 utf8
 梘 ㄐㄧㄢˇ jian3 ru03 utf8
 検 ㄐㄧㄢˇ jian3 ru03 utf8
 瀽 ㄐㄧㄢˇ jian3 ru03 utf8
-碱 ㄐㄧㄢˇ jian3 ru03 utf8
 絸 ㄐㄧㄢˇ jian3 ru03 utf8
 蠒 ㄐㄧㄢˇ jian3 ru03 utf8
 詃 ㄐㄧㄢˇ jian3 ru03 utf8
@@ -16161,7 +15682,6 @@
 瀳 ㄐㄧㄢˋ jian4 ru04 big5
 澗 ㄐㄧㄢˋ jian4 ru04 big5
 瞷 ㄐㄧㄢˋ jian4 ru04 big5
-荐 ㄐㄧㄢˋ jian4 ru04 big5
 諓 ㄐㄧㄢˋ jian4 ru04 big5
 榗 ㄐㄧㄢˋ jian4 ru04 big5
 糋 ㄐㄧㄢˋ jian4 ru04 big5
@@ -16218,7 +15738,6 @@
 脊 ㄐㄧˇ ji3 ru3 big5
 戟 ㄐㄧˇ ji3 ru3 big5
 濟 ㄐㄧˇ ji3 ru3 big5
-几 ㄐㄧˇ ji3 ru3 big5
 麂 ㄐㄧˇ ji3 ru3 big5
 庋 ㄐㄧˇ ji3 ru3 big5
 蟣 ㄐㄧˇ ji3 ru3 big5
@@ -16336,7 +15855,6 @@
 兾 ㄐㄧˋ ji4 ru4 utf8
 剤 ㄐㄧˋ ji4 ru4 utf8
 卽 ㄐㄧˋ ji4 ru4 utf8
-厩 ㄐㄧˋ ji4 ru4 utf8
 坖 ㄐㄧˋ ji4 ru4 utf8
 垍 ㄐㄧˋ ji4 ru4 utf8
 墍 ㄐㄧˋ ji4 ru4 utf8
@@ -16361,7 +15879,6 @@
 襀 ㄐㄧˋ ji4 ru4 utf8
 魝 ㄐㄧˋ ji4 ru4 utf8
 鯯 ㄐㄧˋ ji4 ru4 utf8
-齐 ㄐㄧˋ ji4 ru4 utf8
 𠲹 ㄐㄧˋ ji4 ru4 utf8
 𡜱 ㄐㄧˋ ji4 ru4 utf8
 𦗚 ㄐㄧˋ ji4 ru4 utf8
@@ -16412,10 +15929,8 @@
 潗 ㄐㄧˊ ji2 ru6 big5
 鴶 ㄐㄧˊ ji2 ru6 big5
 嶯 ㄐㄧˊ ji2 ru6 big5
-洁 ㄐㄧˊ ji2 ru6 big5
 忣 ㄐㄧˊ ji2 ru6 big5
 湒 ㄐㄧˊ ji2 ru6 big5
-极 ㄐㄧˊ ji2 ru6 big5
 銡 ㄐㄧˊ ji2 ru6 big5
 狤 ㄐㄧˊ ji2 ru6 big5
 鏶 ㄐㄧˊ ji2 ru6 big5
@@ -16458,7 +15973,6 @@
 䰹 ㄐㄧˊ ji2 ru6 utf8
 䳭 ㄐㄧˊ ji2 ru6 utf8
 亼 ㄐㄧˊ ji2 ru6 utf8
-剧 ㄐㄧˊ ji2 ru6 utf8
 卽 ㄐㄧˊ ji2 ru6 utf8
 喞 ㄐㄧˊ ji2 ru6 utf8
 垐 ㄐㄧˊ ji2 ru6 utf8
@@ -16553,7 +16067,6 @@
 嫁 ㄐㄧㄚˋ jia4 ru84 big5
 賈 ㄐㄧㄚˋ jia4 ru84 big5
 稼 ㄐㄧㄚˋ jia4 ru84 big5
-价 ㄐㄧㄚˋ jia4 ru84 big5
 夾 ㄐㄧㄚˋ jia4 ru84 big5
 㑘 ㄐㄧㄚˋ jia4 ru84 utf8
 仮 ㄐㄧㄚˋ jia4 ru84 utf8
@@ -16588,17 +16101,13 @@
 㮖 ㄐㄧㄚˊ jia2 ru86 utf8
 䀫 ㄐㄧㄚˊ jia2 ru86 utf8
 䂲 ㄐㄧㄚˊ jia2 ru86 utf8
-䇲 ㄐㄧㄚˊ jia2 ru86 utf8
 䘥 ㄐㄧㄚˊ jia2 ru86 utf8
 䛟 ㄐㄧㄚˊ jia2 ru86 utf8
 䩡 ㄐㄧㄚˊ jia2 ru86 utf8
-侠 ㄐㄧㄚˊ jia2 ru86 utf8
 圿 ㄐㄧㄚˊ jia2 ru86 utf8
 埉 ㄐㄧㄚˊ jia2 ru86 utf8
 忦 ㄐㄧㄚˊ jia2 ru86 utf8
 戞 ㄐㄧㄚˊ jia2 ru86 utf8
-挟 ㄐㄧㄚˊ jia2 ru86 utf8
-浃 ㄐㄧㄚˊ jia2 ru86 utf8
 稭 ㄐㄧㄚˊ jia2 ru86 utf8
 𡊠 ㄐㄧㄚˊ jia2 ru86 utf8
 𥞵 ㄐㄧㄚˊ jia2 ru86 utf8
@@ -16625,7 +16134,6 @@
 䜫 ㄐㄧㄤ jiang ru; utf8
 傹 ㄐㄧㄤ jiang ru; utf8
 壃 ㄐㄧㄤ jiang ru; utf8
-将 ㄐㄧㄤ jiang ru; utf8
 摪 ㄐㄧㄤ jiang ru; utf8
 畕 ㄐㄧㄤ jiang ru; utf8
 畺 ㄐㄧㄤ jiang ru; utf8
@@ -16642,7 +16150,6 @@
 塂 ㄐㄧㄤˇ jiang3 ru;3 utf8
 奨 ㄐㄧㄤˇ jiang3 ru;3 utf8
 奬 ㄐㄧㄤˇ jiang3 ru;3 utf8
-鞲 ㄐㄧㄤˇ jiang3 ru;3 utf8
 降 ㄐㄧㄤˋ jiang4 ru;4 big5
 匠 ㄐㄧㄤˋ jiang4 ru;4 big5
 醬 ㄐㄧㄤˋ jiang4 ru;4 big5
@@ -16657,11 +16164,9 @@
 弶 ㄐㄧㄤˋ jiang4 ru;4 big5
 袶 ㄐㄧㄤˋ jiang4 ru;4 big5
 漿 ㄐㄧㄤˋ jiang4 ru;4 big5
-强 ㄐㄧㄤˋ jiang4 ru;4 utf8
 䞪 ㄐㄧㄤˋ jiang4 ru;4 utf8
 匞 ㄐㄧㄤˋ jiang4 ru;4 utf8
 夅 ㄐㄧㄤˋ jiang4 ru;4 utf8
-将 ㄐㄧㄤˋ jiang4 ru;4 utf8
 弜 ㄐㄧㄤˋ jiang4 ru;4 utf8
 摾 ㄐㄧㄤˋ jiang4 ru;4 utf8
 滰 ㄐㄧㄤˋ jiang4 ru;4 utf8
@@ -16709,7 +16214,6 @@
 㲬 ㄐㄧㄠ jiao rul utf8
 䙼 ㄐㄧㄠ jiao rul utf8
 䮦 ㄐㄧㄠ jiao rul utf8
-乔 ㄐㄧㄠ jiao rul utf8
 嶣 ㄐㄧㄠ jiao rul utf8
 敎 ㄐㄧㄠ jiao rul utf8
 敫 ㄐㄧㄠ jiao rul utf8
@@ -16717,7 +16221,6 @@
 燞 ㄐㄧㄠ jiao rul utf8
 爑 ㄐㄧㄠ jiao rul utf8
 癄 ㄐㄧㄠ jiao rul utf8
-胶 ㄐㄧㄠ jiao rul utf8
 茮 ㄐㄧㄠ jiao rul utf8
 誟 ㄐㄧㄠ jiao rul utf8
 譤 ㄐㄧㄠ jiao rul utf8
@@ -16773,7 +16276,6 @@
 烄 ㄐㄧㄠˇ jiao3 rul3 utf8
 璬 ㄐㄧㄠˇ jiao3 rul3 utf8
 疓 ㄐㄧㄠˇ jiao3 rul3 utf8
-脚 ㄐㄧㄠˇ jiao3 rul3 utf8
 臫 ㄐㄧㄠˇ jiao3 rul3 utf8
 覐 ㄐㄧㄠˇ jiao3 rul3 utf8
 覚 ㄐㄧㄠˇ jiao3 rul3 utf8
@@ -16876,11 +16378,8 @@
 㯸 ㄐㄧㄣˇ jin3 rup3 utf8
 㹏 ㄐㄧㄣˇ jin3 rup3 utf8
 䌍 ㄐㄧㄣˇ jin3 rup3 utf8
-仅 ㄐㄧㄣˇ jin3 rup3 utf8
-卺 ㄐㄧㄣˇ jin3 rup3 utf8
 厪 ㄐㄧㄣˇ jin3 rup3 utf8
 嫤 ㄐㄧㄣˇ jin3 rup3 utf8
-尽 ㄐㄧㄣˇ jin3 rup3 utf8
 懄 ㄐㄧㄣˇ jin3 rup3 utf8
 漌 ㄐㄧㄣˇ jin3 rup3 utf8
 進 ㄐㄧㄣˋ jin4 rup4 big5
@@ -16923,15 +16422,11 @@
 㯲 ㄐㄧㄣˋ jin4 rup4 utf8
 䑒 ㄐㄧㄣˋ jin4 rup4 utf8
 䝲 ㄐㄧㄣˋ jin4 rup4 utf8
-仅 ㄐㄧㄣˋ jin4 rup4 utf8
 凚 ㄐㄧㄣˋ jin4 rup4 utf8
 劤 ㄐㄧㄣˋ jin4 rup4 utf8
 厪 ㄐㄧㄣˋ jin4 rup4 utf8
 唫 ㄐㄧㄣˋ jin4 rup4 utf8
 嫤 ㄐㄧㄣˋ jin4 rup4 utf8
-尽 ㄐㄧㄣˋ jin4 rup4 utf8
-戬 ㄐㄧㄣˋ jin4 rup4 utf8
-晋 ㄐㄧㄣˋ jin4 rup4 utf8
 歏 ㄐㄧㄣˋ jin4 rup4 utf8
 瑨 ㄐㄧㄣˋ jin4 rup4 utf8
 馸 ㄐㄧㄣˋ jin4 rup4 utf8
@@ -16990,7 +16485,6 @@
 枏 ㄋㄢˊ nan2 s06 utf8
 煵 ㄋㄢˊ nan2 s06 utf8
 畘 ㄋㄢˊ nan2 s06 utf8
-难 ㄋㄢˊ nan2 s06 utf8
 那 ㄋㄚ na s8 big5
 䢷 ㄋㄚ na s8 utf8
 那 ㄋㄚˇ na3 s83 big5
@@ -17017,8 +16511,6 @@
 䋾 ㄋㄚˋ na4 s84 utf8
 䖧 ㄋㄚˋ na4 s84 utf8
 䢷 ㄋㄚˋ na4 s84 utf8
-内 ㄋㄚˋ na4 s84 utf8
-呐 ㄋㄚˋ na4 s84 utf8
 蒳 ㄋㄚˋ na4 s84 utf8
 蜹 ㄋㄚˋ na4 s84 utf8
 袦 ㄋㄚˋ na4 s84 utf8
@@ -17129,7 +16621,6 @@
 笯 ㄋㄨˊ nu2 sj6 big5
 蒘 ㄋㄨˊ nu2 sj6 big5
 㚢 ㄋㄨˊ nu2 sj6 utf8
-仅 ㄋㄨˊ nu2 sj6 utf8
 伖 ㄋㄨˊ nu2 sj6 utf8
 橠 ㄋㄨㄛˇ nuo3 sji3 big5
 㛂 ㄋㄨㄛˇ nuo3 sji3 utf8
@@ -17170,7 +16661,6 @@
 訥 ㄋㄜˋ ne4 sk4 big5
 䅞 ㄋㄜˋ ne4 sk4 utf8
 䢷 ㄋㄜˋ ne4 sk4 utf8
-呐 ㄋㄜˋ ne4 sk4 utf8
 抐 ㄋㄜˋ ne4 sk4 utf8
 𢗉 ㄋㄜˋ ne4 sk4 utf8
 孬 ㄋㄠ nao sl big5
@@ -17181,10 +16671,8 @@
 㑎 ㄋㄠˇ nao3 sl3 utf8
 㛴 ㄋㄠˇ nao3 sl3 utf8
 㺁 ㄋㄠˇ nao3 sl3 utf8
-垴 ㄋㄠˇ nao3 sl3 utf8
 娚 ㄋㄠˇ nao3 sl3 utf8
 嫐 ㄋㄠˇ nao3 sl3 utf8
-恼 ㄋㄠˇ nao3 sl3 utf8
 悩 ㄋㄠˇ nao3 sl3 utf8
 愡 ㄋㄠˇ nao3 sl3 utf8
 憹 ㄋㄠˇ nao3 sl3 utf8
@@ -17243,7 +16731,6 @@
 內 ㄋㄟˋ nei4 so4 big5
 那 ㄋㄟˋ nei4 so4 big5
 䢷 ㄋㄟˋ nei4 so4 utf8
-内 ㄋㄟˋ nei4 so4 utf8
 氞 ㄋㄟˋ nei4 so4 utf8
 嫩 ㄋㄣˋ nen4 sp4 big5
 㜛 ㄋㄣˋ nen4 sp4 utf8
@@ -17307,7 +16794,6 @@
 籋 ㄋㄧㄝˋ nie4 su,4 utf8
 糵 ㄋㄧㄝˋ nie4 su,4 utf8
 菍 ㄋㄧㄝˋ nie4 su,4 utf8
-蘖 ㄋㄧㄝˋ nie4 su,4 utf8
 褹 ㄋㄧㄝˋ nie4 su,4 utf8
 鈢 ㄋㄧㄝˋ nie4 su,4 utf8
 鉩 ㄋㄧㄝˋ nie4 su,4 utf8
@@ -17371,7 +16857,6 @@
 仌 ㄋㄧㄥˊ ning2 su/6 utf8
 寕 ㄋㄧㄥˊ ning2 su/6 utf8
 寜 ㄋㄧㄥˊ ning2 su/6 utf8
-柠 ㄋㄧㄥˊ ning2 su/6 utf8
 氷 ㄋㄧㄥˊ ning2 su/6 utf8
 鬡 ㄋㄧㄥˊ ning2 su/6 utf8
 𡧃 ㄋㄧㄥˊ ning2 su/6 utf8
@@ -17440,10 +16925,8 @@
 儞 ㄋㄧˇ ni3 su3 utf8
 埿 ㄋㄧˇ ni3 su3 utf8
 孴 ㄋㄧˇ ni3 su3 utf8
-拟 ㄋㄧˇ ni3 su3 utf8
 聻 ㄋㄧˇ ni3 su3 utf8
 鉨 ㄋㄧˇ ni3 su3 utf8
-𢘝 ㄋㄧˇ ni3 su3 utf8
 𦗚 ㄋㄧˇ ni3 su3 utf8
 逆 ㄋㄧˋ ni4 su4 big5
 溺 ㄋㄧˋ ni4 su4 big5
@@ -17515,7 +16998,6 @@
 児 ㄋㄧˊ ni2 su6 utf8
 埿 ㄋㄧˊ ni2 su6 utf8
 悓 ㄋㄧˊ ni2 su6 utf8
-拟 ㄋㄧˊ ni2 su6 utf8
 棿 ㄋㄧˊ ni2 su6 utf8
 皃 ㄋㄧˊ ni2 su6 utf8
 籾 ㄋㄧˊ ni2 su6 utf8
@@ -17571,7 +17053,6 @@
 螭 ㄔ chi t big5
 眵 ㄔ chi t big5
 齝 ㄔ chi t big5
-离 ㄔ chi t big5
 貾 ㄔ chi t big5
 誺 ㄔ chi t big5
 瞝 ㄔ chi t big5
@@ -17664,9 +17145,7 @@
 䤛 ㄔㄡˊ chou2 t.6 utf8
 䲖 ㄔㄡˊ chou2 t.6 utf8
 嚋 ㄔㄡˊ chou2 t.6 utf8
-涛 ㄔㄡˊ chou2 t.6 utf8
 皗 ㄔㄡˊ chou2 t.6 utf8
-筹 ㄔㄡˊ chou2 t.6 utf8
 讐 ㄔㄡˊ chou2 t.6 utf8
 酧 ㄔㄡˊ chou2 t.6 utf8
 醻 ㄔㄡˊ chou2 t.6 utf8
@@ -17698,13 +17177,10 @@
 僜 ㄔㄥ cheng t/ utf8
 憆 ㄔㄥ cheng t/ utf8
 摚 ㄔㄥ cheng t/ utf8
-撑 ㄔㄥ cheng t/ utf8
 泟 ㄔㄥ cheng t/ utf8
 爯 ㄔㄥ cheng t/ utf8
-称 ㄔㄥ cheng t/ utf8
 穪 ㄔㄥ cheng t/ utf8
 緽 ㄔㄥ cheng t/ utf8
-蛏 ㄔㄥ cheng t/ utf8
 鏳 ㄔㄥ cheng t/ utf8
 鐣 ㄔㄥ cheng t/ utf8
 阷 ㄔㄥ cheng t/ utf8
@@ -17717,14 +17193,12 @@
 塣 ㄔㄥˇ cheng3 t/3 big5
 侱 ㄔㄥˇ cheng3 t/3 utf8
 徎 ㄔㄥˇ cheng3 t/3 utf8
-惩 ㄔㄥˇ cheng3 t/3 utf8
 睈 ㄔㄥˇ cheng3 t/3 utf8
 稱 ㄔㄥˋ cheng4 t/4 big5
 秤 ㄔㄥˋ cheng4 t/4 big5
 偁 ㄔㄥˋ cheng4 t/4 big5
 牚 ㄔㄥˋ cheng4 t/4 big5
 爯 ㄔㄥˋ cheng4 t/4 utf8
-称 ㄔㄥˋ cheng4 t/4 utf8
 穪 ㄔㄥˋ cheng4 t/4 utf8
 靗 ㄔㄥˋ cheng4 t/4 utf8
 成 ㄔㄥˊ cheng2 t/6 big5
@@ -17765,12 +17239,9 @@
 䠀 ㄔㄥˊ cheng2 t/6 utf8
 䫆 ㄔㄥˊ cheng2 t/6 utf8
 乗 ㄔㄥˊ cheng2 t/6 utf8
-卺 ㄔㄥˊ cheng2 t/6 utf8
 堘 ㄔㄥˊ cheng2 t/6 utf8
 塖 ㄔㄥˊ cheng2 t/6 utf8
 娍 ㄔㄥˊ cheng2 t/6 utf8
-峥 ㄔㄥˊ cheng2 t/6 utf8
-惩 ㄔㄥˊ cheng2 t/6 utf8
 憕 ㄔㄥˊ cheng2 t/6 utf8
 挰 ㄔㄥˊ cheng2 t/6 utf8
 晠 ㄔㄥˊ cheng2 t/6 utf8
@@ -17798,7 +17269,6 @@
 㺗 ㄔㄢ chan t0 utf8
 㾆 ㄔㄢ chan t0 utf8
 䦓 ㄔㄢ chan t0 utf8
-掺 ㄔㄢ chan t0 utf8
 撡 ㄔㄢ chan t0 utf8
 衻 ㄔㄢ chan t0 utf8
 袩 ㄔㄢ chan t0 utf8
@@ -17875,9 +17345,7 @@
 䡲 ㄔㄢˊ chan2 t06 utf8
 䣑 ㄔㄢˊ chan2 t06 utf8
 䳻 ㄔㄢˊ chan2 t06 utf8
-单 ㄔㄢˊ chan2 t06 utf8
 単 ㄔㄢˊ chan2 t06 utf8
-婵 ㄔㄢˊ chan2 t06 utf8
 嶃 ㄔㄢˊ chan2 t06 utf8
 潹 ㄔㄢˊ chan2 t06 utf8
 緾 ㄔㄢˊ chan2 t06 utf8
@@ -17921,7 +17389,6 @@
 垑 ㄔˇ chi3 t3 utf8
 歯 ㄔˇ chi3 t3 utf8
 粎 ㄔˇ chi3 t3 utf8
-耻 ㄔˇ chi3 t3 utf8
 肔 ㄔˇ chi3 t3 utf8
 袳 ㄔˇ chi3 t3 utf8
 裭 ㄔˇ chi3 t3 utf8
@@ -18051,7 +17518,6 @@
 鎈 ㄔㄚ cha t8 big5
 㗬 ㄔㄚ cha t8 utf8
 㬁 ㄔㄚ cha t8 utf8
-义 ㄔㄚ cha t8 utf8
 挿 ㄔㄚ cha t8 utf8
 揷 ㄔㄚ cha t8 utf8
 芆 ㄔㄚ cha t8 utf8
@@ -18061,7 +17527,6 @@
 𦝥 ㄔㄚ cha t8 utf8
 蹅 ㄔㄚˇ cha3 t83 big5
 䟻 ㄔㄚˇ cha3 t83 utf8
-义 ㄔㄚˇ cha3 t83 utf8
 鑔 ㄔㄚˇ cha3 t83 utf8
 詫 ㄔㄚˋ cha4 t84 big5
 岔 ㄔㄚˋ cha4 t84 big5
@@ -18069,13 +17534,10 @@
 差 ㄔㄚˋ cha4 t84 big5
 汊 ㄔㄚˋ cha4 t84 big5
 衩 ㄔㄚˋ cha4 t84 big5
-蜡 ㄔㄚˋ cha4 t84 big5
 侘 ㄔㄚˋ cha4 t84 big5
 奼 ㄔㄚˋ cha4 t84 big5
 紁 ㄔㄚˋ cha4 t84 big5
 䟕 ㄔㄚˋ cha4 t84 utf8
-刹 ㄔㄚˋ cha4 t84 utf8
-姹 ㄔㄚˋ cha4 t84 utf8
 岎 ㄔㄚˋ cha4 t84 utf8
 訍 ㄔㄚˋ cha4 t84 utf8
 𡛥 ㄔㄚˋ cha4 t84 utf8
@@ -18095,7 +17557,6 @@
 㾻 ㄔㄚˊ cha2 t86 utf8
 䠡 ㄔㄚˊ cha2 t86 utf8
 䣝 ㄔㄚˊ cha2 t86 utf8
-义 ㄔㄚˊ cha2 t86 utf8
 摖 ㄔㄚˊ cha2 t86 utf8
 査 ㄔㄚˊ cha2 t86 utf8
 檫 ㄔㄚˊ cha2 t86 utf8
@@ -18112,7 +17573,6 @@
 偨 ㄔㄞ chai t9 big5
 䞗 ㄔㄞ chai t9 utf8
 芆 ㄔㄞ chai t9 utf8
-册 ㄔㄞˇ chai3 t93 utf8
 笧 ㄔㄞˇ chai3 t93 utf8
 茝 ㄔㄞˇ chai3 t93 utf8
 蠆 ㄔㄞˋ chai4 t94 big5
@@ -18223,7 +17683,6 @@
 䂌 ㄔㄨㄥ chong tj/ utf8
 䝑 ㄔㄨㄥ chong tj/ utf8
 䡴 ㄔㄨㄥ chong tj/ utf8
-冲 ㄔㄨㄥ chong tj/ utf8
 嘃 ㄔㄨㄥ chong tj/ utf8
 摏 ㄔㄨㄥ chong tj/ utf8
 𦟛 ㄔㄨㄥ chong tj/ utf8
@@ -18234,20 +17693,16 @@
 銃 ㄔㄨㄥˋ chong4 tj/4 big5
 揰 ㄔㄨㄥˋ chong4 tj/4 big5
 㮔 ㄔㄨㄥˋ chong4 tj/4 utf8
-冲 ㄔㄨㄥˋ chong4 tj/4 utf8
 徸 ㄔㄨㄥˋ chong4 tj/4 utf8
 瘇 ㄔㄨㄥˋ chong4 tj/4 utf8
 蹱 ㄔㄨㄥˋ chong4 tj/4 utf8
 𨖼 ㄔㄨㄥˋ chong4 tj/4 utf8
 重 ㄔㄨㄥˊ chong2 tj/6 big5
 崇 ㄔㄨㄥˊ chong2 tj/6 big5
-虫 ㄔㄨㄥˊ chong2 tj/6 big5
 蟲 ㄔㄨㄥˊ chong2 tj/6 big5
-种 ㄔㄨㄥˊ chong2 tj/6 big5
 翀 ㄔㄨㄥˊ chong2 tj/6 big5
 蝩 ㄔㄨㄥˊ chong2 tj/6 big5
 隀 ㄔㄨㄥˊ chong2 tj/6 big5
-茧 ㄔㄨㄥˊ chong2 tj/6 big5
 痋 ㄔㄨㄥˊ chong2 tj/6 big5
 㡖 ㄔㄨㄥˊ chong2 tj/6 utf8
 㹐 ㄔㄨㄥˊ chong2 tj/6 utf8
@@ -18255,8 +17710,6 @@
 䳯 ㄔㄨㄥˊ chong2 tj/6 utf8
 崈 ㄔㄨㄥˊ chong2 tj/6 utf8
 漴 ㄔㄨㄥˊ chong2 tj/6 utf8
-烛 ㄔㄨㄥˊ chong2 tj/6 utf8
-蛊 ㄔㄨㄥˊ chong2 tj/6 utf8
 𧑆 ㄔㄨㄥˊ chong2 tj/6 utf8
 穿 ㄔㄨㄢ chuan tj0 big5
 川 ㄔㄨㄢ chuan tj0 big5
@@ -18303,9 +17756,7 @@
 䙒 ㄔㄨˇ chu3 tj3 utf8
 䙘 ㄔㄨˇ chu3 tj3 utf8
 䠂 ㄔㄨˇ chu3 tj3 utf8
-处 ㄔㄨˇ chu3 tj3 utf8
 憷 ㄔㄨˇ chu3 tj3 utf8
-柠 ㄔㄨˇ chu3 tj3 utf8
 椘 ㄔㄨˇ chu3 tj3 utf8
 禇 ㄔㄨˇ chu3 tj3 utf8
 齼 ㄔㄨˇ chu3 tj3 utf8
@@ -18342,7 +17793,6 @@
 䦌 ㄔㄨˋ chu4 tj4 utf8
 傗 ㄔㄨˋ chu4 tj4 utf8
 嘼 ㄔㄨˋ chu4 tj4 utf8
-处 ㄔㄨˋ chu4 tj4 utf8
 憷 ㄔㄨˋ chu4 tj4 utf8
 拀 ㄔㄨˋ chu4 tj4 utf8
 欪 ㄔㄨˋ chu4 tj4 utf8
@@ -18383,14 +17833,10 @@
 䅳 ㄔㄨˊ chu2 tj6 utf8
 䟞 ㄔㄨˊ chu2 tj6 utf8
 䠧 ㄔㄨˊ chu2 tj6 utf8
-厨 ㄔㄨˊ chu2 tj6 utf8
-橱 ㄔㄨˊ chu2 tj6 utf8
 耝 ㄔㄨˊ chu2 tj6 utf8
 蒭 ㄔㄨˊ chu2 tj6 utf8
 蟵 ㄔㄨˊ chu2 tj6 utf8
 豠 ㄔㄨˊ chu2 tj6 utf8
-蹰 ㄔㄨˊ chu2 tj6 utf8
-雏 ㄔㄨˊ chu2 tj6 utf8
 𡦅 ㄔㄨˊ chu2 tj6 utf8
 𪄞 ㄔㄨˊ chu2 tj6 utf8
 欻 ㄔㄨㄚ chua tj8 big5
@@ -18421,10 +17867,8 @@
 㧿 ㄔㄨㄤ chuang tj; utf8
 䄝 ㄔㄨㄤ chuang tj; utf8
 刅 ㄔㄨㄤ chuang tj; utf8
-刽 ㄔㄨㄤ chuang tj; utf8
 剏 ㄔㄨㄤ chuang tj; utf8
 剙 ㄔㄨㄤ chuang tj; utf8
-囱 ㄔㄨㄤ chuang tj; utf8
 牎 ㄔㄨㄤ chuang tj; utf8
 牕 ㄔㄨㄤ chuang tj; utf8
 窓 ㄔㄨㄤ chuang tj; utf8
@@ -18440,7 +17884,6 @@
 刱 ㄔㄨㄤˋ chuang4 tj;4 big5
 獊 ㄔㄨㄤˋ chuang4 tj;4 big5
 㓝 ㄔㄨㄤˋ chuang4 tj;4 utf8
-刽 ㄔㄨㄤˋ chuang4 tj;4 utf8
 剏 ㄔㄨㄤˋ chuang4 tj;4 utf8
 剙 ㄔㄨㄤˋ chuang4 tj;4 utf8
 𦼃 ㄔㄨㄤˋ chuang4 tj;4 utf8
@@ -18675,7 +18118,6 @@
 贂 ㄔㄣˇ chen3 tp3 big5
 夦 ㄔㄣˇ chen3 tp3 utf8
 硶 ㄔㄣˇ chen3 tp3 utf8
-碜 ㄔㄣˇ chen3 tp3 utf8
 謲 ㄔㄣˇ chen3 tp3 utf8
 趻 ㄔㄣˇ chen3 tp3 utf8
 𧿒 ㄔㄣˇ chen3 tp3 utf8
@@ -18692,7 +18134,6 @@
 㓄 ㄔㄣˋ chen4 tp4 utf8
 䚀 ㄔㄣˋ chen4 tp4 utf8
 䜟 ㄔㄣˋ chen4 tp4 utf8
-称 ㄔㄣˋ chen4 tp4 utf8
 穪 ㄔㄣˋ chen4 tp4 utf8
 趂 ㄔㄣˋ chen4 tp4 utf8
 齓 ㄔㄣˋ chen4 tp4 utf8
@@ -18723,7 +18164,6 @@
 䡋 ㄔㄣˊ chen2 tp6 utf8
 䢻 ㄔㄣˊ chen2 tp6 utf8
 䤟 ㄔㄣˊ chen2 tp6 utf8
-尘 ㄔㄣˊ chen2 tp6 utf8
 曟 ㄔㄣˊ chen2 tp6 utf8
 栕 ㄔㄣˊ chen2 tp6 utf8
 牨 ㄔㄣˊ chen2 tp6 utf8
@@ -18777,7 +18217,6 @@
 䫏 ㄧ yi u utf8
 䫑 ㄧ yi u utf8
 䫯 ㄧ yi u utf8
-医 ㄧ yi u utf8
 吚 ㄧ yi u utf8
 壱 ㄧ yi u utf8
 夁 ㄧ yi u utf8
@@ -18837,7 +18276,6 @@
 䲜 ㄧㄝˋ ye4 u,4 utf8
 亱 ㄧㄝˋ ye4 u,4 utf8
 僷 ㄧㄝˋ ye4 u,4 utf8
-叶 ㄧㄝˋ ye4 u,4 utf8
 啘 ㄧㄝˋ ye4 u,4 utf8
 墷 ㄧㄝˋ ye4 u,4 utf8
 嶫 ㄧㄝˋ ye4 u,4 utf8
@@ -18895,7 +18333,6 @@
 㥑 ㄧㄡ you u. utf8
 㴗 ㄧㄡ you u. utf8
 妋 ㄧㄡ you u. utf8
-忧 ㄧㄡ you u. utf8
 有 ㄧㄡˇ you3 u.3 big5
 友 ㄧㄡˇ you3 u.3 big5
 酉 ㄧㄡˇ you3 u.3 big5
@@ -18942,7 +18379,6 @@
 峟 ㄧㄡˋ you4 u.4 big5
 貁 ㄧㄡˋ you4 u.4 big5
 鴢 ㄧㄡˋ you4 u.4 big5
-扰 ㄧㄡˋ you4 u.4 big5
 牰 ㄧㄡˋ you4 u.4 big5
 迶 ㄧㄡˋ you4 u.4 big5
 鈾 ㄧㄡˋ you4 u.4 big5
@@ -18951,13 +18387,10 @@
 㤑 ㄧㄡˋ you4 u.4 utf8
 㳓 ㄧㄡˋ you4 u.4 utf8
 厷 ㄧㄡˋ you4 u.4 utf8
-叹 ㄧㄡˋ you4 u.4 utf8
 唀 ㄧㄡˋ you4 u.4 utf8
 孧 ㄧㄡˋ you4 u.4 utf8
-忧 ㄧㄡˋ you4 u.4 utf8
 梎 ㄧㄡˋ you4 u.4 utf8
 櫾 ㄧㄡˋ you4 u.4 utf8
-犹 ㄧㄡˋ you4 u.4 utf8
 糼 ㄧㄡˋ you4 u.4 utf8
 糿 ㄧㄡˋ you4 u.4 utf8
 肬 ㄧㄡˋ you4 u.4 utf8
@@ -18982,7 +18415,6 @@
 逌 ㄧㄡˊ you2 u.6 big5
 楢 ㄧㄡˊ you2 u.6 big5
 魷 ㄧㄡˊ you2 u.6 big5
-优 ㄧㄡˊ you2 u.6 big5
 沋 ㄧㄡˊ you2 u.6 big5
 浟 ㄧㄡˊ you2 u.6 big5
 偤 ㄧㄡˊ you2 u.6 big5
@@ -19000,11 +18432,9 @@
 怣 ㄧㄡˊ you2 u.6 utf8
 櫾 ㄧㄡˊ you2 u.6 utf8
 滺 ㄧㄡˊ you2 u.6 utf8
-犹 ㄧㄡˊ you2 u.6 utf8
 肬 ㄧㄡˊ you2 u.6 utf8
 逎 ㄧㄡˊ you2 u.6 utf8
 逰 ㄧㄡˊ you2 u.6 utf8
-邮 ㄧㄡˊ you2 u.6 utf8
 駀 ㄧㄡˊ you2 u.6 utf8
 鮋 ㄧㄡˊ you2 u.6 utf8
 鰌 ㄧㄡˊ you2 u.6 utf8
@@ -19137,9 +18567,7 @@
 灜 ㄧㄥˊ ying2 u/6 utf8
 盁 ㄧㄥˊ ying2 u/6 utf8
 籝 ㄧㄥˊ ying2 u/6 utf8
-莹 ㄧㄥˊ ying2 u/6 utf8
 萾 ㄧㄥˊ ying2 u/6 utf8
-蝇 ㄧㄥˊ ying2 u/6 utf8
 迊 ㄧㄥˊ ying2 u/6 utf8
 𦀚 ㄧㄥˊ ying2 u/6 utf8
 煙 ㄧㄢ yan u0 big5
@@ -19167,7 +18595,6 @@
 嬮 ㄧㄢ yan u0 big5
 酀 ㄧㄢ yan u0 big5
 腌 ㄧㄢ yan u0 big5
-烟 ㄧㄢ yan u0 utf8
 㘻 ㄧㄢ yan u0 utf8
 㛺 ㄧㄢ yan u0 utf8
 㤿 ㄧㄢ yan u0 utf8
@@ -19238,14 +18665,11 @@
 䲓 ㄧㄢˇ yan3 u03 utf8
 乵 ㄧㄢˇ yan3 u03 utf8
 偘 ㄧㄢˇ yan3 u03 utf8
-兖 ㄧㄢˇ yan3 u03 utf8
 埯 ㄧㄢˇ yan3 u03 utf8
 墕 ㄧㄢˇ yan3 u03 utf8
 夵 ㄧㄢˇ yan3 u03 utf8
 嬊 ㄧㄢˇ yan3 u03 utf8
 嶖 ㄧㄢˇ yan3 u03 utf8
-广 ㄧㄢˇ yan3 u03 utf8
-捝 ㄧㄢˇ yan3 u03 utf8
 檿 ㄧㄢˇ yan3 u03 utf8
 硽 ㄧㄢˇ yan3 u03 utf8
 諐 ㄧㄢˇ yan3 u03 utf8
@@ -19253,7 +18677,6 @@
 隁 ㄧㄢˇ yan3 u03 utf8
 隌 ㄧㄢˇ yan3 u03 utf8
 鮎 ㄧㄢˇ yan3 u03 utf8
-鼹 ㄧㄢˇ yan3 u03 utf8
 𠻤 ㄧㄢˇ yan3 u03 utf8
 𢫱 ㄧㄢˇ yan3 u03 utf8
 驗 ㄧㄢˋ yan4 u04 big5
@@ -19327,7 +18750,6 @@
 墕 ㄧㄢˋ yan4 u04 utf8
 妟 ㄧㄢˋ yan4 u04 utf8
 嬊 ㄧㄢˋ yan4 u04 utf8
-彦 ㄧㄢˋ yan4 u04 utf8
 擪 ㄧㄢˋ yan4 u04 utf8
 暥 ㄧㄢˋ yan4 u04 utf8
 曕 ㄧㄢˋ yan4 u04 utf8
@@ -19406,7 +18828,6 @@
 嵓 ㄧㄢˊ yan2 u06 utf8
 巌 ㄧㄢˊ yan2 u06 utf8
 巗 ㄧㄢˊ yan2 u06 utf8
-开 ㄧㄢˊ yan2 u06 utf8
 櫩 ㄧㄢˊ yan2 u06 utf8
 歘 ㄧㄢˊ yan2 u06 utf8
 炏 ㄧㄢˊ yan2 u06 utf8
@@ -19578,7 +18999,6 @@
 醷 ㄧˋ yi4 u4 big5
 翊 ㄧˋ yi4 u4 big5
 肊 ㄧˋ yi4 u4 big5
-异 ㄧˋ yi4 u4 big5
 枍 ㄧˋ yi4 u4 big5
 伿 ㄧˋ yi4 u4 big5
 浂 ㄧˋ yi4 u4 big5
@@ -19664,11 +19084,9 @@
 䱛 ㄧˋ yi4 u4 utf8
 䳀 ㄧˋ yi4 u4 utf8
 䳬 ㄧˋ yi4 u4 utf8
-义 ㄧˋ yi4 u4 utf8
 乚 ㄧˋ yi4 u4 utf8
 伇 ㄧˋ yi4 u4 utf8
 兿 ㄧˋ yi4 u4 utf8
-医 ㄧˋ yi4 u4 utf8
 呭 ㄧˋ yi4 u4 utf8
 呹 ㄧˋ yi4 u4 utf8
 坄 ㄧˋ yi4 u4 utf8
@@ -19676,7 +19094,6 @@
 嬑 ㄧˋ yi4 u4 utf8
 嬟 ㄧˋ yi4 u4 utf8
 幆 ㄧˋ yi4 u4 utf8
-忾 ㄧˋ yi4 u4 utf8
 怈 ㄧˋ yi4 u4 utf8
 悘 ㄧˋ yi4 u4 utf8
 悥 ㄧˋ yi4 u4 utf8
@@ -19775,7 +19192,6 @@
 栘 ㄧˊ yi2 u6 big5
 瓵 ㄧˊ yi2 u6 big5
 袘 ㄧˊ yi2 u6 big5
-羡 ㄧˊ yi2 u6 big5
 蛦 ㄧˊ yi2 u6 big5
 暆 ㄧˊ yi2 u6 big5
 跠 ㄧˊ yi2 u6 big5
@@ -19851,7 +19267,6 @@
 䃁 ㄧㄚ ya u8 utf8
 俹 ㄧㄚ ya u8 utf8
 劜 ㄧㄚ ya u8 utf8
-压 ㄧㄚ ya u8 utf8
 吖 ㄧㄚ ya u8 utf8
 唖 ㄧㄚ ya u8 utf8
 圧 ㄧㄚ ya u8 utf8
@@ -19903,7 +19318,6 @@
 亜 ㄧㄚˋ ya4 u84 utf8
 俹 ㄧㄚˋ ya4 u84 utf8
 稏 ㄧㄚˋ ya4 u84 utf8
-虬 ㄧㄚˋ ya4 u84 utf8
 谺 ㄧㄚˋ ya4 u84 utf8
 豄 ㄧㄚˋ ya4 u84 utf8
 鐚 ㄧㄚˋ ya4 u84 utf8
@@ -19975,7 +19389,6 @@
 岟 ㄧㄤˇ yang3 u;3 big5
 炴 ㄧㄤˇ yang3 u;3 big5
 抰 ㄧㄤˇ yang3 u;3 big5
-痒 ㄧㄤˇ yang3 u;3 big5
 懩 ㄧㄤˇ yang3 u;3 big5
 蝆 ㄧㄤˇ yang3 u;3 big5
 䒋 ㄧㄤˇ yang3 u;3 utf8
@@ -20039,12 +19452,10 @@
 吀 ㄧㄤˊ yang2 u;6 utf8
 哶 ㄧㄤˊ yang2 u;6 utf8
 敭 ㄧㄤˊ yang2 u;6 utf8
-样 ㄧㄤˊ yang2 u;6 utf8
 氜 ㄧㄤˊ yang2 u;6 utf8
 羏 ㄧㄤˊ yang2 u;6 utf8
 輰 ㄧㄤˊ yang2 u;6 utf8
 阦 ㄧㄤˊ yang2 u;6 utf8
-阳 ㄧㄤˊ yang2 u;6 utf8
 霷 ㄧㄤˊ yang2 u;6 utf8
 鰑 ㄧㄤˊ yang2 u;6 utf8
 鴹 ㄧㄤˊ yang2 u;6 utf8
@@ -20190,11 +19601,8 @@
 嶤 ㄧㄠˊ yao2 ul6 utf8
 徺 ㄧㄠˊ yao2 ul6 utf8
 揺 ㄧㄠˊ yao2 ul6 utf8
-摇 ㄧㄠˊ yao2 ul6 utf8
 暚 ㄧㄠˊ yao2 ul6 utf8
-瑶 ㄧㄠˊ yao2 ul6 utf8
 磘 ㄧㄠˊ yao2 ul6 utf8
-窑 ㄧㄠˊ yao2 ul6 utf8
 窰 ㄧㄠˊ yao2 ul6 utf8
 蘨 ㄧㄠˊ yao2 ul6 utf8
 訤 ㄧㄠˊ yao2 ul6 utf8
@@ -20247,7 +19655,6 @@
 筃 ㄧㄣ yin up utf8
 緸 ㄧㄣ yin up utf8
 阥 ㄧㄣ yin up utf8
-阴 ㄧㄣ yin up utf8
 陻 ㄧㄣ yin up utf8
 隂 ㄧㄣ yin up utf8
 隌 ㄧㄣ yin up utf8
@@ -20258,7 +19665,6 @@
 尹 ㄧㄣˇ yin3 up3 big5
 癮 ㄧㄣˇ yin3 up3 big5
 蚓 ㄧㄣˇ yin3 up3 big5
-听 ㄧㄣˇ yin3 up3 big5
 靷 ㄧㄣˇ yin3 up3 big5
 紖 ㄧㄣˇ yin3 up3 big5
 縯 ㄧㄣˇ yin3 up3 big5
@@ -20308,7 +19714,6 @@
 䡛 ㄧㄣˋ yin4 up4 utf8
 乚 ㄧㄣˋ yin4 up4 utf8
 侌 ㄧㄣˋ yin4 up4 utf8
-币 ㄧㄣˋ yin4 up4 utf8
 愸 ㄧㄣˋ yin4 up4 utf8
 憗 ㄧㄣˋ yin4 up4 utf8
 懚 ㄧㄣˋ yin4 up4 utf8
@@ -20316,7 +19721,6 @@
 淾 ㄧㄣˋ yin4 up4 utf8
 茚 ㄧㄣˋ yin4 up4 utf8
 阥 ㄧㄣˋ yin4 up4 utf8
-阴 ㄧㄣˋ yin4 up4 utf8
 隂 ㄧㄣˋ yin4 up4 utf8
 隌 ㄧㄣˋ yin4 up4 utf8
 隠 ㄧㄣˋ yin4 up4 utf8
@@ -20361,10 +19765,8 @@
 䇵 ㄧㄣˊ yin2 up6 utf8
 䱦 ㄧㄣˊ yin2 up6 utf8
 乑 ㄧㄣˊ yin2 up6 utf8
-众 ㄧㄣˊ yin2 up6 utf8
 唫 ㄧㄣˊ yin2 up6 utf8
 噖 ㄧㄣˊ yin2 up6 utf8
-垦 ㄧㄣˊ yin2 up6 utf8
 峾 ㄧㄣˊ yin2 up6 utf8
 崯 ㄧㄣˊ yin2 up6 utf8
 斦 ㄧㄣˊ yin2 up6 utf8
@@ -20413,14 +19815,11 @@
 㰭 ㄒㄩ xu vm utf8
 䇓 ㄒㄩ xu vm utf8
 䰅 ㄒㄩ xu vm utf8
-亏 ㄒㄩ xu vm utf8
 偦 ㄒㄩ xu vm utf8
-嘘 ㄒㄩ xu vm utf8
 恗 ㄒㄩ xu vm utf8
 扝 ㄒㄩ xu vm utf8
 疞 ㄒㄩ xu vm utf8
 虗 ㄒㄩ xu vm utf8
-虚 ㄒㄩ xu vm utf8
 覰 ㄒㄩ xu vm utf8
 覻 ㄒㄩ xu vm utf8
 譃 ㄒㄩ xu vm utf8
@@ -20478,7 +19877,6 @@
 㿱 ㄒㄩㄝˊ xue2 vm,6 utf8
 䱑 ㄒㄩㄝˊ xue2 vm,6 utf8
 乴 ㄒㄩㄝˊ xue2 vm,6 utf8
-学 ㄒㄩㄝˊ xue2 vm,6 utf8
 宂 ㄒㄩㄝˊ xue2 vm,6 utf8
 雤 ㄒㄩㄝˊ xue2 vm,6 utf8
 𧋍 ㄒㄩㄝˊ xue2 vm,6 utf8
@@ -20497,7 +19895,6 @@
 㕼 ㄒㄩㄥ xiong vm/ utf8
 㚾 ㄒㄩㄥ xiong vm/ utf8
 匃 ㄒㄩㄥ xiong vm/ utf8
-汹 ㄒㄩㄥ xiong vm/ utf8
 胷 ㄒㄩㄥ xiong vm/ utf8
 訩 ㄒㄩㄥ xiong vm/ utf8
 詾 ㄒㄩㄥ xiong vm/ utf8
@@ -20559,7 +19956,6 @@
 壦 ㄒㄩㄢ xuan vm0 utf8
 妚 ㄒㄩㄢ xuan vm0 utf8
 弲 ㄒㄩㄢ xuan vm0 utf8
-暅 ㄒㄩㄢ xuan vm0 utf8
 煗 ㄒㄩㄢ xuan vm0 utf8
 睻 ㄒㄩㄢ xuan vm0 utf8
 箮 ㄒㄩㄢ xuan vm0 utf8
@@ -20576,7 +19972,6 @@
 㧋 ㄒㄩㄢˇ xuan3 vm03 utf8
 㾌 ㄒㄩㄢˇ xuan3 vm03 utf8
 㿅 ㄒㄩㄢˇ xuan3 vm03 utf8
-选 ㄒㄩㄢˇ xuan3 vm03 utf8
 炫 ㄒㄩㄢˋ xuan4 vm04 big5
 絢 ㄒㄩㄢˋ xuan4 vm04 big5
 漩 ㄒㄩㄢˋ xuan4 vm04 big5
@@ -20646,7 +20041,6 @@
 婱 ㄒㄩㄢˊ xuan2 vm06 utf8
 暶 ㄒㄩㄢˊ xuan2 vm06 utf8
 檈 ㄒㄩㄢˊ xuan2 vm06 utf8
-还 ㄒㄩㄢˊ xuan2 vm06 utf8
 𠗻 ㄒㄩㄢˊ xuan2 vm06 utf8
 許 ㄒㄩˇ xu3 vm3 big5
 栩 ㄒㄩˇ xu3 vm3 big5
@@ -20726,7 +20120,6 @@
 䦗 ㄒㄩˋ xu4 vm4 utf8
 䦽 ㄒㄩˋ xu4 vm4 utf8
 伵 ㄒㄩˋ xu4 vm4 utf8
-叙 ㄒㄩˋ xu4 vm4 utf8
 嘼 ㄒㄩˋ xu4 vm4 utf8
 惐 ㄒㄩˋ xu4 vm4 utf8
 敍 ㄒㄩˋ xu4 vm4 utf8
@@ -20735,7 +20128,6 @@
 欰 ㄒㄩˋ xu4 vm4 utf8
 歘 ㄒㄩˋ xu4 vm4 utf8
 汿 ㄒㄩˋ xu4 vm4 utf8
-溆 ㄒㄩˋ xu4 vm4 utf8
 潊 ㄒㄩˋ xu4 vm4 utf8
 珬 ㄒㄩˋ xu4 vm4 utf8
 盢 ㄒㄩˋ xu4 vm4 utf8
@@ -20981,7 +20373,6 @@
 䛥 ㄒㄧ xi vu utf8
 䥴 ㄒㄧ xi vu utf8
 儶 ㄒㄧ xi vu utf8
-卤 ㄒㄧ xi vu utf8
 卥 ㄒㄧ xi vu utf8
 厀 ㄒㄧ xi vu utf8
 吚 ㄒㄧ xi vu utf8
@@ -20992,10 +20383,8 @@
 嬆 ㄒㄧ xi vu utf8
 嵠 ㄒㄧ xi vu utf8
 忚 ㄒㄧ xi vu utf8
-忾 ㄒㄧ xi vu utf8
 扸 ㄒㄧ xi vu utf8
 捿 ㄒㄧ xi vu utf8
-携 ㄒㄧ xi vu utf8
 擕 ㄒㄧ xi vu utf8
 晳 ㄒㄧ xi vu utf8
 暿 ㄒㄧ xi vu utf8
@@ -21005,8 +20394,6 @@
 熈 ㄒㄧ xi vu utf8
 熺 ㄒㄧ xi vu utf8
 熻 ㄒㄧ xi vu utf8
-牺 ㄒㄧ xi vu utf8
-玺 ㄒㄧ xi vu utf8
 瞦 ㄒㄧ xi vu utf8
 糦 ㄒㄧ xi vu utf8
 繥 ㄒㄧ xi vu utf8
@@ -21030,7 +20417,6 @@
 些 ㄒㄧㄝ xie vu, big5
 歇 ㄒㄧㄝ xie vu, big5
 蠍 ㄒㄧㄝ xie vu, big5
-蝎 ㄒㄧㄝ xie vu, big5
 猲 ㄒㄧㄝ xie vu, big5
 褉 ㄒㄧㄝ xie vu, big5
 嗋 ㄒㄧㄝ xie vu, big5
@@ -21042,7 +20428,6 @@
 血 ㄒㄧㄝˇ xie3 vu,3 big5
 㝍 ㄒㄧㄝˇ xie3 vu,3 utf8
 䥱 ㄒㄧㄝˇ xie3 vu,3 utf8
-写 ㄒㄧㄝˇ xie3 vu,3 utf8
 冩 ㄒㄧㄝˇ xie3 vu,3 utf8
 舃 ㄒㄧㄝˇ xie3 vu,3 utf8
 藛 ㄒㄧㄝˇ xie3 vu,3 utf8
@@ -21109,10 +20494,8 @@
 䥍 ㄒㄧㄝˋ xie4 vu,4 utf8
 䪥 ㄒㄧㄝˋ xie4 vu,4 utf8
 僷 ㄒㄧㄝˋ xie4 vu,4 utf8
-写 ㄒㄧㄝˋ xie4 vu,4 utf8
 噧 ㄒㄧㄝˋ xie4 vu,4 utf8
 夑 ㄒㄧㄝˋ xie4 vu,4 utf8
-屉 ㄒㄧㄝˋ xie4 vu,4 utf8
 屓 ㄒㄧㄝˋ xie4 vu,4 utf8
 屟 ㄒㄧㄝˋ xie4 vu,4 utf8
 徢 ㄒㄧㄝˋ xie4 vu,4 utf8
@@ -21173,12 +20556,8 @@
 䦖 ㄒㄧㄝˊ xie2 vu,6 utf8
 䩐 ㄒㄧㄝˊ xie2 vu,6 utf8
 䩤 ㄒㄧㄝˊ xie2 vu,6 utf8
-协 ㄒㄧㄝˊ xie2 vu,6 utf8
-叶 ㄒㄧㄝˊ xie2 vu,6 utf8
 峫 ㄒㄧㄝˊ xie2 vu,6 utf8
 恊 ㄒㄧㄝˊ xie2 vu,6 utf8
-挟 ㄒㄧㄝˊ xie2 vu,6 utf8
-携 ㄒㄧㄝˊ xie2 vu,6 utf8
 擕 ㄒㄧㄝˊ xie2 vu,6 utf8
 旪 ㄒㄧㄝˊ xie2 vu,6 utf8
 綇 ㄒㄧㄝˊ xie2 vu,6 utf8
@@ -21264,7 +20643,6 @@
 騂 ㄒㄧㄥ xing vu/ big5
 煋 ㄒㄧㄥ xing vu/ big5
 瑆 ㄒㄧㄥ xing vu/ big5
-胜 ㄒㄧㄥ xing vu/ big5
 垶 ㄒㄧㄥ xing vu/ big5
 蛵 ㄒㄧㄥ xing vu/ big5
 觲 ㄒㄧㄥ xing vu/ big5
@@ -21386,12 +20764,10 @@
 䙲 ㄒㄧㄢ xian vu0 utf8
 䙴 ㄒㄧㄢ xian vu0 utf8
 䯭 ㄒㄧㄢ xian vu0 utf8
-姗 ㄒㄧㄢ xian vu0 utf8
 嬜 ㄒㄧㄢ xian vu0 utf8
 彡 ㄒㄧㄢ xian vu0 utf8
 欦 ㄒㄧㄢ xian vu0 utf8
 箲 ㄒㄧㄢ xian vu0 utf8
-籼 ㄒㄧㄢ xian vu0 utf8
 縇 ㄒㄧㄢ xian vu0 utf8
 纎 ㄒㄧㄢ xian vu0 utf8
 苮 ㄒㄧㄢ xian vu0 utf8
@@ -21479,7 +20855,6 @@
 撊 ㄒㄧㄢˋ xian4 vu04 big5
 錎 ㄒㄧㄢˋ xian4 vu04 big5
 姭 ㄒㄧㄢˋ xian4 vu04 big5
-献 ㄒㄧㄢˋ xian4 vu04 big5e
 見 ㄒㄧㄢˋ xian4 vu04 big5
 㺌 ㄒㄧㄢˋ xian4 vu04 utf8
 䁂 ㄒㄧㄢˋ xian4 vu04 utf8
@@ -21614,7 +20989,6 @@
 憙 ㄒㄧˇ xi3 vu3 utf8
 杫 ㄒㄧˇ xi3 vu3 utf8
 橲 ㄒㄧˇ xi3 vu3 utf8
-玺 ㄒㄧˇ xi3 vu3 utf8
 簛 ㄒㄧˇ xi3 vu3 utf8
 籭 ㄒㄧˇ xi3 vu3 utf8
 糦 ㄒㄧˇ xi3 vu3 utf8
@@ -21688,11 +21062,8 @@
 嚱 ㄒㄧˋ xi4 vu4 utf8
 墍 ㄒㄧˋ xi4 vu4 utf8
 屓 ㄒㄧˋ xi4 vu4 utf8
-忾 ㄒㄧˋ xi4 vu4 utf8
 憘 ㄒㄧˋ xi4 vu4 utf8
 憙 ㄒㄧˋ xi4 vu4 utf8
-戏 ㄒㄧˋ xi4 vu4 utf8
-戯 ㄒㄧˋ xi4 vu4 utf8
 戱 ㄒㄧˋ xi4 vu4 utf8
 椞 ㄒㄧˋ xi4 vu4 utf8
 欪 ㄒㄧˋ xi4 vu4 utf8
@@ -21727,7 +21098,6 @@
 嶍 ㄒㄧˊ xi2 vu6 big5
 螅 ㄒㄧˊ xi2 vu6 big5
 鰼 ㄒㄧˊ xi2 vu6 big5
-腊 ㄒㄧˊ xi2 vu6 big5
 槢 ㄒㄧˊ xi2 vu6 big5
 焟 ㄒㄧˊ xi2 vu6 big5
 謵 ㄒㄧˊ xi2 vu6 big5
@@ -21754,7 +21124,6 @@
 䫣 ㄒㄧˊ xi2 vu6 utf8
 憇 ㄒㄧˊ xi2 vu6 utf8
 漝 ㄒㄧˊ xi2 vu6 utf8
-猎 ㄒㄧˊ xi2 vu6 utf8
 蒵 ㄒㄧˊ xi2 vu6 utf8
 趘 ㄒㄧˊ xi2 vu6 utf8
 趞 ㄒㄧˊ xi2 vu6 utf8
@@ -21771,7 +21140,6 @@
 㗿 ㄒㄧㄚ xia vu8 utf8
 㰨 ㄒㄧㄚ xia vu8 utf8
 傄 ㄒㄧㄚ xia vu8 utf8
-虾 ㄒㄧㄚ xia vu8 utf8
 谺 ㄒㄧㄚ xia vu8 utf8
 豄 ㄒㄧㄚ xia vu8 utf8
 閕 ㄒㄧㄚ xia vu8 utf8
@@ -21791,8 +21159,6 @@
 㰰 ㄒㄧㄚˋ xia4 vu84 utf8
 㰺 ㄒㄧㄚˋ xia4 vu84 utf8
 丅 ㄒㄧㄚˋ xia4 vu84 utf8
-厦 ㄒㄧㄚˋ xia4 vu84 utf8
-吓 ㄒㄧㄚˋ xia4 vu84 utf8
 懗 ㄒㄧㄚˋ xia4 vu84 utf8
 昰 ㄒㄧㄚˋ xia4 vu84 utf8
 疜 ㄒㄧㄚˋ xia4 vu84 utf8
@@ -21842,13 +21208,9 @@
 䠍 ㄒㄧㄚˊ xia2 vu86 utf8
 䦖 ㄒㄧㄚˊ xia2 vu86 utf8
 䫗 ㄒㄧㄚˊ xia2 vu86 utf8
-侠 ㄒㄧㄚˊ xia2 vu86 utf8
 叚 ㄒㄧㄚˊ xia2 vu86 utf8
-峡 ㄒㄧㄚˊ xia2 vu86 utf8
-挟 ㄒㄧㄚˊ xia2 vu86 utf8
 捾 ㄒㄧㄚˊ xia2 vu86 utf8
 炠 ㄒㄧㄚˊ xia2 vu86 utf8
-狭 ㄒㄧㄚˊ xia2 vu86 utf8
 睱 ㄒㄧㄚˊ xia2 vu86 utf8
 稭 ㄒㄧㄚˊ xia2 vu86 utf8
 筪 ㄒㄧㄚˊ xia2 vu86 utf8
@@ -21857,7 +21219,6 @@
 衺 ㄒㄧㄚˊ xia2 vu86 utf8
 輨 ㄒㄧㄚˊ xia2 vu86 utf8
 鎋 ㄒㄧㄚˊ xia2 vu86 utf8
-陕 ㄒㄧㄚˊ xia2 vu86 utf8
 陿 ㄒㄧㄚˊ xia2 vu86 utf8
 𢘉 ㄒㄧㄚˊ xia2 vu86 utf8
 𤲍 ㄒㄧㄚˊ xia2 vu86 utf8
@@ -21898,7 +21259,6 @@
 㗽 ㄒㄧㄤˇ xiang3 vu;3 utf8
 䧐 ㄒㄧㄤˇ xiang3 vu;3 utf8
 亯 ㄒㄧㄤˇ xiang3 vu;3 utf8
-响 ㄒㄧㄤˇ xiang3 vu;3 utf8
 畗 ㄒㄧㄤˇ xiang3 vu;3 utf8
 銄 ㄒㄧㄤˇ xiang3 vu;3 utf8
 鑜 ㄒㄧㄤˇ xiang3 vu;3 utf8
@@ -22053,7 +21413,6 @@
 㵿 ㄒㄧㄠˋ xiao4 vul4 utf8
 㶅 ㄒㄧㄠˋ xiao4 vul4 utf8
 俲 ㄒㄧㄠˋ xiao4 vul4 utf8
-关 ㄒㄧㄠˋ xiao4 vul4 utf8
 効 ㄒㄧㄠˋ xiao4 vul4 utf8
 咲 ㄒㄧㄠˋ xiao4 vul4 utf8
 嘨 ㄒㄧㄠˋ xiao4 vul4 utf8
@@ -22068,8 +21427,6 @@
 笅 ㄒㄧㄠˊ xiao2 vul6 big5
 郩 ㄒㄧㄠˊ xiao2 vul6 big5
 䋂 ㄒㄧㄠˊ xiao2 vul6 utf8
-学 ㄒㄧㄠˊ xiao2 vul6 utf8
-胶 ㄒㄧㄠˊ xiao2 vul6 utf8
 訤 ㄒㄧㄠˊ xiao2 vul6 utf8
 誵 ㄒㄧㄠˊ xiao2 vul6 utf8
 𠴳 ㄒㄧㄠˊ xiao2 vul6 utf8
@@ -22099,7 +21456,6 @@
 㛙 ㄒㄧㄣ xin vup utf8
 㣺 ㄒㄧㄣ xin vup utf8
 䛥 ㄒㄧㄣ xin vup utf8
-亲 ㄒㄧㄣ xin vup utf8
 俽 ㄒㄧㄣ xin vup utf8
 噺 ㄒㄧㄣ xin vup utf8
 忄 ㄒㄧㄣ xin vup utf8
@@ -22131,7 +21487,6 @@
 伩 ㄒㄧㄣˋ xin4 vup4 utf8
 卂 ㄒㄧㄣˋ xin4 vup4 utf8
 脪 ㄒㄧㄣˋ xin4 vup4 utf8
-衅 ㄒㄧㄣˋ xin4 vup4 utf8
 訫 ㄒㄧㄣˋ xin4 vup4 utf8
 軐 ㄒㄧㄣˋ xin4 vup4 utf8
 顖 ㄒㄧㄣˋ xin4 vup4 utf8
@@ -22168,10 +21523,8 @@
 酘 ㄊㄡˊ tou2 w.6 big5
 䫁 ㄊㄡˊ tou2 w.6 utf8
 坄 ㄊㄡˊ tou2 w.6 utf8
-头 ㄊㄡˊ tou2 w.6 utf8
 𡷠 ㄊㄡˊ tou2 w.6 utf8
 頭 ㄊㄡ˙ tou5 w.7 big5
-头 ㄊㄡ˙ tou5 w.7 utf8
 駦 ㄊㄥ teng w/ utf8
 驣 ㄊㄥ teng w/ utf8
 鼟 ㄊㄥ teng w/ utf8
@@ -22209,7 +21562,6 @@
 㴂 ㄊㄢ tan w0 utf8
 噒 ㄊㄢ tan w0 utf8
 擹 ㄊㄢ tan w0 utf8
-滩 ㄊㄢ tan w0 utf8
 舚 ㄊㄢ tan w0 utf8
 𣲹 ㄊㄢ tan w0 utf8
 坦 ㄊㄢˇ tan3 w03 big5
@@ -22231,7 +21583,6 @@
 䞡 ㄊㄢˇ tan3 w03 utf8
 䦔 ㄊㄢˇ tan3 w03 utf8
 憻 ㄊㄢˇ tan3 w03 utf8
-毡 ㄊㄢˇ tan3 w03 utf8
 氊 ㄊㄢˇ tan3 w03 utf8
 璮 ㄊㄢˇ tan3 w03 utf8
 𣰋 ㄊㄢˇ tan3 w03 utf8
@@ -22246,8 +21597,6 @@
 湠 ㄊㄢˋ tan4 w04 big5
 羰 ㄊㄢˋ tan4 w04 big5
 㶒 ㄊㄢˋ tan4 w04 utf8
-叹 ㄊㄢˋ tan4 w04 utf8
-欢 ㄊㄢˋ tan4 w04 utf8
 舚 ㄊㄢˋ tan4 w04 utf8
 談 ㄊㄢˊ tan2 w06 big5
 彈 ㄊㄢˊ tan2 w06 big5
@@ -22282,15 +21631,12 @@
 䃪 ㄊㄢˊ tan2 w06 utf8
 䉡 ㄊㄢˊ tan2 w06 utf8
 䜖 ㄊㄢˊ tan2 w06 utf8
-坛 ㄊㄢˊ tan2 w06 utf8
 墰 ㄊㄢˊ tan2 w06 utf8
 墵 ㄊㄢˊ tan2 w06 utf8
 壜 ㄊㄢˊ tan2 w06 utf8
-弹 ㄊㄢˊ tan2 w06 utf8
 弾 ㄊㄢˊ tan2 w06 utf8
 罎 ㄊㄢˊ tan2 w06 utf8
 聅 ㄊㄢˊ tan2 w06 utf8
-胆 ㄊㄢˊ tan2 w06 utf8
 醈 ㄊㄢˊ tan2 w06 utf8
 𠻪 ㄊㄢˊ tan2 w06 utf8
 它 ㄊㄚ ta w8 big5
@@ -22374,7 +21720,6 @@
 譶 ㄊㄚˋ ta4 w84 utf8
 蹹 ㄊㄚˋ ta4 w84 utf8
 躢 ㄊㄚˋ ta4 w84 utf8
-达 ㄊㄚˋ ta4 w84 utf8
 迏 ㄊㄚˋ ta4 w84 utf8
 鮙 ㄊㄚˋ ta4 w84 utf8
 龖 ㄊㄚˋ ta4 w84 utf8
@@ -22523,7 +21868,6 @@
 㻬 ㄊㄨ tu wj utf8
 庩 ㄊㄨ tu wj utf8
 痜 ㄊㄨ tu wj utf8
-秃 ㄊㄨ tu wj utf8
 𠫓 ㄊㄨ tu wj utf8
 𢬳 ㄊㄨ tu wj utf8
 通 ㄊㄨㄥ tong wj/ big5
@@ -22551,7 +21895,6 @@
 衕 ㄊㄨㄥˋ tong4 wj/4 big5
 慟 ㄊㄨㄥˋ tong4 wj/4 big5
 蘳 ㄊㄨㄥˋ tong4 wj/4 big5
-冈 ㄊㄨㄥˋ tong4 wj/4 utf8
 憅 ㄊㄨㄥˋ tong4 wj/4 utf8
 同 ㄊㄨㄥˊ tong2 wj/6 big5
 童 ㄊㄨㄥˊ tong2 wj/6 big5
@@ -22601,12 +21944,10 @@
 䱰 ㄊㄨㄥˊ tong2 wj/6 utf8
 䳋 ㄊㄨㄥˊ tong2 wj/6 utf8
 䴀 ㄊㄨㄥˊ tong2 wj/6 utf8
-冈 ㄊㄨㄥˊ tong2 wj/6 utf8
 勭 ㄊㄨㄥˊ tong2 wj/6 utf8
 峝 ㄊㄨㄥˊ tong2 wj/6 utf8
 庝 ㄊㄨㄥˊ tong2 wj/6 utf8
 晍 ㄊㄨㄥˊ tong2 wj/6 utf8
-烛 ㄊㄨㄥˊ tong2 wj/6 utf8
 燑 ㄊㄨㄥˊ tong2 wj/6 utf8
 眮 ㄊㄨㄥˊ tong2 wj/6 utf8
 硧 ㄊㄨㄥˊ tong2 wj/6 utf8
@@ -22634,7 +21975,6 @@
 槫 ㄊㄨㄢˊ tuan2 wj06 big5
 㩛 ㄊㄨㄢˊ tuan2 wj06 utf8
 団 ㄊㄨㄢˊ tuan2 wj06 utf8
-园 ㄊㄨㄢˊ tuan2 wj06 utf8
 檲 ㄊㄨㄢˊ tuan2 wj06 utf8
 䜝 ㄊㄨㄢˇ tuan3 wj03 utf8
 疃 ㄊㄨㄢˇ tuan3 wj03 utf8
@@ -22725,14 +22065,11 @@
 魠 ㄊㄨㄛ tuo wji big5
 䂝 ㄊㄨㄛ tuo wji utf8
 拕 ㄊㄨㄛ tuo wji utf8
-捝 ㄊㄨㄛ tuo wji utf8
 杔 ㄊㄨㄛ tuo wji utf8
-棁 ㄊㄨㄛ tuo wji utf8
 汑 ㄊㄨㄛ tuo wji utf8
 涶 ㄊㄨㄛ tuo wji utf8
 炧 ㄊㄨㄛ tuo wji utf8
 炨 ㄊㄨㄛ tuo wji utf8
-脱 ㄊㄨㄛ tuo wji utf8
 妥 ㄊㄨㄛˇ tuo3 wji3 big5
 橢 ㄊㄨㄛˇ tuo3 wji3 big5
 撱 ㄊㄨㄛˇ tuo3 wji3 big5
@@ -22741,7 +22078,6 @@
 㛂 ㄊㄨㄛˇ tuo3 wji3 utf8
 媠 ㄊㄨㄛˇ tuo3 wji3 utf8
 楕 ㄊㄨㄛˇ tuo3 wji3 utf8
-脱 ㄊㄨㄛˇ tuo3 wji3 utf8
 鋖 ㄊㄨㄛˇ tuo3 wji3 utf8
 鵎 ㄊㄨㄛˇ tuo3 wji3 utf8
 𡜮 ㄊㄨㄛˇ tuo3 wji3 utf8
@@ -22808,9 +22144,6 @@
 駾 ㄊㄨㄟˋ tui4 wjo4 big5
 螁 ㄊㄨㄟˋ tui4 wjo4 big5
 娧 ㄊㄨㄟˋ tui4 wjo4 utf8
-捝 ㄊㄨㄟˋ tui4 wjo4 utf8
-脱 ㄊㄨㄟˋ tui4 wjo4 utf8
-蜕 ㄊㄨㄟˋ tui4 wjo4 utf8
 褃 ㄊㄨㄟˋ tui4 wjo4 utf8
 頹 ㄊㄨㄟˊ tui2 wjo6 big5
 穨 ㄊㄨㄟˊ tui2 wjo6 big5
@@ -22834,14 +22167,12 @@
 啍 ㄊㄨㄣ tun wjp big5
 涒 ㄊㄨㄣ tun wjp big5
 旽 ㄊㄨㄣ tun wjp big5
-吴 ㄊㄨㄣ tun wjp utf8
 呑 ㄊㄨㄣ tun wjp utf8
 噋 ㄊㄨㄣ tun wjp utf8
 朜 ㄊㄨㄣ tun wjp utf8
 黗 ㄊㄨㄣ tun wjp utf8
 𧑒 ㄊㄨㄣ tun wjp utf8
 汆 ㄊㄨㄣˇ tun3 wjp3 big5
-吨 ㄊㄨㄣˇ tun3 wjp3 big5
 畽 ㄊㄨㄣˇ tun3 wjp3 big5
 疃 ㄊㄨㄣˇ tun3 wjp3 utf8
 褪 ㄊㄨㄣˋ tun4 wjp4 big5
@@ -22855,7 +22186,6 @@
 魨 ㄊㄨㄣˊ tun2 wjp6 big5
 忳 ㄊㄨㄣˊ tun2 wjp6 big5
 芚 ㄊㄨㄣˊ tun2 wjp6 big5
-吨 ㄊㄨㄣˊ tun2 wjp6 big5
 拵 ㄊㄨㄣˊ tun2 wjp6 big5
 㩔 ㄊㄨㄣˊ tun2 wjp6 utf8
 㹠 ㄊㄨㄣˊ tun2 wjp6 utf8
@@ -22902,7 +22232,6 @@
 䤾 ㄊㄠ tao wl utf8
 夲 ㄊㄠ tao wl utf8
 夵 ㄊㄠ tao wl utf8
-涛 ㄊㄠ tao wl utf8
 瑫 ㄊㄠ tao wl utf8
 縧 ㄊㄠ tao wl utf8
 詜 ㄊㄠ tao wl utf8
@@ -22936,7 +22265,6 @@
 鋾 ㄊㄠˊ tao2 wl6 big5
 㲈 ㄊㄠˊ tao2 wl6 utf8
 䛬 ㄊㄠˊ tao2 wl6 utf8
-涛 ㄊㄠˊ tao2 wl6 utf8
 裪 ㄊㄠˊ tao2 wl6 utf8
 迯 ㄊㄠˊ tao2 wl6 utf8
 鞉 ㄊㄠˊ tao2 wl6 utf8
@@ -23063,7 +22391,6 @@
 餂 ㄊㄧㄢˇ tian3 wu03 big5
 賟 ㄊㄧㄢˇ tian3 wu03 big5
 悿 ㄊㄧㄢˇ tian3 wu03 big5
-蚕 ㄊㄧㄢˇ tian3 wu03 big5
 晪 ㄊㄧㄢˇ tian3 wu03 big5
 痶 ㄊㄧㄢˇ tian3 wu03 big5
 㙉 ㄊㄧㄢˇ tian3 wu03 utf8
@@ -23109,7 +22436,6 @@
 甛 ㄊㄧㄢˊ tian2 wu06 utf8
 胋 ㄊㄧㄢˊ tian2 wu06 utf8
 體 ㄊㄧˇ ti3 wu3 big5
-体 ㄊㄧˇ ti3 wu3 big5
 綈 ㄊㄧˇ ti3 wu3 big5
 䌡 ㄊㄧˇ ti3 wu3 utf8
 䪆 ㄊㄧˇ ti3 wu3 utf8
@@ -23148,13 +22474,11 @@
 䶏 ㄊㄧˋ ti4 wu4 utf8
 䶑 ㄊㄧˋ ti4 wu4 utf8
 嚔 ㄊㄧˋ ti4 wu4 utf8
-屉 ㄊㄧˋ ti4 wu4 utf8
 屟 ㄊㄧˋ ti4 wu4 utf8
 惖 ㄊㄧˋ ti4 wu4 utf8
 戻 ㄊㄧˋ ti4 wu4 utf8
 挮 ㄊㄧˋ ti4 wu4 utf8
 歒 ㄊㄧˋ ti4 wu4 utf8
-达 ㄊㄧˋ ti4 wu4 utf8
 迏 ㄊㄧˋ ti4 wu4 utf8
 逷 ㄊㄧˋ ti4 wu4 utf8
 鐟 ㄊㄧˋ ti4 wu4 utf8
@@ -23241,7 +22565,6 @@
 窱 ㄊㄧㄠˋ tiao4 wul4 big5
 脁 ㄊㄧㄠˋ tiao4 wul4 big5
 䟭 ㄊㄧㄠˋ tiao4 wul4 utf8
-粜 ㄊㄧㄠˋ tiao4 wul4 utf8
 條 ㄊㄧㄠˊ tiao2 wul6 big5
 調 ㄊㄧㄠˊ tiao2 wul6 big5
 笤 ㄊㄧㄠˊ tiao2 wul6 big5
@@ -23263,7 +22586,6 @@
 䳂 ㄊㄧㄠˊ tiao2 wul6 utf8
 岹 ㄊㄧㄠˊ tiao2 wul6 utf8
 朷 ㄊㄧㄠˊ tiao2 wul6 utf8
-条 ㄊㄧㄠˊ tiao2 wul6 utf8
 樤 ㄊㄧㄠˊ tiao2 wul6 utf8
 縧 ㄊㄧㄠˊ tiao2 wul6 utf8
 萔 ㄊㄧㄠˊ tiao2 wul6 utf8
@@ -23310,10 +22632,7 @@
 䫫 ㄌㄡˊ lou2 x.6 utf8
 䮫 ㄌㄡˊ lou2 x.6 utf8
 䱾 ㄌㄡˊ lou2 x.6 utf8
-偻 ㄌㄡˊ lou2 x.6 utf8
 剅 ㄌㄡˊ lou2 x.6 utf8
-娄 ㄌㄡˊ lou2 x.6 utf8
-楼 ㄌㄡˊ lou2 x.6 utf8
 瘻 ㄌㄡˊ lou2 x.6 utf8
 軁 ㄌㄡˊ lou2 x.6 utf8
 遱 ㄌㄡˊ lou2 x.6 utf8
@@ -23375,7 +22694,6 @@
 㱫 ㄌㄢˋ lan4 x04 utf8
 䃹 ㄌㄢˋ lan4 x04 utf8
 䌫 ㄌㄢˋ lan4 x04 utf8
-乱 ㄌㄢˋ lan4 x04 utf8
 啉 ㄌㄢˋ lan4 x04 utf8
 爤 ㄌㄢˋ lan4 x04 utf8
 瓓 ㄌㄢˋ lan4 x04 utf8
@@ -23448,7 +22766,6 @@
 鑞 ㄌㄚˋ la4 x84 big5
 辣 ㄌㄚˋ la4 x84 big5
 剌 ㄌㄚˋ la4 x84 big5
-腊 ㄌㄚˋ la4 x84 big5
 落 ㄌㄚˋ la4 x84 big5
 鬎 ㄌㄚˋ la4 x84 big5
 瘌 ㄌㄚˋ la4 x84 big5
@@ -23488,10 +22805,8 @@
 䚅 ㄌㄞˋ lai4 x94 utf8
 倈 ㄌㄞˋ lai4 x94 utf8
 勑 ㄌㄞˋ lai4 x94 utf8
-厉 ㄌㄞˋ lai4 x94 utf8
 婡 ㄌㄞˋ lai4 x94 utf8
 攋 ㄌㄞˋ lai4 x94 utf8
-来 ㄌㄞˋ lai4 x94 utf8
 櫴 ㄌㄞˋ lai4 x94 utf8
 瀬 ㄌㄞˋ lai4 x94 utf8
 逨 ㄌㄞˋ lai4 x94 utf8
@@ -23519,7 +22834,6 @@
 倈 ㄌㄞˊ lai2 x96 utf8
 勑 ㄌㄞˊ lai2 x96 utf8
 婡 ㄌㄞˊ lai2 x96 utf8
-来 ㄌㄞˊ lai2 x96 utf8
 猍 ㄌㄞˊ lai2 x96 utf8
 琜 ㄌㄞˊ lai2 x96 utf8
 筙 ㄌㄞˊ lai2 x96 utf8
@@ -23655,14 +22969,12 @@
 霳 ㄌㄨㄥˊ long2 xj/6 utf8
 驡 ㄌㄨㄥˊ long2 xj/6 utf8
 龓 ㄌㄨㄥˊ long2 xj/6 utf8
-龙 ㄌㄨㄥˊ long2 xj/6 utf8
 卵 ㄌㄨㄢˇ luan3 xj03 big5
 㤻 ㄌㄨㄢˇ luan3 xj03 utf8
 卝 ㄌㄨㄢˇ luan3 xj03 utf8
 亂 ㄌㄨㄢˋ luan4 xj04 big5
 薍 ㄌㄨㄢˋ luan4 xj04 big5
 乨 ㄌㄨㄢˋ luan4 xj04 utf8
-乱 ㄌㄨㄢˋ luan4 xj04 utf8
 灓 ㄌㄨㄢˋ luan4 xj04 utf8
 釠 ㄌㄨㄢˋ luan4 xj04 utf8
 巒 ㄌㄨㄢˊ luan2 xj06 big5
@@ -23681,13 +22993,7 @@
 㡩 ㄌㄨㄢˊ luan2 xj06 utf8
 㱍 ㄌㄨㄢˊ luan2 xj06 utf8
 圝 ㄌㄨㄢˊ luan2 xj06 utf8
-孪 ㄌㄨㄢˊ luan2 xj06 utf8
-峦 ㄌㄨㄢˊ luan2 xj06 utf8
-栾 ㄌㄨㄢˊ luan2 xj06 utf8
-滦 ㄌㄨㄢˊ luan2 xj06 utf8
 灓 ㄌㄨㄢˊ luan2 xj06 utf8
-脔 ㄌㄨㄢˊ luan2 xj06 utf8
-銮 ㄌㄨㄢˊ luan2 xj06 utf8
 鵉 ㄌㄨㄢˊ luan2 xj06 utf8
 魯 ㄌㄨˇ lu3 xj3 big5
 虜 ㄌㄨˇ lu3 xj3 big5
@@ -23703,7 +23009,6 @@
 擼 ㄌㄨˇ lu3 xj3 big5
 氌 ㄌㄨˇ lu3 xj3 big5
 㔪 ㄌㄨˇ lu3 xj3 utf8
-卤 ㄌㄨˇ lu3 xj3 utf8
 塷 ㄌㄨˇ lu3 xj3 utf8
 樐 ㄌㄨˇ lu3 xj3 utf8
 瀂 ㄌㄨˇ lu3 xj3 utf8
@@ -23772,12 +23077,8 @@
 圥 ㄌㄨˋ lu4 xj4 utf8
 娽 ㄌㄨˋ lu4 xj4 utf8
 峍 ㄌㄨˋ lu4 xj4 utf8
-录 ㄌㄨˋ lu4 xj4 utf8
 椂 ㄌㄨˋ lu4 xj4 utf8
 樚 ㄌㄨˋ lu4 xj4 utf8
-渌 ㄌㄨˋ lu4 xj4 utf8
-禄 ㄌㄨˋ lu4 xj4 utf8
-箓 ㄌㄨˋ lu4 xj4 utf8
 簵 ㄌㄨˋ lu4 xj4 utf8
 簶 ㄌㄨˋ lu4 xj4 utf8
 緑 ㄌㄨˋ lu4 xj4 utf8
@@ -23815,11 +23116,8 @@
 蠦 ㄌㄨˊ lu2 xj6 big5
 纑 ㄌㄨˊ lu2 xj6 big5
 㭔 ㄌㄨˊ lu2 xj6 utf8
-庐 ㄌㄨˊ lu2 xj6 utf8
-炉 ㄌㄨˊ lu2 xj6 utf8
 瓐 ㄌㄨˊ lu2 xj6 utf8
 矑 ㄌㄨˊ lu2 xj6 utf8
-芦 ㄌㄨˊ lu2 xj6 utf8
 髗 ㄌㄨˊ lu2 xj6 utf8
 魲 ㄌㄨˊ lu2 xj6 utf8
 黸 ㄌㄨˊ lu2 xj6 utf8
@@ -23893,9 +23191,7 @@
 剆 ㄌㄨㄛˊ luo2 xji6 big5
 攞 ㄌㄨㄛˊ luo2 xji6 utf8
 纝 ㄌㄨㄛˊ luo2 xji6 utf8
-罗 ㄌㄨㄛˊ luo2 xji6 utf8
 覼 ㄌㄨㄛˊ luo2 xji6 utf8
-逻 ㄌㄨㄛˊ luo2 xji6 utf8
 頱 ㄌㄨㄛˊ luo2 xji6 utf8
 驘 ㄌㄨㄛˊ luo2 xji6 utf8
 𦣇 ㄌㄨㄛˊ luo2 xji6 utf8
@@ -23999,15 +23295,12 @@
 橯 ㄌㄠˋ lao4 xl4 big5
 僗 ㄌㄠˋ lao4 xl4 big5
 落 ㄌㄠˋ lao4 xl4 big5
-劳 ㄌㄠˋ lao4 xl4 utf8
 労 ㄌㄠˋ lao4 xl4 utf8
-唠 ㄌㄠˋ lao4 xl4 utf8
 嗠 ㄌㄠˋ lao4 xl4 utf8
 憦 ㄌㄠˋ lao4 xl4 utf8
 楽 ㄌㄠˋ lao4 xl4 utf8
 耮 ㄌㄠˋ lao4 xl4 utf8
 髝 ㄌㄠˋ lao4 xl4 utf8
-𣓿 ㄌㄠˋ lao4 xl4 utf8
 𦒨 ㄌㄠˋ lao4 xl4 utf8
 勞 ㄌㄠˊ lao2 xl6 big5
 牢 ㄌㄠˊ lao2 xl6 big5
@@ -24021,7 +23314,6 @@
 蟧 ㄌㄠˊ lao2 xl6 big5
 嶗 ㄌㄠˊ lao2 xl6 big5
 䜮 ㄌㄠˊ lao2 xl6 utf8
-劳 ㄌㄠˊ lao2 xl6 utf8
 労 ㄌㄠˊ lao2 xl6 utf8
 哰 ㄌㄠˊ lao2 xl6 utf8
 朥 ㄌㄠˊ lao2 xl6 utf8
@@ -24045,12 +23337,9 @@
 鋢 ㄌㄩㄝˋ lue4 xm,4 utf8
 孌 ㄌㄩㄢˇ lvan3 xm03 big5
 㜻 ㄌㄩㄢˇ lvan3 xm03 utf8
-脔 ㄌㄩㄢˇ lvan3 xm03 utf8
 攣 ㄌㄩㄢˊ lvan2 xm06 big5
 孿 ㄌㄩㄢˊ lvan2 xm06 big5
 㝈 ㄌㄩㄢˊ lvan2 xm06 utf8
-孪 ㄌㄩㄢˊ lvan2 xm06 utf8
-挛 ㄌㄩㄢˊ lvan2 xm06 utf8
 癴 ㄌㄩㄢˊ lvan2 xm06 utf8
 虊 ㄌㄩㄢˊ lvan2 xm06 utf8
 𤼣 ㄌㄩㄢˊ lvan2 xm06 utf8
@@ -24074,14 +23363,8 @@
 祣 ㄌㄩˇ lv3 xm3 big5
 捋 ㄌㄩˇ lv3 xm3 big5
 㜢 ㄌㄩˇ lv3 xm3 utf8
-侣 ㄌㄩˇ lv3 xm3 utf8
-吕 ㄌㄩˇ lv3 xm3 utf8
-娄 ㄌㄩˇ lv3 xm3 utf8
 寽 ㄌㄩˇ lv3 xm3 utf8
-屡 ㄌㄩˇ lv3 xm3 utf8
 捛 ㄌㄩˇ lv3 xm3 utf8
-稆 ㄌㄩˇ lv3 xm3 utf8
-褛 ㄌㄩˇ lv3 xm3 utf8
 鋶 ㄌㄩˇ lv3 xm3 utf8
 麿 ㄌㄩˇ lv3 xm3 utf8
 𢙲 ㄌㄩˇ lv3 xm3 utf8
@@ -24117,7 +23400,6 @@
 膢 ㄌㄩˊ lv2 xm6 big5
 㠠 ㄌㄩˊ lv2 xm6 utf8
 䕡 ㄌㄩˊ lv2 xm6 utf8
-娄 ㄌㄩˊ lv2 xm6 utf8
 曥 ㄌㄩˊ lv2 xm6 utf8
 爈 ㄌㄩˊ lv2 xm6 utf8
 馿 ㄌㄩˊ lv2 xm6 utf8
@@ -24159,7 +23441,6 @@
 傫 ㄌㄟˇ lei3 xo3 utf8
 厽 ㄌㄟˇ lei3 xo3 utf8
 叅 ㄌㄟˇ lei3 xo3 utf8
-垒 ㄌㄟˇ lei3 xo3 utf8
 洡 ㄌㄟˇ lei3 xo3 utf8
 癳 ㄌㄟˇ lei3 xo3 utf8
 腂 ㄌㄟˇ lei3 xo3 utf8
@@ -24190,10 +23471,8 @@
 䮑 ㄌㄟˋ lei4 xo4 utf8
 叅 ㄌㄟˋ lei4 xo4 utf8
 攂 ㄌㄟˋ lei4 xo4 utf8
-泪 ㄌㄟˋ lei4 xo4 utf8
 洡 ㄌㄟˋ lei4 xo4 utf8
 涙 ㄌㄟˋ lei4 xo4 utf8
-类 ㄌㄟˋ lei4 xo4 utf8
 錑 ㄌㄟˋ lei4 xo4 utf8
 頪 ㄌㄟˋ lei4 xo4 utf8
 𤍶 ㄌㄟˋ lei4 xo4 utf8
@@ -24275,7 +23554,6 @@
 煭 ㄌㄧㄝˋ lie4 xu,4 utf8
 爄 ㄌㄧㄝˋ lie4 xu,4 utf8
 爉 ㄌㄧㄝˋ lie4 xu,4 utf8
-猎 ㄌㄧㄝˋ lie4 xu,4 utf8
 聗 ㄌㄧㄝˋ lie4 xu,4 utf8
 𠺅 ㄌㄧㄝˋ lie4 xu,4 utf8
 𤌣 ㄌㄧㄝˋ lie4 xu,4 utf8
@@ -24351,7 +23629,6 @@
 䝀 ㄌㄧㄡˊ liu2 xu.6 utf8
 䱖 ㄌㄧㄡˊ liu2 xu.6 utf8
 䶉 ㄌㄧㄡˊ liu2 xu.6 utf8
-刘 ㄌㄧㄡˊ liu2 xu.6 utf8
 嚠 ㄌㄧㄡˊ liu2 xu.6 utf8
 旈 ㄌㄧㄡˊ liu2 xu.6 utf8
 橊 ㄌㄧㄡˊ liu2 xu.6 utf8
@@ -24416,7 +23693,6 @@
 霝 ㄌㄧㄥˊ ling2 xu/6 big5
 鯪 ㄌㄧㄥˊ ling2 xu/6 big5
 醽 ㄌㄧㄥˊ ling2 xu/6 big5
-岭 ㄌㄧㄥˊ ling2 xu/6 big5
 昤 ㄌㄧㄥˊ ling2 xu/6 big5
 澪 ㄌㄧㄥˊ ling2 xu/6 big5
 呬 ㄌㄧㄥˊ ling2 xu/6 big5
@@ -24430,7 +23706,6 @@
 笭 ㄌㄧㄥˊ ling2 xu/6 big5
 裬 ㄌㄧㄥˊ ling2 xu/6 big5
 蘦 ㄌㄧㄥˊ ling2 xu/6 big5
-怜 ㄌㄧㄥˊ ling2 xu/6 big5
 婈 ㄌㄧㄥˊ ling2 xu/6 big5
 駖 ㄌㄧㄥˊ ling2 xu/6 big5
 蕶 ㄌㄧㄥˊ ling2 xu/6 big5
@@ -24446,7 +23721,6 @@
 孁 ㄌㄧㄥˊ ling2 xu/6 utf8
 岺 ㄌㄧㄥˊ ling2 xu/6 utf8
 朎 ㄌㄧㄥˊ ling2 xu/6 utf8
-灵 ㄌㄧㄥˊ ling2 xu/6 utf8
 燯 ㄌㄧㄥˊ ling2 xu/6 utf8
 祾 ㄌㄧㄥˊ ling2 xu/6 utf8
 秢 ㄌㄧㄥˊ ling2 xu/6 utf8
@@ -24459,7 +23733,6 @@
 霛 ㄌㄧㄥˊ ling2 xu/6 utf8
 魿 ㄌㄧㄥˊ ling2 xu/6 utf8
 麢 ㄌㄧㄥˊ ling2 xu/6 utf8
-麦 ㄌㄧㄥˊ ling2 xu/6 utf8
 龗 ㄌㄧㄥˊ ling2 xu/6 utf8
 𠻱 ㄌㄧㄥˊ ling2 xu/6 utf8
 𨩖 ㄌㄧㄥˊ ling2 xu/6 utf8
@@ -24501,8 +23774,6 @@
 䆂 ㄌㄧㄢˋ lian4 xu04 utf8
 媡 ㄌㄧㄢˋ lian4 xu04 utf8
 徚 ㄌㄧㄢˋ lian4 xu04 utf8
-恋 ㄌㄧㄢˋ lian4 xu04 utf8
-挛 ㄌㄧㄢˋ lian4 xu04 utf8
 瑓 ㄌㄧㄢˋ lian4 xu04 utf8
 稴 ㄌㄧㄢˋ lian4 xu04 utf8
 纞 ㄌㄧㄢˋ lian4 xu04 utf8
@@ -24602,7 +23873,6 @@
 䧉 ㄌㄧˇ li3 xu3 utf8
 峢 ㄌㄧˇ li3 xu3 utf8
 峲 ㄌㄧˇ li3 xu3 utf8
-礼 ㄌㄧˇ li3 xu3 utf8
 蟸 ㄌㄧˇ li3 xu3 utf8
 𠠫 ㄌㄧˇ li3 xu3 utf8
 力 ㄌㄧˋ li4 xu4 big5
@@ -24722,12 +23992,8 @@
 䡃 ㄌㄧˋ li4 xu4 utf8
 䣓 ㄌㄧˋ li4 xu4 utf8
 䰜 ㄌㄧˋ li4 xu4 utf8
-丽 ㄌㄧˋ li4 xu4 utf8
 傈 ㄌㄧˋ li4 xu4 utf8
 凓 ㄌㄧˋ li4 xu4 utf8
-励 ㄌㄧˋ li4 xu4 utf8
-历 ㄌㄧˋ li4 xu4 utf8
-厉 ㄌㄧˋ li4 xu4 utf8
 叓 ㄌㄧˋ li4 xu4 utf8
 囇 ㄌㄧˋ li4 xu4 utf8
 婯 ㄌㄧˋ li4 xu4 utf8
@@ -24752,7 +24018,6 @@
 礰 ㄌㄧˋ li4 xu4 utf8
 纅 ㄌㄧˋ li4 xu4 utf8
 茘 ㄌㄧˋ li4 xu4 utf8
-莅 ㄌㄧˋ li4 xu4 utf8
 蛠 ㄌㄧˋ li4 xu4 utf8
 蠇 ㄌㄧˋ li4 xu4 utf8
 鉝 ㄌㄧˋ li4 xu4 utf8
@@ -24797,7 +24062,6 @@
 蘺 ㄌㄧˊ li2 xu6 big5
 剺 ㄌㄧˊ li2 xu6 big5
 喱 ㄌㄧˊ li2 xu6 big5
-篱 ㄌㄧˊ li2 xu6 big5
 醨 ㄌㄧˊ li2 xu6 big5
 鱺 ㄌㄧˊ li2 xu6 big5
 劙 ㄌㄧˊ li2 xu6 big5
@@ -24833,7 +24097,6 @@
 䣓 ㄌㄧˊ li2 xu6 utf8
 䱘 ㄌㄧˊ li2 xu6 utf8
 䵩 ㄌㄧˊ li2 xu6 utf8
-丽 ㄌㄧˊ li2 xu6 utf8
 刕 ㄌㄧˊ li2 xu6 utf8
 剓 ㄌㄧˊ li2 xu6 utf8
 嚟 ㄌㄧˊ li2 xu6 utf8
@@ -24862,20 +24125,15 @@
 𥌛 ㄌㄧˊ li2 xu6 utf8
 哩 ㄌㄧ˙ li5 xu7 big5
 倆 ㄌㄧㄚˇ lia3 xu83 big5
-俩 ㄌㄧㄚˇ lia3 xu83 utf8
 兩 ㄌㄧㄤˇ liang3 xu;3 big5
 倆 ㄌㄧㄤˇ liang3 xu;3 big5
 魎 ㄌㄧㄤˇ liang3 xu;3 big5
 緉 ㄌㄧㄤˇ liang3 xu;3 big5
 裲 ㄌㄧㄤˇ liang3 xu;3 big5
 両 ㄌㄧㄤˇ liang3 xu;3 utf8
-两 ㄌㄧㄤˇ liang3 xu;3 utf8
-俩 ㄌㄧㄤˇ liang3 xu;3 utf8
 刄 ㄌㄧㄤˇ liang3 xu;3 utf8
 匁 ㄌㄧㄤˇ liang3 xu;3 utf8
-唡 ㄌㄧㄤˇ liang3 xu;3 utf8
 蜽 ㄌㄧㄤˇ liang3 xu;3 utf8
-魉 ㄌㄧㄤˇ liang3 xu;3 utf8
 量 ㄌㄧㄤˋ liang4 xu;4 big5
 亮 ㄌㄧㄤˋ liang4 xu;4 big5
 諒 ㄌㄧㄤˋ liang4 xu;4 big5
@@ -24890,9 +24148,7 @@
 㔀 ㄌㄧㄤˋ liang4 xu;4 utf8
 䁁 ㄌㄧㄤˋ liang4 xu;4 utf8
 両 ㄌㄧㄤˋ liang4 xu;4 utf8
-两 ㄌㄧㄤˋ liang4 xu;4 utf8
 傹 ㄌㄧㄤˋ liang4 xu;4 utf8
-凉 ㄌㄧㄤˋ liang4 xu;4 utf8
 哴 ㄌㄧㄤˋ liang4 xu;4 utf8
 煷 ㄌㄧㄤˋ liang4 xu;4 utf8
 良 ㄌㄧㄤˊ liang2 xu;6 big5
@@ -24909,10 +24165,8 @@
 駺 ㄌㄧㄤˊ liang2 xu;6 big5
 㹁 ㄌㄧㄤˊ liang2 xu;6 utf8
 䝶 ㄌㄧㄤˊ liang2 xu;6 utf8
-凉 ㄌㄧㄤˊ liang2 xu;6 utf8
 墚 ㄌㄧㄤˊ liang2 xu;6 utf8
 槺 ㄌㄧㄤˊ liang2 xu;6 utf8
-粮 ㄌㄧㄤˊ liang2 xu;6 utf8
 𢭗 ㄌㄧㄤˊ liang2 xu;6 utf8
 撩 ㄌㄧㄠ liao xul big5
 了 ㄌㄧㄠˇ liao3 xul3 big5
@@ -24998,12 +24252,9 @@
 榃 ㄌㄧㄣˇ lin3 xup3 big5
 㐭 ㄌㄧㄣˇ lin3 xup3 utf8
 㨆 ㄌㄧㄣˇ lin3 xup3 utf8
-凛 ㄌㄧㄣˇ lin3 xup3 utf8
-廪 ㄌㄧㄣˇ lin3 xup3 utf8
 撛 ㄌㄧㄣˇ lin3 xup3 utf8
 澟 ㄌㄧㄣˇ lin3 xup3 utf8
 癛 ㄌㄧㄣˇ lin3 xup3 utf8
-禀 ㄌㄧㄣˇ lin3 xup3 utf8
 吝 ㄌㄧㄣˋ lin4 xup4 big5
 躪 ㄌㄧㄣˋ lin4 xup4 big5
 藺 ㄌㄧㄣˋ lin4 xup4 big5
@@ -25119,7 +24370,6 @@
 䰵 ㄗ zi y utf8
 䲿 ㄗ zi y utf8
 亝 ㄗ zi y utf8
-兹 ㄗ zi y utf8
 嗞 ㄗ zi y utf8
 姕 ㄗ zi y utf8
 孶 ㄗ zi y utf8
@@ -25135,7 +24385,6 @@
 頿 ㄗ zi y utf8
 鰦 ㄗ zi y utf8
 鷀 ㄗ zi y utf8
-齐 ㄗ zi y utf8
 𠲿 ㄗ zi y utf8
 𥸷 ㄗ zi y utf8
 𦱳 ㄗ zi y utf8
@@ -25159,7 +24408,6 @@
 齺 ㄗㄡ zou y. big5
 䅳 ㄗㄡ zou y. utf8
 箃 ㄗㄡ zou y. utf8
-邹 ㄗㄡ zou y. utf8
 𠿈 ㄗㄡ zou y. utf8
 𡦅 ㄗㄡ zou y. utf8
 𨽁 ㄗㄡ zou y. utf8
@@ -25194,7 +24442,6 @@
 撍 ㄗㄢ zan y0 utf8
 簮 ㄗㄢ zan y0 utf8
 鐟 ㄗㄢ zan y0 utf8
-𥮾 ㄗㄢ zan y0 utf8
 𥯓 ㄗㄢ zan y0 utf8
 拶 ㄗㄢˇ zan3 y03 big5
 攢 ㄗㄢˇ zan3 y03 big5
@@ -25290,7 +24537,6 @@
 㹀 ㄗˋ zi4 y4 utf8
 孶 ㄗˋ zi4 y4 utf8
 洓 ㄗˋ zi4 y4 utf8
-眦 ㄗˋ zi4 y4 utf8
 茡 ㄗˋ zi4 y4 utf8
 𣑑 ㄗˋ zi4 y4 utf8
 𧂐 ㄗˋ zi4 y4 utf8
@@ -25335,7 +24581,6 @@
 渽 ㄗㄞ zai y9 big5
 賳 ㄗㄞ zai y9 big5
 㦲 ㄗㄞ zai y9 utf8
-灾 ㄗㄞ zai y9 utf8
 烖 ㄗㄞ zai y9 utf8
 睵 ㄗㄞ zai y9 utf8
 葘 ㄗㄞ zai y9 utf8
@@ -25401,7 +24646,6 @@
 艐 ㄗㄨㄥ zong yj/ big5
 嵕 ㄗㄨㄥ zong yj/ big5
 蝬 ㄗㄨㄥ zong yj/ big5
-踪 ㄗㄨㄥ zong yj/ utf8
 㙡 ㄗㄨㄥ zong yj/ utf8
 㨑 ㄗㄨㄥ zong yj/ utf8
 䁓 ㄗㄨㄥ zong yj/ utf8
@@ -25410,7 +24654,6 @@
 䖲 ㄗㄨㄥ zong yj/ utf8
 䗥 ㄗㄨㄥ zong yj/ utf8
 䡮 ㄗㄨㄥ zong yj/ utf8
-从 ㄗㄨㄥ zong yj/ utf8
 嵏 ㄗㄨㄥ zong yj/ utf8
 嵸 ㄗㄨㄥ zong yj/ utf8
 従 ㄗㄨㄥ zong yj/ utf8
@@ -25438,7 +24681,6 @@
 䁓 ㄗㄨㄥˇ zong3 yj/3 utf8
 䙕 ㄗㄨㄥˇ zong3 yj/3 utf8
 䰌 ㄗㄨㄥˇ zong3 yj/3 utf8
-偬 ㄗㄨㄥˇ zong3 yj/3 utf8
 惣 ㄗㄨㄥˇ zong3 yj/3 utf8
 愡 ㄗㄨㄥˇ zong3 yj/3 utf8
 憁 ㄗㄨㄥˇ zong3 yj/3 utf8
@@ -25456,7 +24698,6 @@
 從 ㄗㄨㄥˋ zong4 yj/4 big5
 瘲 ㄗㄨㄥˋ zong4 yj/4 big5
 昮 ㄗㄨㄥˋ zong4 yj/4 big5
-从 ㄗㄨㄥˋ zong4 yj/4 utf8
 従 ㄗㄨㄥˋ zong4 yj/4 utf8
 猔 ㄗㄨㄥˋ zong4 yj/4 utf8
 碂 ㄗㄨㄥˋ zong4 yj/4 utf8
@@ -25709,7 +24950,6 @@
 璪 ㄗㄠˇ zao3 yl3 big5
 繰 ㄗㄠˇ zao3 yl3 big5
 䲃 ㄗㄠˇ zao3 yl3 utf8
-枣 ㄗㄠˇ zao3 yl3 utf8
 栆 ㄗㄠˇ zao3 yl3 utf8
 薻 ㄗㄠˇ zao3 yl3 utf8
 造 ㄗㄠˋ zao4 yl4 big5
@@ -25741,7 +24981,6 @@
 䫈 ㄗㄣˋ zen4 yp4 utf8
 ㄈ ㄈ f z big5
 㐬 ㄈㄡ fou z. utf8
-还 ㄈㄡ fou z. utf8
 否 ㄈㄡˇ fou3 z.3 big5
 缶 ㄈㄡˇ fou3 z.3 big5
 殕 ㄈㄡˇ fou3 z.3 big5
@@ -25749,7 +24988,6 @@
 鴀 ㄈㄡˇ fou3 z.3 big5
 㐬 ㄈㄡˇ fou3 z.3 utf8
 缻 ㄈㄡˇ fou3 z.3 utf8
-还 ㄈㄡˇ fou3 z.3 utf8
 雬 ㄈㄡˇ fou3 z.3 utf8
 𨧆 ㄈㄡˇ fou3 z.3 utf8
 罘 ㄈㄡˊ fou2 z.6 big5
@@ -25823,7 +25061,6 @@
 賵 ㄈㄥˋ feng4 z/4 big5
 焨 ㄈㄥˋ feng4 z/4 big5
 甮 ㄈㄥˋ feng4 z/4 big5
-凤 ㄈㄥˋ feng4 z/4 utf8
 凨 ㄈㄥˋ feng4 z/4 utf8
 凬 ㄈㄥˋ feng4 z/4 utf8
 凮 ㄈㄥˋ feng4 z/4 utf8
@@ -25947,7 +25184,6 @@
 匥 ㄈㄢˊ fan2 z06 utf8
 忛 ㄈㄢˊ fan2 z06 utf8
 棥 ㄈㄢˊ fan2 z06 utf8
-矾 ㄈㄢˊ fan2 z06 utf8
 緐 ㄈㄢˊ fan2 z06 utf8
 舤 ㄈㄢˊ fan2 z06 utf8
 舧 ㄈㄢˊ fan2 z06 utf8
@@ -25972,14 +25208,12 @@
 䂲 ㄈㄚˇ fa3 z83 utf8
 佱 ㄈㄚˇ fa3 z83 utf8
 灋 ㄈㄚˇ fa3 z83 utf8
-珐 ㄈㄚˇ fa3 z83 utf8
 髪 ㄈㄚˇ fa3 z83 utf8
 法 ㄈㄚˋ fa4 z84 big5
 琺 ㄈㄚˋ fa4 z84 big5
 㳒 ㄈㄚˋ fa4 z84 utf8
 佱 ㄈㄚˋ fa4 z84 utf8
 灋 ㄈㄚˋ fa4 z84 utf8
-珐 ㄈㄚˋ fa4 z84 utf8
 乏 ㄈㄚˊ fa2 z86 big5
 伐 ㄈㄚˊ fa2 z86 big5
 罰 ㄈㄚˊ fa2 z86 big5
@@ -26100,8 +25334,6 @@
 玞 ㄈㄨ fu zj utf8
 筟 ㄈㄨ fu zj utf8
 粰 ㄈㄨ fu zj utf8
-肤 ㄈㄨ fu zj utf8
-还 ㄈㄨ fu zj utf8
 酜 ㄈㄨ fu zj utf8
 麬 ㄈㄨ fu zj utf8
 麱 ㄈㄨ fu zj utf8
@@ -26140,13 +25372,11 @@
 俌 ㄈㄨˇ fu3 zj3 utf8
 凂 ㄈㄨˇ fu3 zj3 utf8
 娬 ㄈㄨˇ fu3 zj3 utf8
-抚 ㄈㄨˇ fu3 zj3 utf8
 捬 ㄈㄨˇ fu3 zj3 utf8
 搑 ㄈㄨˇ fu3 zj3 utf8
 焤 ㄈㄨˇ fu3 zj3 utf8
 盙 ㄈㄨˇ fu3 zj3 utf8
 秿 ㄈㄨˇ fu3 zj3 utf8
-肤 ㄈㄨˇ fu3 zj3 utf8
 跔 ㄈㄨˇ fu3 zj3 utf8
 鬴 ㄈㄨˇ fu3 zj3 utf8
 𤙭 ㄈㄨˇ fu3 zj3 utf8
@@ -26178,7 +25408,6 @@
 鰒 ㄈㄨˋ fu4 zj4 big5
 鍑 ㄈㄨˋ fu4 zj4 big5
 榑 ㄈㄨˋ fu4 zj4 big5
-复 ㄈㄨˋ fu4 zj4 big5
 胕 ㄈㄨˋ fu4 zj4 big5
 蚹 ㄈㄨˋ fu4 zj4 big5
 萯 ㄈㄨˋ fu4 zj4 big5
@@ -26207,7 +25436,6 @@
 䫝 ㄈㄨˋ fu4 zj4 utf8
 䭸 ㄈㄨˋ fu4 zj4 utf8
 䮛 ㄈㄨˋ fu4 zj4 utf8
-仅 ㄈㄨˋ fu4 zj4 utf8
 冨 ㄈㄨˋ fu4 zj4 utf8
 坿 ㄈㄨˋ fu4 zj4 utf8
 婏 ㄈㄨˋ fu4 zj4 utf8
@@ -26325,7 +25553,6 @@
 箁 ㄈㄨˊ fu2 zj6 utf8
 粰 ㄈㄨˊ fu2 zj6 utf8
 絥 ㄈㄨˊ fu2 zj6 utf8
-还 ㄈㄨˊ fu2 zj6 utf8
 郍 ㄈㄨˊ fu2 zj6 utf8
 酻 ㄈㄨˊ fu2 zj6 utf8
 鉘 ㄈㄨˊ fu2 zj6 utf8
@@ -26490,8 +25717,6 @@
 㿎 ㄈㄣˋ fen4 zp4 utf8
 喯 ㄈㄣˋ fen4 zp4 utf8
 坆 ㄈㄣˋ fen4 zp4 utf8
-坟 ㄈㄣˋ fen4 zp4 utf8
-奋 ㄈㄣˋ fen4 zp4 utf8
 燌 ㄈㄣˋ fen4 zp4 utf8
 燓 ㄈㄣˋ fen4 zp4 utf8
 獖 ㄈㄣˋ fen4 zp4 utf8
@@ -26524,7 +25749,6 @@
 䫞 ㄈㄣˊ fen2 zp6 utf8
 䴅 ㄈㄣˊ fen2 zp6 utf8
 坆 ㄈㄣˊ fen2 zp6 utf8
-坟 ㄈㄣˊ fen2 zp6 utf8
 岎 ㄈㄣˊ fen2 zp6 utf8
 燌 ㄈㄣˊ fen2 zp6 utf8
 燓 ㄈㄣˊ fen2 zp6 utf8

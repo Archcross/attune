@@ -29,18 +29,11 @@ import Testing
 final class AssociatedPhrasesTests {
 
     var handler = KeyHandler()
-    var chineseConversionEnabled: Bool = false
 
     init() async throws {
-        chineseConversionEnabled = Preferences.chineseConversionEnabled
-        Preferences.chineseConversionEnabled = false
         LanguageModelManager.loadDataModels()
         handler = KeyHandler()
         handler.inputMode = .bopomofo
-    }
-
-    deinit {
-        Preferences.chineseConversionEnabled = chineseConversionEnabled
     }
 
     private func typeKeys(_ keySequence: String) -> InputState {

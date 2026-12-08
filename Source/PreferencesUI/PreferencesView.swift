@@ -433,12 +433,6 @@ private struct BasicPreferencesView: View {
     var body: some View {
         PreferencesForm {
             Section {
-                Picker(
-                    rowTitle("Output Text:"), selection: $preferences.chineseConversionEnabled
-                ) {
-                    Text(localized("Traditional Chinese")).tag(false)
-                    Text(localized("Simplified Chinese")).tag(true)
-                }
                 Toggle(
                     localized("Use Half-Width Punctuations"),
                     isOn: $preferences.halfWidthPunctuationEnabled)
@@ -841,13 +835,6 @@ private struct AdvancedPreferencesView: View {
     var body: some View {
         PreferencesForm {
             Section {
-                Picker(
-                    rowTitle("Chinese Conversion Style:"),
-                    selection: $preferences.chineseConversionStyle
-                ) {
-                    Text(localized("Convert output")).tag(ChineseConversionStyle.output)
-                    Text(localized("Convert models")).tag(ChineseConversionStyle.model)
-                }
                 Picker(rowTitle("Ctrl + Enter Key:"), selection: $preferences.controlEnterOutput) {
                     ForEach(ControlEnterOutput.allCasesForPreferences, id: \.rawValue) { output in
                         Text(localized(output.name)).tag(output)

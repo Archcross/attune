@@ -230,7 +230,7 @@ extension AttuneInputMethodController: @MainActor CandidateControllerDelegate {
                   let result = try? charInfo.read(string: chr) else {
                 return nil
             }
-            if let example = result.traditionalExample ?? result.simplifiedExample {
+            if let example = result.traditionalExample {
                 return "「\(example)」的「\(chr)」"
             }
             if let components = result.components {

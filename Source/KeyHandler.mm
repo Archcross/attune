@@ -44,7 +44,6 @@
 
 @import CandidateKit;
 @import NSStringUtils;
-@import OpenCCBridge;
 @import ChineseNumbers;
 @import RomanNumbers;
 @import BopomofoBraille;
@@ -112,7 +111,6 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
         newLanguageModel = [LanguageModelManager languageModelAttune];
         newLanguageModel->setPhraseReplacementEnabled(Preferences.phraseReplacementEnabled);
     }
-    newLanguageModel->setExternalConverterEnabled(Preferences.chineseConversionStyle == ChineseConversionStyleModel);
 
     // Only apply the changes if the value is changed
     if (![_inputMode isEqualToString:newInputMode]) {
@@ -190,7 +188,6 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
         _bpmfReadingBuffer->setKeyboardLayout(Formosa::Mandarin::BopomofoKeyboardLayout::StandardLayout());
         Preferences.keyboardLayout = KeyboardLayoutStandard;
     }
-    _languageModel->setExternalConverterEnabled(Preferences.chineseConversionStyle == ChineseConversionStyleModel);
 }
 
 - (void)fixNodeWithReading:(NSString *)reading value:(NSString *)value originalCursorIndex:(size_t)originalCursorIndex useMoveCursorAfterSelectionSetting:(BOOL)flag
@@ -2632,14 +2629,7 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
                                                               value:(NSString *)value
                                                     useVerticalMode:(BOOL)useVerticalMode;
 {
-    // Check if we need to convert the value back to TC.
-    NSString *actualValue = value;
-    BOOL scToTc = Preferences.chineseConversionEnabled && Preferences.chineseConversionStyle == ChineseConversionStyleModel;
-    if (scToTc) {
-        actualValue = [[OpenCCBridge sharedInstance] convertToTraditional:value];
-    }
-
-    std::string cppValue(actualValue.UTF8String);
+    std::string cppValue(value.UTF8String);
     std::vector<std::string> readings = Attune::AssociatedPhrasesV2::SplitReadings(std::string(reading.UTF8String));
 
     std::vector<Attune::AssociatedPhrasesV2::Phrase> phrases = _languageModel->findAssociatedPhrasesV2(cppValue, readings);
@@ -2674,15 +2664,8 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
 
 - (nullable InputState *)buildAssociatedPhraseStateWithParams:(BuildAssociatedPhraseParams *)params
 {
-    BOOL scToTc = Preferences.chineseConversionEnabled && Preferences.chineseConversionStyle == ChineseConversionStyleModel;
-
     std::vector<std::string> splitReadings = Attune::AssociatedPhrasesV2::SplitReadings(std::string(params.reading.UTF8String));
-    NSString *actualValue = params.value;
-    if (scToTc) {
-        // The data is in Traditional Chinese, and so if ChineseConversionStyleModel is enabled, we need to convert the prefix back.
-        actualValue = [[OpenCCBridge sharedInstance] convertToTraditional:actualValue];
-    }
-    std::string prefixValue(actualValue.UTF8String);
+    std::string prefixValue(params.value.UTF8String);
     std::vector<Attune::AssociatedPhrasesV2::Phrase> phrases = _languageModel->findAssociatedPhrasesV2(prefixValue, splitReadings);
 
     if (phrases.empty()) {
@@ -2698,12 +2681,6 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
         // Display text chops the prefix.
         std::string valueWithoutPrefix = phrase.value.substr(prefixValue.length());
         NSString *displayText = @(valueWithoutPrefix.c_str());
-
-        // Follow the logic of ChineseConversionStyleModel, if enabled.
-        if (scToTc) {
-            candidateValue = [[OpenCCBridge sharedInstance] convertToSimplified:candidateValue];
-            displayText = [[OpenCCBridge sharedInstance] convertToSimplified:displayText];
-        }
 
         InputStateCandidate *candidate = [[InputStateCandidate alloc] initWithReading:candidateReading value:candidateValue displayText:displayText rawValue:candidateValue];
         [array addObject:candidate];
@@ -2882,14 +2859,6 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
     }
     for (const auto& reading : _languageModel->candidateReadingsForValue(target)) {
         addIfValid(@(reading.c_str()));
-    }
-    if (_languageModel->externalConverterEnabled()) {
-        NSString *traditional = [[OpenCCBridge sharedInstance] convertToTraditional:value];
-        if (![traditional isEqualToString:value]) {
-            for (const auto& reading : _languageModel->candidateReadingsForValue(traditional.UTF8String)) {
-                addIfValid(@(reading.c_str()));
-            }
-        }
     }
     return result;
 }

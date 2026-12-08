@@ -31,8 +31,6 @@
 /* No comment provided by engineer. */
 "You're currently using ArchCross Attune %@ (%@), and version %@ (%@) is now available. Do you want to open the download page?" = "目前使用的知音版本是 %1$@ (%2$@)，已有新版 %3$@ (%4$@) 可供下載。要開啟下載頁嗎？";
 
-"Convert to Simplified Chinese" = "輸出簡體中文";
-
 "User Phrases" = "使用者詞彙";
 
 "Edit User Phrases" = "編輯使用者詞彙";
@@ -53,10 +51,6 @@
 
 "The phrase being marked \"%@\" is longer than the allowed %d characters." = "您目前選擇了「%@」。自訂詞彙不能超過 %d 個字元。";
 
-"Chinese Conversion On" = "已經切換到簡體中文模式";
-
-"Chinese Conversion Off" = "已經切換到繁體中文模式";
-
 "Edit Phrase Replacement Table" = "編輯詞彙替換表格";
 
 "Use Phrase Replacement" = "使用詞彙替換";
@@ -74,8 +68,6 @@
 "Candidate keys cannot be longer than 15 characters." = "選字按鍵數量不可大於 15。";
 
 "Phrase replacement mode is on. Not recommended to add user phrases." = "詞彙轉換已開啟，不建議在此模式下加詞。";
-
-"Model-based Chinese conversion is on. Not recommended to add user phrases." = "您已開啟將語言模型轉為簡體中文，不建議在此模式下加詞。";
 
 "Half-Width Punctuation On" = "已經切換到半形標點模式";
 
@@ -222,9 +214,6 @@
 "JK keys move the cursor" = "使用 JK 按鍵移動游標";
 "HL keys move the cursor" = "使用 HL 按鍵移動游標";
 "Check for updates automatically" = "自動檢查更新";
-"Chinese Conversion Style:" = "中文簡繁轉換模式：";
-"Convert output" = "轉換輸出結果";
-"Convert models" = "轉換詞庫";
 "Ctrl + Enter Key:" = "Ctrl + Enter 按鍵：";
 "Ctrl + ` Key:" = "Ctrl + ` 按鍵：";
 "Ctrl + `  Key:" = "Ctrl + ` 按鍵：";
@@ -303,9 +292,6 @@
 "Clear" = "清除";
 "The learned words file could not be deleted." = "無法刪除學習紀錄檔。";
 "AI and Learning" = "AI 與學習";
-"Output Text:" = "輸出文字：";
-"Traditional Chinese" = "繁體中文";
-"Simplified Chinese" = "簡體中文";
 "Enabled" = "開啟";
 "Candidates" = "選字";
 "Edit…" = "編輯…";

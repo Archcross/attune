@@ -28,7 +28,6 @@
 #include "UTF8Helper.h"
 #include "AssociatedPhrasesV2.h"
 
-@import OpenCCBridge;
 
 static const int kUserOverrideModelCapacity = 500;
 static const double kObservedOverrideHalflife = 5400.0; // 1.5 hr.
@@ -164,22 +163,7 @@ static void LTLoadVariantAnnotatorData()
         return std::string(handled.UTF8String);
     };
 
-    auto converter = [](const std::string& input) {
-        if (!Preferences.chineseConversionEnabled) {
-            return input;
-        }
-
-        if (Preferences.chineseConversionStyle == 0) {
-            return input;
-        }
-
-        NSString *text = [[OpenCCBridge sharedInstance] convertToSimplified:@(input.c_str())];
-        return std::string(text.UTF8String);
-    };
-
     gLanguageModelAttune.setMacroConverter(macroConverter);
-    gLanguageModelAttune.setExternalConverter(converter);
-    gLanguageModelPlainBopomofo.setExternalConverter(converter);
 }
 
 + (BOOL)checkIfUserDataFolderExists

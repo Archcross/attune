@@ -370,14 +370,6 @@ class InputState: NSObject {
                 return false
 
             }
-            if Preferences.chineseConversionStyle == ChineseConversionStyle.model
-                && Preferences.chineseConversionEnabled
-            {
-                tooltip = NSLocalizedString(
-                    "Model-based Chinese conversion is on. Not recommended to add user phrases.",
-                    comment: "")
-                return false
-            }
 
             if markedRange.length == 0 {
                 tooltip = ""
@@ -508,7 +500,7 @@ class InputState: NSObject {
         /// The original value of a candidate.
         ///
         /// The value of a candidate may differ from its original value. For example,
-        /// if a user turns on Chinese conversion, or a candidate is a macro, the
+        /// if a user turns on phrase replacement, or a candidate is a macro, the
         /// original value would be converted to another value.
         @objc private(set) var rawValue: String
 
