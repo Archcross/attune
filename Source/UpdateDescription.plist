@@ -3,8 +3,8 @@
 <plist version="1.0">
 <dict>
 	<key>en</key>
-	<string>Attune is out of beta.</string>
+	<string>Simplified Chinese characters and output have been removed, AI makes fewer wrong suggestions, and suggestions close after 10 seconds.</string>
 	<key>zh-Hant</key>
-	<string>知音結束 beta，成為正式版本。</string>
+	<string>移除簡體字與簡體中文輸出，減少 AI 誤改，建議 10 秒未處理會自動收起。</string>
 </dict>
 </plist>

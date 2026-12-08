@@ -88,9 +88,13 @@ xcodebuild -project Attune.xcodeproj -scheme AttuneInstaller -configuration Rele
 xcodebuild -project Attune.xcodeproj -scheme Attune -configuration Debug -derivedDataPath /tmp/attune-derived test
 ```
 
-3. 產生發布檔。先把 `Source/Attune-Info.plist` 與 `Source/Installer/Installer-Info.plist` 的 `CFBundleVersion` 加 1，並更新 `Source/UpdateDescription.plist` 的更新說明，再執行：
+3. 產生發布檔。每次發版先更新 `Source/UpdateDescription.plist` 的更新說明，再執行：
 
 ```bash
+# 版本號與建置編號各加 1（例如 0.1 → 0.2）
+Source/Tools/bump-version.sh
+
+# 建置並產生安裝檔
 Source/Tools/package-release.sh
 ```
 

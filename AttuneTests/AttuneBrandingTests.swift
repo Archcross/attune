@@ -125,8 +125,9 @@ final class AttuneBrandingTests {
     @Test("Test version and ArchCross copyright metadata")
     func testVersionAndArchCrossCopyrightMetadata() {
         let info = Bundle.main.infoDictionary
-        #expect(info?["CFBundleShortVersionString"] as? String == "0.1")
-        #expect(info?["CFBundleVersion"] as? String == "3")
+        // 格式須符合 bump-version.sh 與更新檢查的預期。
+        #expect((info?["CFBundleShortVersionString"] as? String)?.wholeMatch(of: /\d+\.\d+/) != nil)
+        #expect((info?["CFBundleVersion"] as? String)?.wholeMatch(of: /\d+/) != nil)
 
         let copyright = info?["NSHumanReadableCopyright"] as? String ?? ""
         #expect(copyright.contains("ArchCross"))

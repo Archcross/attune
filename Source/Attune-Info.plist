@@ -15,11 +15,11 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>0.1</string>
+	<string>0.2</string>
 	<key>CFBundleSignature</key>
 	<string>ATUN</string>
 	<key>CFBundleVersion</key>
-	<string>3</string>
+	<string>4</string>
 	<key>ComponentInputModeDict</key>
 	<dict>
 		<key>tsInputModeListKey</key>
@@ -303,13 +303,13 @@
 	<string>zh-Hant</string>
 	<key>TISParticipatesInTouchBar</key>
 	<false/>
+	<key>UpdateInfoEndpoint</key>
+	<string>https://github.com/Archcross/attune/releases/latest/download/attune-update.plist</string>
 	<key>tsInputMethodCharacterRepertoireKey</key>
 	<array>
 		<string>Hant</string>
 	</array>
 	<key>tsInputMethodIconFileKey</key>
 	<string>Bopomofo.tiff</string>
-	<key>UpdateInfoEndpoint</key>
-	<string>https://github.com/Archcross/attune/releases/latest/download/attune-update.plist</string>
 </dict>
 </plist>
