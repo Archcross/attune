@@ -9,6 +9,8 @@
 
 [**免費下載**](https://github.com/Archcross/attune/releases/latest)｜[功能介紹](https://archcross.com/tools/attune/)｜[安裝步驟](#下載與安裝)
 
+支援 macOS 13 以上。AI 校正需要 macOS 26 以上，並開啟 Apple Intelligence。
+
 ## 特色功能
 
 ### 1. 裝置端 AI 文字校正
