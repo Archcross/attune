@@ -3,8 +3,8 @@
 <plist version="1.0">
 <dict>
 	<key>en</key>
-	<string>Simplified Chinese characters and output have been removed, AI makes fewer wrong suggestions, and suggestions close after 10 seconds.</string>
+	<string>When another app’s password protection blocks Chinese input, Attune now tells you which app it is and what to do.</string>
 	<key>zh-Hant</key>
-	<string>移除簡體字與簡體中文輸出，減少 AI 誤改，建議 10 秒未處理會自動收起。</string>
+	<string>其他 App 的密碼保護卡住、打不出中文時，知音會告訴你是哪個 App、該怎麼處理。</string>
 </dict>
 </plist>
