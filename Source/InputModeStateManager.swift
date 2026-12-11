@@ -114,7 +114,7 @@ final class InputModeStateManager {
         resetToChineseMode()
     }
 
-    private static func currentInputSourceBundleIdentifier() -> String? {
+    static func currentInputSourceBundleIdentifier() -> String? {
         let currentSource = TISCopyCurrentKeyboardInputSource().takeRetainedValue()
         guard let ptr = TISGetInputSourceProperty(currentSource, kTISPropertyBundleID) else {
             return nil

@@ -320,3 +320,8 @@
 "At most once a day, Attune downloads version information from GitHub. Nothing you type is sent." = "每天最多一次，只從 GitHub 下載版本資訊，不會送出你打的字。";
 "Check Now" = "立即檢查";
 "Current Version" = "目前版本";
+"Chinese input is paused because macOS password protection is still on.\nClose any open password window. If there is none, lock the screen and log in again." = "macOS 的密碼保護還開著，暫時不能打中文。\n請關閉還開著的密碼視窗。沒看到的話，鎖定螢幕再重新登入。";
+"Chinese input is paused because “%1$@” still has password protection on.\nGo back to “%1$@” and click outside the password field. If that does not help, quit and reopen it." = "「%1$@」的密碼保護還開著，暫時不能打中文。\n請回到「%1$@」，點一下密碼欄以外的地方。\n還是不行，就結束它再重新打開。";
+"Attune Paused" = "知音暫停";
+"Switch to “%@”" = "切換到「%@」";
+"Show What to Do" = "顯示處理方式";

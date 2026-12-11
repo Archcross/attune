@@ -134,6 +134,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NonModalAlertWindowControlle
     private var fsStreamHelper: FSEventStreamHelper?
     private var serviceProvider = ServiceProvider()
     private var serviceProviderHelper = ServiceProviderInputHelper()
+    @MainActor private lazy var secureInputMonitor = SecureInputMonitor()
 
     func updateUserPhrases() {
         LanguageModelManager.loadUserPhrases(
@@ -175,6 +176,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NonModalAlertWindowControlle
 
         if Preferences.aiHomophoneCorrectionEnabled {
             HomophoneCorrectionModelFactory.prewarmDefaultModelIfAvailable()
+        }
+
+        if !isRunningUnderUnitTests() {
+            secureInputMonitor.start()
         }
 
         checkForUpdate()

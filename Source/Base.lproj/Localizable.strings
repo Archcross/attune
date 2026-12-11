@@ -320,3 +320,8 @@
 "At most once a day, Attune downloads version information from GitHub. Nothing you type is sent." = "At most once a day, Attune downloads version information from GitHub. Nothing you type is sent.";
 "Check Now" = "Check Now";
 "Current Version" = "Current Version";
+"Chinese input is paused because macOS password protection is still on.\nClose any open password window. If there is none, lock the screen and log in again." = "Chinese input is paused because macOS password protection is still on.\nClose any open password window. If there is none, lock the screen and log in again.";
+"Chinese input is paused because “%1$@” still has password protection on.\nGo back to “%1$@” and click outside the password field. If that does not help, quit and reopen it." = "Chinese input is paused because “%1$@” still has password protection on.\nGo back to “%1$@” and click outside the password field. If that does not help, quit and reopen it.";
+"Attune Paused" = "Attune Paused";
+"Switch to “%@”" = "Switch to “%@”";
+"Show What to Do" = "Show What to Do";
