@@ -108,6 +108,43 @@ TEST(PersonalModelTest, ListsWordsByWeight) {
   EXPECT_EQ(model.wordsByWeight().size(), model.wordCount());
 }
 
+TEST(PersonalModelTest, ListsLearnedEntriesWithContexts) {
+  PersonalModel model;
+  EXPECT_TRUE(model.learnedEntries().empty());
+
+  // 句首詞不應出現內部標記 "^"。
+  model.observe({{"首", true}});
+  // "翊" 有前詞 "小"、後詞 "說"，且對 "甲" / "乙" 有不同權重與同權重穩定排序。
+  model.observe({{"小"}, {"翊", true}, {"說"}});
+  model.observe({{"小"}, {"翊", true}, {"說"}});
+  model.observe({{"甲"}, {"翊", true}, {"乙"}});
+  // 疊字同時是前詞與後詞時，顯示皆為 "好好"，應去重且保留 before 非空者。
+  model.observe({{"好"}, {"好", true}, {"好"}});
+
+  const auto entries = model.learnedEntries();
+  ASSERT_EQ(entries.size(), 3);
+  EXPECT_EQ(entries[0].word, "翊");
+  EXPECT_EQ(entries[1].word, "好");
+  EXPECT_EQ(entries[2].word, "首");
+
+  ASSERT_EQ(entries[0].contexts.size(), 4);
+  EXPECT_EQ(entries[0].contexts[0].before, "小");
+  EXPECT_EQ(entries[0].contexts[0].after, "");
+  EXPECT_EQ(entries[0].contexts[1].before, "");
+  EXPECT_EQ(entries[0].contexts[1].after, "說");
+  // 同權重（1）依顯示字串 "甲翊" < "翊乙" 排序。
+  EXPECT_EQ(entries[0].contexts[2].before, "甲");
+  EXPECT_EQ(entries[0].contexts[2].after, "");
+  EXPECT_EQ(entries[0].contexts[3].before, "");
+  EXPECT_EQ(entries[0].contexts[3].after, "乙");
+
+  ASSERT_EQ(entries[1].contexts.size(), 1);
+  EXPECT_EQ(entries[1].contexts[0].before, "好");
+  EXPECT_EQ(entries[1].contexts[0].after, "");
+
+  EXPECT_TRUE(entries[2].contexts.empty());
+}
+
 TEST(PersonalModelTest, SerializationRoundTrip) {
   PersonalModel model;
   model.observe({{"小"}, {"翊", true, "易"}, {"說"}});

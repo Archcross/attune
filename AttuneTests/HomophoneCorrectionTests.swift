@@ -1888,6 +1888,20 @@ final class HomophoneCorrectionTests {
         }
     }
 
+    @Test("檢視個人學習清單會帶出學到字詞的前後搭配")
+    @MainActor
+    func testLearnedWordEntriesIncludeContexts() throws {
+        try withPersonalLearning {
+            let handler = try chooseRareWord()
+            handler.clear()
+            handler.learn(fromCommittedText: "他的芯")
+            let entry = try #require(
+                LanguageModelManager.learnedWordEntries.first { $0.word == "芯" }
+            )
+            #expect(entry.contexts.contains { $0.before == "他的" && $0.after == "" })
+        }
+    }
+
     @Test("AI 自動套用的字不學，使用者按 Option 採納的才學")
     @MainActor
     func testPersonalLearningFromAI() throws {

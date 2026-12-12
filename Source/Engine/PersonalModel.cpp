@@ -201,6 +201,92 @@ std::vector<std::string> PersonalModel::wordsByWeight() const {
   return result;
 }
 
+std::vector<PersonalModel::LearnedEntry> PersonalModel::learnedEntries() const {
+  struct ContextCandidate {
+    LearnedContext context;
+    std::string display;
+    double weight = 0;
+  };
+
+  // 建立由後詞查回前詞的索引，跳過句首標記。
+  std::unordered_map<std::string, std::vector<std::pair<std::string, double>>>
+      incoming;
+  for (const auto& [previous, followers] : followers_) {
+    if (previous == kSentenceStart) {
+      continue;
+    }
+    for (const auto& [next, entry] : followers.entries) {
+      if (entry.weight > 0) {
+        incoming[next].emplace_back(previous, entry.weight);
+      }
+    }
+  }
+
+  std::vector<LearnedEntry> entries;
+  const std::vector<std::string> words = wordsByWeight();
+  entries.reserve(words.size());
+
+  for (const std::string& word : words) {
+    std::unordered_map<std::string, ContextCandidate> deduped;
+    auto record = [&](const std::string& before, const std::string& after,
+                      double weight) {
+      std::string display = before + word + after;
+      auto it = deduped.find(display);
+      if (it == deduped.end()) {
+        deduped.emplace(
+            display,
+            ContextCandidate{{before, after}, std::move(display), weight});
+        return;
+      }
+      if (weight > it->second.weight ||
+          (weight == it->second.weight && it->second.context.before.empty() &&
+           !before.empty())) {
+        it->second.context = {before, after};
+        it->second.weight = weight;
+      }
+    };
+
+    if (const auto it = incoming.find(word); it != incoming.end()) {
+      for (const auto& [previous, weight] : it->second) {
+        record(previous, "", weight);
+      }
+    }
+    if (const auto it = followers_.find(word); it != followers_.end()) {
+      for (const auto& [next, entry] : it->second.entries) {
+        if (entry.weight > 0) {
+          record("", next, entry.weight);
+        }
+      }
+    }
+
+    std::vector<ContextCandidate> candidates;
+    candidates.reserve(deduped.size());
+    for (auto& [display, candidate] : deduped) {
+      candidates.push_back(std::move(candidate));
+    }
+    std::sort(candidates.begin(), candidates.end(),
+              [](const ContextCandidate& a, const ContextCandidate& b) {
+                if (a.weight != b.weight) {
+                  return a.weight > b.weight;
+                }
+                if (a.display != b.display) {
+                  return a.display < b.display;
+                }
+                return a.context.before < b.context.before;
+              });
+
+    LearnedEntry learned;
+    learned.word = word;
+    learned.contexts.reserve(candidates.size());
+    for (auto& candidate : candidates) {
+      learned.contexts.push_back(std::move(candidate.context));
+    }
+    entries.push_back(std::move(learned));
+  }
+
+  return entries;
+}
+
 void PersonalModel::clear() {
   words_.clear();
   followers_.clear();

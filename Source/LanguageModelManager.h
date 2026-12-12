@@ -26,6 +26,23 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+/// 個人學習詞彙的前後搭配紀錄。
+@interface AttuneLearnedWordContext : NSObject
+@property (readonly, copy, nonatomic) NSString *before;
+@property (readonly, copy, nonatomic) NSString *after;
+- (instancetype)initWithBefore:(NSString *)before after:(NSString *)after NS_DESIGNATED_INITIALIZER;
+- (instancetype)init NS_UNAVAILABLE;
+@end
+
+/// 個人學習詞彙及其前後搭配清單。
+@interface AttuneLearnedWord : NSObject
+@property (readonly, copy, nonatomic) NSString *word;
+@property (readonly, copy, nonatomic) NSArray<AttuneLearnedWordContext *> *contexts;
+- (instancetype)initWithWord:(NSString *)word
+                    contexts:(NSArray<AttuneLearnedWordContext *> *)contexts NS_DESIGNATED_INITIALIZER;
+- (instancetype)init NS_UNAVAILABLE;
+@end
+
 @interface LanguageModelManager : NSObject
 
 + (void)loadDataModel:(InputMode)mode;
@@ -53,6 +70,8 @@ NS_ASSUME_NONNULL_BEGIN
 @property (class, readonly, nonatomic) NSInteger learnedWordCount;
 /// 學過的詞，常用的在前。
 @property (class, readonly, nonatomic) NSArray<NSString *> *learnedWords;
+/// 學過的詞與前後搭配，常用的在前。
+@property (class, readonly, nonatomic) NSArray<AttuneLearnedWord *> *learnedWordEntries;
 
 @property (class, readonly, nonatomic) NSString *dataFolderPath;
 @property (class, readonly, nonatomic) NSString *userPhrasesDataPathAttune;

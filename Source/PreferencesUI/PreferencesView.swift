@@ -604,21 +604,29 @@ private struct TechnologyRow: View {
 }
 
 struct LearnedWordsView: View {
-    let words: [String]
+    let entries: [AttuneLearnedWord]
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(String(format: localized("%ld words learned"), words.count))
+                Text(String(format: localized("%ld words learned"), entries.count))
                     .font(.headline)
                 Text(localized("Most used first."))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
-            List(words, id: \.self) { word in
-                Text(verbatim: word)
-                    .textSelection(.enabled)
+            List(entries, id: \.word) { entry in
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: entry.word)
+                        .font(.body.weight(.medium))
+                        .textSelection(.enabled)
+                    if !entry.contexts.isEmpty {
+                        Text(formattedContexts(for: entry))
+                            .font(.subheadline)
+                            .textSelection(.enabled)
+                    }
+                }
             }
             .listStyle(.inset(alternatesRowBackgrounds: true))
             .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
@@ -629,7 +637,33 @@ struct LearnedWordsView: View {
             }
         }
         .padding(20)
-        .frame(width: 320, height: 420)
+        .frame(width: 380, height: 440)
+    }
+
+    private func formattedContexts(for entry: AttuneLearnedWord) -> AttributedString {
+        var result = AttributedString()
+        let maxDisplayCount = 6
+        let visible = entry.contexts.prefix(maxDisplayCount)
+
+        func append(_ string: String, color: Color) {
+            guard !string.isEmpty else { return }
+            var part = AttributedString(string)
+            part.foregroundColor = color
+            result.append(part)
+        }
+
+        for (index, context) in visible.enumerated() {
+            if index > 0 {
+                append("、", color: .secondary)
+            }
+            append(context.before, color: .secondary)
+            append(entry.word, color: .primary)
+            append(context.after, color: .secondary)
+        }
+        if entry.contexts.count > maxDisplayCount {
+            append("…", color: .secondary)
+        }
+        return result
     }
 }
 
@@ -741,7 +775,7 @@ private struct AIAndLearningPreferencesView: View {
             }
         }
         .sheet(isPresented: $showsLearnedWords) {
-            LearnedWordsView(words: preferences.learnedWords)
+            LearnedWordsView(entries: preferences.learnedWordEntries)
         }
         .onAppear {
             preferences.refreshAIHomophoneCorrectionAvailability()

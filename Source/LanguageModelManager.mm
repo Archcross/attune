@@ -50,6 +50,38 @@ static NSString *const kExcludedPhrasesPlainBopomofoTemplateName = @"template-ex
 static NSString *const kPhraseReplacementTemplateName = @"template-phrases-replacement";
 static NSString *const kTemplateExtension = @".txt";
 
+@implementation AttuneLearnedWordContext
+@synthesize before = _before;
+@synthesize after = _after;
+
+- (instancetype)initWithBefore:(NSString *)before after:(NSString *)after
+{
+    self = [super init];
+    if (self != nil) {
+        _before = [before copy];
+        _after = [after copy];
+    }
+    return self;
+}
+
+@end
+
+@implementation AttuneLearnedWord
+@synthesize word = _word;
+@synthesize contexts = _contexts;
+
+- (instancetype)initWithWord:(NSString *)word contexts:(NSArray<AttuneLearnedWordContext *> *)contexts
+{
+    self = [super init];
+    if (self != nil) {
+        _word = [word copy];
+        _contexts = [contexts copy];
+    }
+    return self;
+}
+
+@end
+
 @implementation LanguageModelManager
 
 static void LTLoadLanguageModelFile(NSString *filenameWithoutExtension, Attune::AttuneLM& lm)
@@ -546,6 +578,27 @@ static void LTLoadVariantAnnotatorData()
         }
     }
     return words;
+}
+
++ (NSArray<AttuneLearnedWord *> *)learnedWordEntries
+{
+    NSMutableArray<AttuneLearnedWord *> *entries = [NSMutableArray array];
+    for (const auto& entry : gPersonalModel.learnedEntries()) {
+        NSString *word = [NSString stringWithUTF8String:entry.word.c_str()];
+        if (word == nil) {
+            continue;
+        }
+        NSMutableArray<AttuneLearnedWordContext *> *contexts = [NSMutableArray arrayWithCapacity:entry.contexts.size()];
+        for (const auto& context : entry.contexts) {
+            NSString *before = [NSString stringWithUTF8String:context.before.c_str()];
+            NSString *after = [NSString stringWithUTF8String:context.after.c_str()];
+            if (before != nil && after != nil) {
+                [contexts addObject:[[AttuneLearnedWordContext alloc] initWithBefore:before after:after]];
+            }
+        }
+        [entries addObject:[[AttuneLearnedWord alloc] initWithWord:word contexts:contexts]];
+    }
+    return entries;
 }
 
 + (Attune::VariantAnnotator *)variantAnnotator

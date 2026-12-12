@@ -47,6 +47,16 @@ class PersonalModel {
     std::string replaced;
   };
 
+  struct LearnedContext {
+    std::string before;
+    std::string after;
+  };
+
+  struct LearnedEntry {
+    std::string word;
+    std::vector<LearnedContext> contexts;
+  };
+
   // 從送出的一段文字學習。標點與英文視為句子的分隔。沒有確認過的詞時不會有任何
   // 改變，並回傳 false。
   bool observe(const std::vector<Word>& words);
@@ -65,6 +75,8 @@ class PersonalModel {
   [[nodiscard]] size_t wordCount() const { return words_.size(); }
   // 學過的所有詞，分量高的在前。分量相同時依字碼排序，讓每次的順序一致。
   [[nodiscard]] std::vector<std::string> wordsByWeight() const;
+  // 學過的所有詞及其前後搭配，常用詞與常見搭配排在前面。
+  [[nodiscard]] std::vector<LearnedEntry> learnedEntries() const;
   void clear();
 
   // 純文字格式，方便使用者自行檢視。load 會取代現有內容，格式不符的行略過。
