@@ -3,8 +3,8 @@
 <plist version="1.0">
 <dict>
 	<key>en</key>
-	<string>When another app’s password protection blocks Chinese input, Attune now tells you which app it is and what to do.</string>
+	<string>Learned words now show their neighboring words so you can see how each word was learned.</string>
 	<key>zh-Hant</key>
-	<string>其他 App 的密碼保護卡住、打不出中文時，知音會告訴你是哪個 App、該怎麼處理。</string>
+	<string>檢視已學習詞彙時，現在會一併顯示前後搭配，方便確認學到的字詞是否正確。</string>
 </dict>
 </plist>
