@@ -231,11 +231,11 @@ std::vector<PersonalModel::LearnedEntry> PersonalModel::learnedEntries() const {
     auto record = [&](const std::string& before, const std::string& after,
                       double weight) {
       std::string display = before + word + after;
-      auto it = deduped.find(display);
-      if (it == deduped.end()) {
-        deduped.emplace(
-            display,
-            ContextCandidate{{before, after}, std::move(display), weight});
+      // 鍵與值各存一份顯示字串。不能在同一個 emplace 裡把 display 搬給值：
+      // 值先建好時 display 已被搬空，鍵會變成空字串，所有搭配擠成一筆。
+      auto [it, inserted] = deduped.try_emplace(
+          display, ContextCandidate{{before, after}, display, weight});
+      if (inserted) {
         return;
       }
       if (weight > it->second.weight ||
