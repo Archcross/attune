@@ -232,6 +232,10 @@ class AttuneInputMethodController: IMKInputController {
         return Int(events.rawValue)
     }
 
+    static func handlesKeyEvent(of type: NSEvent.EventType) -> Bool {
+        [.keyDown, .keyUp, .flagsChanged].contains(type)
+    }
+
     override func handle(_ maybeEvent: NSEvent!, client: Any!) -> Bool {
         // nil may be passed, applefeedback://FB11472618
         guard let event = maybeEvent else {
@@ -242,6 +246,11 @@ class AttuneInputMethodController: IMKInputController {
             aiSuggestionTapDetector.cancel()
             homophoneCorrectionCoordinator.cancelPendingCorrection()
             hideAICorrectionHighlight()
+            return false
+        }
+        // 有些 App 會把其他種類的事件也交給輸入法。對它們讀取按鍵字元會丟出例外，
+        // 系統接著中止這次輸入連線，使用者就打不出字，所以一律交還給 App。
+        guard Self.handlesKeyEvent(of: event.type) else {
             return false
         }
         if let client {
