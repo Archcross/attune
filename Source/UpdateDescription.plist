@@ -3,8 +3,8 @@
 <plist version="1.0">
 <dict>
 	<key>en</key>
-	<string>Learned words now show their neighboring words so you can see how each word was learned.</string>
+	<string>Fixed occasional loss of Bopomofo input in some apps.</string>
 	<key>zh-Hant</key>
-	<string>檢視已學習詞彙時，現在會一併顯示前後搭配，方便確認學到的字詞是否正確。</string>
+	<string>修正在部分 App 偶爾打不出注音的問題。</string>
 </dict>
 </plist>
