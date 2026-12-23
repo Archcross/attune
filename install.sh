@@ -40,7 +40,7 @@ main() {
     [[ "$(id -u)" != "0" ]] || fail "請不要加 sudo，知音要裝在你自己的帳號裡。"
     local system
     system="$(sw_vers -productVersion)"
-    [[ "${system%%.*}" -ge 13 ]] || fail "知音需要 macOS 13 以上，這台是 $system。"
+    [[ "${system%%.*}" -ge 13 ]] || fail "知音需要 macOS 13 以上，這台是 ${system}。"
 
     # 和安裝位置在同一個磁碟，替換時只是改名，不會停在複製到一半。
     mkdir -p "$HOME/Library/Caches" "$INPUT_METHODS"
@@ -53,7 +53,7 @@ main() {
     version="$(value "$info" CFBundleShortVersionString)" || fail "版本資訊格式不正確。"
     [[ "$version" =~ ^[0-9]+(\.[0-9]+)*$ ]] || fail "版本資訊格式不正確。"
 
-    echo "下載知音 $version…"
+    echo "下載知音 ${version}…"
     download "$RELEASES/download/v$version/Attune-$version.zip" "$WORK/Attune.zip" || fail "無法下載安裝檔，請檢查網路後再試。"
     ditto -x -k "$WORK/Attune.zip" "$WORK/unpacked" || fail "安裝檔無法解壓縮。"
 
@@ -72,22 +72,22 @@ main() {
         OLD_APP="$WORK/Attune-old.app"
         mv "$TARGET" "$OLD_APP" || fail "無法移開舊版。"
     fi
-    mv "$app" "$TARGET" || fail "無法寫入 $INPUT_METHODS。"
+    mv "$app" "$TARGET" || fail "無法寫入 ${INPUT_METHODS}。"
 
     # 結束執行中的舊版，系統會在下次打字時啟動新版。
     killall -9 Attune 2>/dev/null || true
 
     if ! "$TARGET/Contents/MacOS/Attune" install >"$WORK/register.log" 2>&1; then
         cat "$WORK/register.log" >&2
-        echo "知音 $version 已放進 $INPUT_METHODS，但系統沒有完成註冊。" >&2
+        echo "知音 $version 已放進 ${INPUT_METHODS}，但系統沒有完成註冊。" >&2
         echo "請登出再登入，然後到「系統設定 → 鍵盤 → 輸入方式」加入「知音」。" >&2
         exit 1
     fi
 
     if [[ -n "$updating" ]]; then
-        echo "已更新到知音 $version。如果有 App 打不出字，請重開那個 App。"
+        echo "已更新到知音 ${version}。如果有 App 打不出字，請重開那個 App。"
     else
-        echo "已安裝知音 $version。請依系統提示啟用；沒有出現提示時，到「系統設定 → 鍵盤 → 輸入方式」加入「知音」。"
+        echo "已安裝知音 ${version}。請依系統提示啟用；沒有出現提示時，到「系統設定 → 鍵盤 → 輸入方式」加入「知音」。"
     fi
 }
 
