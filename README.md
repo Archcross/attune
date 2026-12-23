@@ -71,12 +71,28 @@
 
 ## 下載與安裝
 
+### 用終端機安裝
+
+打開「終端機」，貼上這一行並按 Enter：
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Archcross/attune/main/install.sh | bash
+```
+
+完成後依系統提示啟用知音。沒有出現提示時，到「系統設定 → 鍵盤 → 輸入方式」加入「知音」。更新時再執行同一行。
+
+這一行會從 [Releases](https://github.com/Archcross/attune/releases/latest) 下載最新版，不需要管理者密碼，也不必到「隱私權與安全性」放行。知音沒有經過 Apple 公證，執行前可以先看[腳本內容](install.sh)。
+
+### 下載安裝程式
+
 1. 到 [Releases](https://github.com/Archcross/attune/releases/latest) 下載 `Attune-版本.zip`，解壓縮後雙按 `AttuneInstaller.app`。
 2. 知音沒有經過 Apple 公證，第一次打開會被 macOS 擋下，先按「完成」。
 3. 選擇「蘋果」選單 >「系統設定」>「隱私權與安全性」，往下捲到「安全性」，在 AttuneInstaller 那一行按「打開」，再按「強制打開」並輸入登入密碼。這個按鈕在嘗試打開後約一小時內才會出現。
 4. 在安裝程式按「同意並安裝」，再依系統提示啟用知音。沒有出現提示時，到「系統設定 → 鍵盤 → 輸入方式」加入「知音」。
 
-安裝程式會把知音放到 `~/Library/Input Methods`，並清除這一份的隔離標記（macOS 對下載檔案加上的標記），讓系統能啟動它。更新時重複相同步驟即可，設定、使用者詞庫與學習紀錄都會保留。
+安裝程式會把知音放到 `~/Library/Input Methods`，並清除這一份的隔離標記（macOS 對下載檔案加上的標記），讓系統能啟動它。更新時重複相同步驟即可。
+
+兩種方式裝的是同一份知音，更新時設定、使用者詞庫與學習紀錄都會保留。如果更新後有 App 打不出字，重開那個 App。
 
 知音可以和小麥注音同時安裝。兩者的系統識別碼（`com.archcross.inputmethod.Attune`）與使用者詞庫目錄（`~/Library/Application Support/Attune`）分開，設定與詞庫互不覆蓋。
 
