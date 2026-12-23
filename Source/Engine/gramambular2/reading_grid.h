@@ -127,7 +127,9 @@ class ReadingGrid {
                         std::distance(o.unigrams_.begin(), o.unigramIter_))),
           overrideType_(o.overrideType_),
           confirmedByUser_(o.confirmedByUser_),
-          replacedValue_(o.replacedValue_) {}
+          replacedValue_(o.replacedValue_),
+          typedReading_(o.typedReading_),
+          typedValue_(o.typedValue_) {}
 
     [[nodiscard]] const std::string& reading() const { return reading_; }
 
@@ -164,6 +166,19 @@ class ReadingGrid {
       return replacedValue_;
     }
 
+    // Remembers the reading the user typed, and the value shown for it, when the
+    // program replaced them. Kept on the single-reading node, which lives as
+    // long as its position does, so edits elsewhere never misplace it. Empty if
+    // the reading is the one the user typed.
+    void setTyped(const std::string& reading, const std::string& value) {
+      typedReading_ = reading;
+      typedValue_ = value;
+    }
+    [[nodiscard]] const std::string& typedReading() const {
+      return typedReading_;
+    }
+    [[nodiscard]] const std::string& typedValue() const { return typedValue_; }
+
     // The index of the current unigram in unigrams().
     [[nodiscard]] size_t currentUnigramIndex() const {
       return static_cast<size_t>(
@@ -191,6 +206,8 @@ class ReadingGrid {
     OverrideType overrideType_;
     bool confirmedByUser_ = false;
     std::string replacedValue_;
+    std::string typedReading_;
+    std::string typedValue_;
   };
 
   using NodePtr = std::shared_ptr<Node>;

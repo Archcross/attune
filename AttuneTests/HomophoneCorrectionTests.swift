@@ -1409,6 +1409,163 @@ final class HomophoneCorrectionTests {
         #expect(handler.cursorIndex == cursor)
     }
 
+    /// 打一個詞，再模擬 AI 改成讀音不同的字。
+    /// 選過的詞會被記住並優先採用，AI 不再改它，所以每個測試用不同的詞。
+    @MainActor
+    private func makeHandlerWithMiscorrectedText(
+        typing keys: String, word: String, to readings: [String], values: [String]
+    ) throws -> KeyHandler {
+        LanguageModelManager.loadDataModels()
+        let handler = KeyHandler()
+        handler.syncWithPreferences()
+        _ = typeKeys(keys, into: handler)
+        let original = handler.gridPositionSnapshots()
+        try #require(original.map(\.currentValue).joined() == word)
+        let edit = KeyHandlerAIReplacement(
+            startIndex: 0, originalReadings: Array(original.prefix(values.count).map(\.reading)),
+            originalValues: Array(original.prefix(values.count).map(\.currentValue)),
+            replacementReadings: readings.map { [$0] }, replacementValues: values)
+        try #require(handler.applyAIReplacements([edit], previewOnly: false))
+        return handler
+    }
+
+    @MainActor
+    private func pressKey(_ keyCode: Int, charCode: UInt16, in handler: KeyHandler) -> InputState {
+        var state: InputState = handler.buildInputtingState()
+        let input = KeyHandlerInput(
+            inputText: String(UnicodeScalar(charCode)!), keyCode: UInt16(keyCode), charCode: charCode,
+            flags: [], isVerticalMode: false)
+        _ = handler.handle(input: input, state: state) { state = $0 } errorCallback: {}
+        return state
+    }
+
+    @MainActor
+    private func withStandardLayout(_ body: () throws -> Void) rethrows {
+        let savedLayout = Preferences.keyboardLayout
+        let savedAssociated = Preferences.associatedPhrasesEnabled
+        let savedMoveCursor = Preferences.moveCursorAfterSelectingCandidate
+        let savedSelectAfter = Preferences.selectPhraseAfterCursorAsCandidate
+        defer {
+            Preferences.keyboardLayout = savedLayout
+            Preferences.associatedPhrasesEnabled = savedAssociated
+            Preferences.moveCursorAfterSelectingCandidate = savedMoveCursor
+            Preferences.selectPhraseAfterCursorAsCandidate = savedSelectAfter
+        }
+        Preferences.keyboardLayout = .standard
+        Preferences.associatedPhrasesEnabled = false
+        Preferences.moveCursorAfterSelectingCandidate = false
+        Preferences.selectPhraseAfterCursorAsCandidate = false
+        try body()
+    }
+
+    @Test("AI 改成別的讀音後，選字清單先列原本打的音，選了就改回來")
+    @MainActor
+    func testCandidatesIncludeTypedReadingAfterAIReplacement() throws {
+        try withStandardLayout {
+            let handler = try makeHandlerWithMiscorrectedText(
+                typing: "u/ e9 ", word: "應該", to: ["ㄧㄣ"], values: ["因"])
+            #expect(handler.gridPositionSnapshots().map(\.currentValue) == ["因", "該"])
+            _ = pressKey(123, charCode: 63234, in: handler)
+            #expect(handler.cursorIndex == 1)
+
+            let state = pressKey(125, charCode: 63233, in: handler)
+            let choosing = try #require(state as? InputState.ChoosingCandidate)
+            // 原本的詞最先，其次是原本的字，AI 換上的讀音仍可選。
+            #expect(choosing.candidates.prefix(2).map(\.value) == ["應該", "應"])
+            #expect(choosing.candidates.contains { $0.reading == "ㄧㄥ" && $0.value == "英" })
+            #expect(choosing.candidates.contains { $0.reading == "ㄧㄣ" && $0.value == "音" })
+
+            handler.fixNode(
+                reading: "ㄧㄥ", value: "英", originalCursorIndex: 1,
+                useMoveCursorAfterSelectionSetting: false)
+            let restored = handler.gridPositionSnapshots()
+            #expect(restored.map(\.reading) == ["ㄧㄥ", "ㄍㄞ"])
+            #expect(restored.map(\.currentValue) == ["英", "該"])
+            #expect(restored[0].isOverridden)
+            #expect(handler.cursorIndex == 1)
+            // 已經改回原本的讀音，清單恢復正常。
+            let after = try #require(
+                pressKey(125, charCode: 63233, in: handler) as? InputState.ChoosingCandidate)
+            #expect(!after.candidates.contains { $0.reading == "ㄧㄣ" })
+        }
+    }
+
+    @Test("AI 換上的讀音正確時，仍可選該讀音的其他字")
+    @MainActor
+    func testChoosingWithinReplacedReadingKeepsIt() throws {
+        try withStandardLayout {
+            let handler = try makeHandlerWithMiscorrectedText(
+                typing: "wu0 fu4", word: "天氣", to: ["ㄊㄧㄥ"], values: ["聽"])
+            _ = pressKey(123, charCode: 63234, in: handler)
+            handler.fixNode(
+                reading: "ㄊㄧㄥ", value: "廳", originalCursorIndex: 1,
+                useMoveCursorAfterSelectionSetting: false)
+            #expect(handler.gridPositionSnapshots().map(\.reading) == ["ㄊㄧㄥ", "ㄑㄧˋ"])
+            #expect(handler.gridPositionSnapshots().map(\.currentValue) == ["廳", "氣"])
+        }
+    }
+
+    @Test("前面增刪字後，原本打的音仍對應同一個字")
+    @MainActor
+    func testTypedReadingFollowsPositionAfterEdits() throws {
+        try withStandardLayout {
+            let handler = try makeHandlerWithMiscorrectedText(
+                typing: "ej/ n ", word: "公司", to: ["ㄎㄨㄥ"], values: ["空"])
+            _ = pressKey(115, charCode: 63273, in: handler)
+            #expect(handler.cursorIndex == 0)
+            _ = typeKeys("ji3", into: handler, initialState: handler.buildInputtingState())
+            #expect(handler.gridPositionSnapshots().map(\.reading) == ["ㄨㄛˇ", "ㄎㄨㄥ", "ㄙ"])
+            let first = try #require(
+                pressKey(125, charCode: 63233, in: handler) as? InputState.ChoosingCandidate)
+            #expect(!first.candidates.contains { $0.value == "公" })
+
+            _ = pressKey(124, charCode: 63235, in: handler)
+            let second = try #require(
+                pressKey(125, charCode: 63233, in: handler) as? InputState.ChoosingCandidate)
+            #expect(second.candidates.first?.value == "公司")
+            handler.fixNode(
+                reading: "ㄍㄨㄥ-ㄙ", value: "公司", originalCursorIndex: 2,
+                useMoveCursorAfterSelectionSetting: false)
+            #expect(handler.gridPositionSnapshots().map(\.currentValue) == ["我", "公", "司"])
+        }
+    }
+
+    @Test("AI 同時改兩個字的讀音時，只改回選到的範圍")
+    @MainActor
+    func testRestoringOnlyChosenRange() throws {
+        try withStandardLayout {
+            let handler = try makeHandlerWithMiscorrectedText(
+                typing: "2u04cj84", word: "電話", to: ["ㄉㄧㄥˋ", "ㄏㄨㄛˋ"], values: ["定", "或"])
+            _ = pressKey(123, charCode: 63234, in: handler)
+            handler.fixNode(
+                reading: "ㄉㄧㄢˋ", value: "電", originalCursorIndex: 1,
+                useMoveCursorAfterSelectionSetting: false)
+            #expect(handler.gridPositionSnapshots().map(\.reading) == ["ㄉㄧㄢˋ", "ㄏㄨㄛˋ"])
+            #expect(handler.gridPositionSnapshots()[1].currentValue == "或")
+
+            let other = try makeHandlerWithMiscorrectedText(
+                typing: "au/6y4", word: "名字", to: ["ㄇㄧㄣˊ", "ㄓˋ"], values: ["民", "至"])
+            other.fixNode(
+                reading: "ㄇㄧㄥˊ-ㄗˋ", value: "名字", originalCursorIndex: 2,
+                useMoveCursorAfterSelectionSetting: false)
+            #expect(other.gridPositionSnapshots().map(\.currentValue) == ["名", "字"])
+            #expect(other.cursorIndex == 2)
+        }
+    }
+
+    @Test("AI 改過讀音後，按一下 Tab 就回到原本打的詞")
+    @MainActor
+    func testTabReturnsToTypedText() throws {
+        try withStandardLayout {
+            let handler = try makeHandlerWithMiscorrectedText(
+                typing: "vm,6vul4", word: "學校", to: ["ㄒㄧㄝˊ"], values: ["協"])
+            _ = pressKey(123, charCode: 63234, in: handler)
+            _ = pressKey(48, charCode: 9, in: handler)
+            #expect(handler.gridPositionSnapshots().map(\.currentValue) == ["學", "校"])
+            #expect(handler.gridPositionSnapshots().map(\.reading) == ["ㄒㄩㄝˊ", "ㄒㄧㄠˋ"])
+        }
+    }
+
     @Test("真實格線可用詞庫候選重建英文節點")
     @MainActor
     func testRealKeyHandlerAIMixedEnglishReplacement() throws {

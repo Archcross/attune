@@ -192,6 +192,12 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
 
 - (void)fixNodeWithReading:(NSString *)reading value:(NSString *)value originalCursorIndex:(size_t)originalCursorIndex useMoveCursorAfterSelectionSetting:(BOOL)flag
 {
+    size_t actualCursor = self.actualCandidateCursorIndex;
+    Formosa::Gramambular2::ReadingGrid::Candidate candidate(reading.UTF8String, value.UTF8String);
+
+    // 選的是 AI 改字前的讀音時，先把那一段換回使用者原本打的注音。
+    const BOOL restoredTyped = [self _restoreTypedReadingsForCandidate:candidate at:actualCursor];
+
     // Since WalkResult makes references to the current nodes, we must make a
     // copy of the walk that *has a copy* of the current nodes to capture the
     // current state. ReadingGrid::overrideCandidate() changes the state, and
@@ -199,8 +205,6 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
     // is NOT enough.
     Formosa::Gramambular2::ReadingGrid::WalkResult prevWalk = _latestWalk.copyWithFixedNodes();
 
-    size_t actualCursor = self.actualCandidateCursorIndex;
-    Formosa::Gramambular2::ReadingGrid::Candidate candidate(reading.UTF8String, value.UTF8String);
     if (!_grid->overrideCandidate(actualCursor, candidate)) {
         return;
     }
@@ -215,11 +219,11 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
     }
     Formosa::Gramambular2::ReadingGrid::NodePtr currentNode = *nodeIter;
     if (currentNode != nullptr && currentNode->value() == candidate.value) {
-        // 記下選字前的原字。原本的斷詞不同時無法對應，留空。
+        // 記下選字前的原字。原本的斷詞不同，或原字是 AI 換上的其他讀音時無法對應，留空。
         std::string replacedValue;
         size_t previousEnd = 0;
         auto previousIter = prevWalk.findNodeAt(actualCursor, &previousEnd);
-        if (previousIter != prevWalk.nodes.cend() && previousEnd == accumulatedCursor &&
+        if (!restoredTyped && previousIter != prevWalk.nodes.cend() && previousEnd == accumulatedCursor &&
             (*previousIter)->spanningLength() == currentNode->spanningLength()) {
             replacedValue = Attune::AttuneLM::OriginalValue((*previousIter)->currentUnigram());
         }
@@ -950,7 +954,10 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
     Formosa::Gramambular2::ReadingGrid::NodePtr currentNode = *nodeIter;
 
     size_t currentIndex = 0;
-    if (!currentNode->isOverridden()) {
+    if (!shiftIsHold && !currentNode->isConfirmedByUser() && ![self _typedReadingCandidatesAt:self.actualCandidateCursorIndex].empty()) {
+        // AI 換過讀音時，第一下先回到使用者原本打的字，也就是清單的第一個。
+        currentIndex = 0;
+    } else if (!currentNode->isOverridden()) {
         // If the user never selects a candidate for the node, we start from the
         // first candidate, so the user has a chance to use the unigram with two or
         // more characters when type the tab key for the first time.
@@ -2552,7 +2559,11 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
 
 - (InputStateChoosingCandidate *)_buildCandidateStateFromInputtingState:(InputStateInputting *)inputting useVerticalMode:(BOOL)useVerticalMode
 {
-    auto candidates = _grid->candidatesAt(self.actualCandidateCursorIndex);
+    // AI 換過讀音時，使用者回頭選字多半是要找回原本打的音，排在最前面。
+    auto candidates = [self _typedReadingCandidatesAt:self.actualCandidateCursorIndex];
+    for (const auto& c : _grid->candidatesAt(self.actualCandidateCursorIndex)) {
+        candidates.push_back(c);
+    }
 
     std::unordered_map<std::string, size_t> valueCountMap;
     for (const auto& c : candidates) {
@@ -2581,6 +2592,113 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
 
     InputStateChoosingCandidate *state = [[InputStateChoosingCandidate alloc] initWithComposingBuffer:inputting.composingBuffer cursorIndex:inputting.cursorIndex candidates:candidatesArray useVerticalMode:useVerticalMode];
     return state;
+}
+
+/// 把 `[start, end)` 內被 AI 換掉的注音改回使用者原本打的，游標位置不變。
+- (void)_restoreTypedReadingsIn:(Formosa::Gramambular2::ReadingGrid&)grid from:(size_t)start to:(size_t)end
+{
+    const size_t cursor = grid.cursor();
+    for (size_t index = start; index < end; ++index) {
+        const auto node = grid.spans()[index].nodeOf(1);
+        if (!node || node->typedReading().empty() || !_languageModel->hasUnigrams(node->typedReading())) {
+            continue;
+        }
+        if (node->typedReading() == node->reading()) {
+            node->setTyped("", "");
+            continue;
+        }
+        grid.setCursor(index);
+        grid.deleteReadingAfterCursor();
+        grid.insertReading(node->typedReading());
+    }
+    grid.setCursor(cursor);
+}
+
+/// 列出 AI 換掉讀音之前，這個位置原本能選的候選字，不含目前清單已有的。原本顯示的字詞排在最前面。
+- (std::vector<Formosa::Gramambular2::ReadingGrid::Candidate>)_typedReadingCandidatesAt:(size_t)location
+{
+    std::vector<Formosa::Gramambular2::ReadingGrid::Candidate> result;
+    const size_t length = _grid->length();
+    std::vector<std::string> typedValues(length);
+    bool hasTyped = false;
+    for (size_t index = 0; index < length; ++index) {
+        const auto& node = _grid->spans()[index].nodeOf(1);
+        if (node && !node->typedReading().empty()) {
+            typedValues[index] = node->typedValue();
+            hasTyped = true;
+        }
+    }
+    if (!hasTyped || location >= length) {
+        return result;
+    }
+    for (KeyHandlerGridPositionSnapshot *position in [self gridPositionSnapshots]) {
+        const auto index = static_cast<size_t>(position.gridIndex);
+        if (index < length && typedValues[index].empty()) {
+            typedValues[index] = position.currentValue.UTF8String;
+        }
+    }
+
+    auto typedGrid = _grid->copyWithFixedNodes();
+    [self _restoreTypedReadingsIn:typedGrid from:0 to:length];
+
+    std::unordered_set<std::string> existing;
+    for (const auto& candidate : _grid->candidatesAt(location)) {
+        existing.insert(candidate.reading + "\n" + candidate.value);
+    }
+    std::vector<Formosa::Gramambular2::ReadingGrid::Candidate> others;
+    for (const auto& candidate : typedGrid.candidatesAt(location)) {
+        if (existing.count(candidate.reading + "\n" + candidate.value)) {
+            continue;
+        }
+        const auto range = [self _rangeOfReading:candidate.reading in:typedGrid at:location];
+        std::string typedText;
+        if (range) {
+            for (size_t index = range->first; index < range->second; ++index) {
+                typedText += typedValues[index];
+            }
+        }
+        (typedText == candidate.value ? result : others).push_back(candidate);
+    }
+    for (const auto& candidate : others) {
+        result.push_back(candidate);
+    }
+    return result;
+}
+
+/// 找出涵蓋 `location` 且讀音相符的節點範圍。
+- (std::optional<std::pair<size_t, size_t>>)_rangeOfReading:(const std::string&)reading in:(const Formosa::Gramambular2::ReadingGrid&)grid at:(size_t)location
+{
+    using Grid = Formosa::Gramambular2::ReadingGrid;
+    for (size_t start = location - std::min(location, Grid::kMaximumSpanLength - 1); start <= location; ++start) {
+        const auto& span = grid.spans()[start];
+        for (size_t length = location - start + 1; length <= span.maxLength(); ++length) {
+            const auto& node = span.nodeOf(length);
+            if (node && node->reading() == reading) {
+                return std::make_pair(start, start + length);
+            }
+        }
+    }
+    return std::nullopt;
+}
+
+/// 候選字只存在於 AI 換掉的讀音時，把它涵蓋的範圍改回原本的注音。
+- (BOOL)_restoreTypedReadingsForCandidate:(const Formosa::Gramambular2::ReadingGrid::Candidate&)candidate at:(size_t)location
+{
+    const auto typed = [self _typedReadingCandidatesAt:location];
+    if (std::none_of(typed.begin(), typed.end(), [&](const auto& c) {
+        return c.reading == candidate.reading && c.value == candidate.value;
+    })) {
+        return NO;
+    }
+    auto typedGrid = _grid->copyWithFixedNodes();
+    [self _restoreTypedReadingsIn:typedGrid from:0 to:typedGrid.length()];
+    const auto range = [self _rangeOfReading:candidate.reading in:typedGrid at:location];
+    if (!range) {
+        return NO;
+    }
+    [self _restoreTypedReadingsIn:*_grid from:range->first to:range->second];
+    [self _walk];
+    return YES;
 }
 
 - (size_t)computeActualCursorIndex:(size_t)cursor
@@ -3095,6 +3213,8 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
         std::string value;
     };
     std::vector<TargetNode> targets;
+    // 使用者原本打的注音與當時顯示的字，記在換上的新位置。
+    std::vector<TargetNode> typed;
     std::vector<std::optional<size_t>> oldToNew(readings.size());
     std::vector<std::string> expectedValues;
     std::vector<std::string> expectedReadings;
@@ -3164,6 +3284,23 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
                 expectedReadings.emplace_back(part.UTF8String);
             }
             expectedValues.insert(expectedValues.end(), characters.begin(), characters.end());
+        }
+        // 字數有增減時，新舊位置無法一一對應，不記。
+        if (expectedValues.size() - newStart == length) {
+            for (size_t offset = 0; offset < length; ++offset) {
+                std::string typedReading = readings[start + offset];
+                std::string typedValue = original[start + offset].currentValue.UTF8String;
+                const auto& node = _grid->spans()[start + offset].nodeOf(1);
+                if (node && !node->typedReading().empty()) {
+                    // 同一處再次被改時，仍記最初打的內容。
+                    typedReading = node->typedReading();
+                    typedValue = node->typedValue();
+                }
+                if (typedReading != expectedReadings[newStart + offset] ||
+                    typedValue != expectedValues[newStart + offset]) {
+                    typed.push_back({newStart + offset, 1, std::move(typedReading), std::move(typedValue)});
+                }
+            }
         }
         // 編輯區內相同的相對游標位置仍有效時保留，區段結尾則跟著長度移動。
         if (oldCursor >= start && oldCursor < end) {
@@ -3294,6 +3431,11 @@ InputMode InputModePlainBopomofo = @"com.archcross.inputmethod.Attune.PlainBopom
             const auto& node = trial.spans()[target.start].nodeOf(target.length);
             if (node) {
                 _appliedAINodes.push_back(node);
+            }
+        }
+        for (const auto& target : typed) {
+            if (const auto& node = trial.spans()[target.start].nodeOf(1)) {
+                node->setTyped(target.reading, target.value);
             }
         }
         trial.setCursor(newCursor);
