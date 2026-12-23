@@ -3,8 +3,8 @@
 <plist version="1.0">
 <dict>
 	<key>en</key>
-	<string>Fixed occasional loss of Bopomofo input in some apps.</string>
+	<string>When AI changes a word to a different reading, the candidate list now offers the reading you typed. Learned words show all their neighboring words.</string>
 	<key>zh-Hant</key>
-	<string>修正在部分 App 偶爾打不出注音的問題。</string>
+	<string>AI 改成別的讀音後，選字清單可以選回你原本打的音；檢視已學習詞彙時會列出全部前後搭配。</string>
 </dict>
 </plist>
